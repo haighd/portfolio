@@ -82,58 +82,42 @@ function getTypeLabel(type: SearchResult["type"]) {
   }
 }
 
+interface Pagefind {
+  search: (query: string) => Promise<PagefindResponse>;
+}
+
 interface SearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+interface SearchDialogContentProps {
+  pagefind: Pagefind | null;
+  onOpenChange: (open: boolean) => void;
+}
+
+// Mounted only while the dialog is open, so each opening starts with fresh state
+function SearchDialogContent({
+  pagefind,
+  onOpenChange,
+}: SearchDialogContentProps) {
   const router = useRouter();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<SearchResult[]>([]);
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [pagefind, setPagefind] = React.useState<{
-    search: (query: string) => Promise<PagefindResponse>;
-  } | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const resultsContainerRef = React.useRef<HTMLDivElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
 
   // Trap focus within dialog and restore on close
-  useFocusTrap(dialogRef, open);
-
-  // Load Pagefind on mount
-  React.useEffect(() => {
-    async function loadPagefind() {
-      if (typeof window === "undefined") return;
-
-      try {
-        // Use dynamic import to bypass Next.js bundler
-        const pagefindPath = "/pagefind/pagefind.js";
-        const pf = await (Function(
-          `return import("${pagefindPath}")`
-        )() as Promise<{
-          search: (query: string) => Promise<PagefindResponse>;
-        }>);
-        setPagefind(pf);
-      } catch {
-        console.warn("Pagefind not available - search will not work");
-      }
-    }
-    loadPagefind();
-  }, []);
+  useFocusTrap(dialogRef, true);
 
   // Focus input when dialog opens
   React.useEffect(() => {
-    if (open) {
-      setQuery("");
-      setResults([]);
-      setSelectedIndex(0);
-      // Small delay to ensure dialog is rendered
-      setTimeout(() => inputRef.current?.focus(), FOCUS_DELAY_MS);
-    }
-  }, [open]);
+    // Small delay to ensure dialog is rendered
+    setTimeout(() => inputRef.current?.focus(), FOCUS_DELAY_MS);
+  }, []);
 
   // Search when query changes
   React.useEffect(() => {
@@ -171,27 +155,6 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     const debounce = setTimeout(search, DEBOUNCE_DELAY_MS);
     return () => clearTimeout(debounce);
   }, [query, pagefind]);
-
-  // Global keyboard shortcut
-  React.useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      // Don't trigger shortcut in input fields
-      if (
-        e.target instanceof HTMLElement &&
-        (e.target.tagName === "INPUT" ||
-          e.target.tagName === "TEXTAREA" ||
-          e.target.isContentEditable)
-      ) {
-        return;
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        onOpenChange(!open);
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onOpenChange]);
 
   // Scroll selected result into view
   React.useEffect(() => {
@@ -237,8 +200,6 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     onOpenChange(false);
     router.push(result.url);
   };
-
-  if (!open) return null;
 
   return (
     <div
@@ -368,5 +329,55 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
+  const [pagefind, setPagefind] = React.useState<Pagefind | null>(null);
+
+  // Load Pagefind on mount
+  React.useEffect(() => {
+    async function loadPagefind() {
+      if (typeof window === "undefined") return;
+
+      try {
+        // Use dynamic import to bypass Next.js bundler
+        const pagefindPath = "/pagefind/pagefind.js";
+        const pf = await (Function(
+          `return import("${pagefindPath}")`
+        )() as Promise<Pagefind>);
+        setPagefind(pf);
+      } catch {
+        console.warn("Pagefind not available - search will not work");
+      }
+    }
+    loadPagefind();
+  }, []);
+
+  // Global keyboard shortcut
+  React.useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      // Don't trigger shortcut in input fields
+      if (
+        e.target instanceof HTMLElement &&
+        (e.target.tagName === "INPUT" ||
+          e.target.tagName === "TEXTAREA" ||
+          e.target.isContentEditable)
+      ) {
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        onOpenChange(!open);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, onOpenChange]);
+
+  if (!open) return null;
+
+  return (
+    <SearchDialogContent pagefind={pagefind} onOpenChange={onOpenChange} />
   );
 }
