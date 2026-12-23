@@ -24,15 +24,16 @@ const fallbackBio = (
       strategic thinking meets technical execution.
     </p>
     <p>
-      With experience spanning data science, machine learning, and analytics
+      With experience spanning analytics, process improvement, and team
       leadership, I bring a unique perspective that combines hands-on technical
       capability with the ability to translate complex insights into business
       impact.
     </p>
     <p>
-      Currently, I lead analytics initiatives at Merck, where I develop ML/AI
-      solutions for business process optimization and partner with
-      cross-functional teams to drive data-informed decision making.
+      Currently, I lead the analytics behind Clinical Trial Operations
+      Continuous Improvement at Merck, where I develop ML/AI solutions for
+      business process optimization and partner with cross-functional teams to
+      drive data-informed decision making.
     </p>
     <p>
       Outside of work, I build side projects that let me explore new
@@ -57,7 +58,7 @@ export default async function AboutPage() {
   const currentRole =
     currentExperience?.role ??
     about?.currentRole ??
-    "Director, Data Science";
+    "Director, Continuous Improvement Analytics";
   const currentCompany =
     currentExperience?.company ??
     about?.currentCompany ??
