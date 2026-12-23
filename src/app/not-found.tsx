@@ -5,7 +5,11 @@ import { Button } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <Section className="pt-24 md:pt-32" containerSize="narrow">
+    <Section
+      className="pt-24 md:pt-32"
+      containerSize="narrow"
+      data-pagefind-ignore="all"
+    >
       <h1 className="text-4xl font-bold tracking-tight">Page not found</h1>
       <p className="mt-4 text-lg text-muted-foreground">
         This page doesn&apos;t exist, or it has moved. Try one of these instead.
