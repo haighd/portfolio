@@ -57,7 +57,7 @@ export default async function AboutPage() {
   const currentRole =
     currentExperience?.role ??
     about?.currentRole ??
-    "Director, Data Science";
+    "Director, Continuous Improvement Analytics";
   const currentCompany =
     currentExperience?.company ??
     about?.currentCompany ??

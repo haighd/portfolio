@@ -4,7 +4,6 @@ import { Container } from "@/components/ui";
 
 const footerLinks = [
   { name: "Now", href: "/now" },
-  { name: "Uses", href: "/uses" },
   { name: "Contact", href: "/contact" },
 ];
 
