@@ -41,7 +41,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
         </div>
       </CardContent>
-      <CardFooter className="gap-x-4">
+      <CardFooter className="gap-x-7">
         <Link
           href={`/projects/${project.slug}`}
           className="-my-3 py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"

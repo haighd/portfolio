@@ -37,7 +37,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border">
       <Container>
-        <div className="flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row">
           {/* Copyright */}
           <p className="text-sm text-muted-foreground">
             &copy; {currentYear} Dan Haight. All rights reserved.
