@@ -23,6 +23,19 @@ export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  // Close the mobile menu on Escape and return focus to its button
+  React.useEffect(() => {
+    if (!mobileMenuOpen || searchOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen, searchOpen]);
 
   return (
     <>
@@ -36,15 +49,15 @@ export function Header() {
           {/* Logo */}
           <Link
             href="/"
-            className="hover:text-muted-foreground flex items-center gap-2 text-lg font-semibold tracking-tight transition-colors"
+            className="hover:text-muted-foreground -my-2 flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
           >
             <Logo variant="d-bars" size={28} />
             <span>Dan Haight</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
-            <ul className="flex items-center gap-8">
+          <div className="hidden items-center gap-6 lg:flex">
+            <ul className="flex items-center gap-8 whitespace-nowrap">
               {navigation.map((item) => (
                 <li key={item.name}>
                   <Link
@@ -67,10 +80,11 @@ export function Header() {
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center lg:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
             <SearchTrigger onClick={() => setSearchOpen(true)} />
             <ThemeToggle />
             <button
+              ref={menuButtonRef}
               type="button"
               className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center justify-center rounded-md p-2"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -91,7 +105,7 @@ export function Header() {
         {mobileMenuOpen && (
           <div
             id="mobile-menu"
-            className="border-border border-t pb-4 md:hidden"
+            className="border-border border-t pb-4 lg:hidden"
           >
             <ul className="mt-4 space-y-2">
               {navigation.map((item) => (
@@ -100,7 +114,7 @@ export function Header() {
                     href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
                     className={cn(
-                      "hover:bg-muted block rounded-md px-3 py-2 text-base transition-colors",
+                      "hover:bg-muted block rounded-md px-3 py-2.5 text-base transition-colors",
                       pathname === item.href
                         ? "bg-muted text-foreground"
                         : "text-muted-foreground"
