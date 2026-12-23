@@ -6,6 +6,7 @@
  */
 
 import { drizzle } from "drizzle-orm/postgres-js";
+import { and, eq, notInArray } from "drizzle-orm";
 import postgres from "postgres";
 import * as schema from "../src/db/schema";
 import * as fs from "fs";
@@ -177,33 +178,57 @@ async function main() {
 
   // Seed experiences using upsert with unique constraint
   console.log(`Seeding ${experiencesData.length} experiences...`);
-  for (const exp of experiencesData) {
-    await db
-      .insert(schema.experiences)
-      .values({
-        company: exp.company,
-        role: exp.role,
-        startDate: new Date(exp.startDate),
-        endDate: exp.endDate ? new Date(exp.endDate) : null,
-        location: exp.location,
-        order: exp.order,
-        body: exp.body,
-      })
-      .onConflictDoUpdate({
-        target: [
-          schema.experiences.company,
-          schema.experiences.role,
-          schema.experiences.startDate,
-        ],
-        set: {
+  await db.transaction(async (tx) => {
+    for (const exp of experiencesData) {
+      await tx
+        .insert(schema.experiences)
+        .values({
+          company: exp.company,
+          role: exp.role,
+          startDate: new Date(exp.startDate),
           endDate: exp.endDate ? new Date(exp.endDate) : null,
           location: exp.location,
           order: exp.order,
           body: exp.body,
-          updatedAt: new Date(),
-        },
-      });
-  }
+        })
+        .onConflictDoUpdate({
+          target: [
+            schema.experiences.company,
+            schema.experiences.role,
+            schema.experiences.startDate,
+          ],
+          set: {
+            endDate: exp.endDate ? new Date(exp.endDate) : null,
+            location: exp.location,
+            order: exp.order,
+            body: exp.body,
+            updatedAt: new Date(),
+          },
+        });
+    }
+
+    // The role is part of the unique key, so a renamed role is inserted as a new
+    // row. Remove rows for the same job (company and start date) under old roles.
+    for (const exp of experiencesData) {
+      const startDate = new Date(exp.startDate);
+      const currentRoles = experiencesData
+        .filter(
+          (other) =>
+            other.company === exp.company &&
+            new Date(other.startDate).getTime() === startDate.getTime()
+        )
+        .map((other) => other.role);
+      await tx
+        .delete(schema.experiences)
+        .where(
+          and(
+            eq(schema.experiences.company, exp.company),
+            eq(schema.experiences.startDate, startDate),
+            notInArray(schema.experiences.role, currentRoles)
+          )
+        );
+    }
+  });
   console.log("  Experiences seeded successfully");
 
   // Seed blog posts
