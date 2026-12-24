@@ -1,120 +1,167 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Button, Badge } from "@/components/ui";
+import { Download } from "lucide-react";
+import { Button } from "@/components/ui";
 import { Section } from "@/components/layout";
-import { ProjectCard } from "@/components/project-card";
-import { getFeaturedProjects } from "@/lib/content";
+import { getExperiences } from "@/lib/content";
+
+const results = [
+  {
+    result:
+      "60+ machine learning and analytics projects across six therapy areas",
+    context: "Led and coached 12 data scientists at Merck",
+    years: "2023 to 2024",
+  },
+  {
+    result: "About $300,000 saved each year on line\u2011haul shipping",
+    context: "Built a 3D bin-packing model at Becton, Dickinson",
+    years: "2020 to 2023",
+  },
+  {
+    result: "32 improvement projects worth $50.2 million",
+    context: "Led 10+ Black Belts and project managers at UnitedHealth Group",
+    years: "2018 to 2019",
+  },
+];
+
+const sideProjects = [
+  {
+    slug: "parcel",
+    title: "Parcel Overpack Simulator",
+    summary:
+      "Helps find the smallest set of shipping boxes that fits a warehouse\u2019s real orders.",
+    liveUrl: "https://parcel.danalytics.info",
+  },
+  {
+    slug: "trader",
+    title: "Trader",
+    summary:
+      "An automated trading system with layered risk controls and a live dashboard.",
+  },
+];
 
 export default async function HomePage() {
-  const featuredProjects = await getFeaturedProjects();
+  const experiences = await getExperiences();
+  const current = experiences.find((experience) => !experience.endDate);
+  const role = current?.role ?? "Director, Continuous Improvement Analytics";
+  const company = current?.company ?? "Merck & Co.";
 
   return (
     <>
-      {/* Hero Section */}
-      <Section className="pt-24 md:pt-32">
-        <div className="max-w-3xl">
-          <Badge variant="accent" className="mb-4">
-            Analytics Leadership
-          </Badge>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Building data-driven
-            <span className="block text-muted-foreground">
-              solutions that matter
-            </span>
-          </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Analytics leader with hands-on technical depth in Python, SQL, and
-            ML/AI. I bridge the gap between strategic vision and technical
-            execution to deliver measurable business impact.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Button asChild>
-              <Link href="/projects">
-                View Projects
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/about">About Me</Link>
-            </Button>
+      <Section className="pt-12 md:pt-20">
+        <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-14">
+          <div>
+            <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-balance lg:text-5xl">
+              I lead teams that use analytics to improve processes.
+            </h1>
+            <p className="text-muted-foreground mt-6 max-w-[56ch] text-lg leading-8">
+              {role} at {company.replace(/\.$/, "")}. I currently lead the
+              analytics behind Clinical Trial Operations Continuous Improvement,
+              with a team of six Associate Directors.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button
+                asChild
+                className="h-12 bg-blue-700 px-6 text-base text-white hover:bg-blue-800"
+              >
+                <a
+                  href="/static/dan-haight-resume.pdf"
+                  download="Dan Haight - Resume.pdf"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download resume
+                </a>
+              </Button>
+              <Button variant="outline" asChild className="h-12 px-6 text-base">
+                <Link href="/contact">Get in touch</Link>
+              </Button>
+            </div>
           </div>
+          <Image
+            src="/static/images/headshot.webp"
+            alt="Dan Haight"
+            width={600}
+            height={400}
+            sizes="(min-width: 768px) 690px, 150vw"
+            priority
+            className="aspect-square w-full rounded-lg object-cover object-[50%_20%] md:aspect-[4/5]"
+          />
         </div>
       </Section>
 
-      {/* Featured Projects Preview */}
-      <Section className="relative border-t border-border bg-muted/30">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Featured Projects
-              <span className="mt-2 block h-1 w-12 rounded-full bg-foreground/20" />
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              Technical projects demonstrating hands-on capability
-            </p>
-          </div>
-          <Link
-            href="/projects"
-            className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:block"
-          >
-            View all projects &rarr;
-          </Link>
-        </div>
+      <Section className="py-0 md:py-0">
+        <h2 className="text-3xl font-semibold tracking-tight">
+          Results, by role
+        </h2>
+        <ul className="divide-border border-border mt-6 divide-y border-y">
+          {results.map((item) => (
+            <li
+              key={item.result}
+              className="grid gap-x-10 gap-y-2 py-6 md:grid-cols-[3fr_2fr]"
+            >
+              <p className="text-xl leading-snug font-semibold tracking-tight text-pretty sm:text-2xl">
+                {item.result}
+              </p>
+              <p className="text-muted-foreground">
+                {item.context}
+                <span className="block">{item.years}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/experience"
+          className="text-accent mt-3 inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+        >
+          See my full experience
+        </Link>
+      </Section>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProjects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+      <Section>
+        <h2 className="text-3xl font-semibold tracking-tight">Side projects</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {sideProjects.map((project) => (
+            <article
+              key={project.slug}
+              className="border-border flex flex-col rounded-lg border p-6"
+            >
+              <h3 className="text-2xl font-semibold tracking-tight">
+                {project.title}
+              </h3>
+              <p className="text-muted-foreground mt-2 leading-relaxed">
+                {project.summary}
+              </p>
+              <div className="mt-auto flex flex-wrap gap-x-6 pt-4">
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className="text-accent inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                >
+                  Project details
+                  <span className="sr-only">: {project.title}</span>
+                </Link>
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                  >
+                    Live demo
+                    <span className="sr-only">
+                      : {project.title} (opens in a new tab)
+                    </span>
+                  </a>
+                )}
+              </div>
+            </article>
           ))}
         </div>
-
-        <div className="mt-6 sm:hidden">
-          <Link
-            href="/projects"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            View all projects &rarr;
-          </Link>
-        </div>
-      </Section>
-
-      {/* Brief About */}
-      <Section>
-        <div className="grid gap-8 md:grid-cols-2 md:items-center">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Technical Depth Meets Strategic Vision
-              <span className="mt-2 block h-1 w-12 rounded-full bg-foreground/20" />
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              With experience spanning data science, machine learning, and
-              analytics leadership, I bring a unique perspective that combines
-              hands-on technical execution with strategic business impact.
-            </p>
-            <Button variant="ghost" asChild className="mt-4 -ml-4">
-              <Link href="/about">
-                More about me
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { label: "Python", desc: "ML & Data Engineering" },
-              { label: "SQL", desc: "Analytics & Optimization" },
-              { label: "ML/AI", desc: "Predictive Modeling" },
-              { label: "Leadership", desc: "Team & Strategy" },
-            ].map((skill) => (
-              <div
-                key={skill.label}
-                className="rounded-lg border border-border p-4"
-              >
-                <div className="font-medium">{skill.label}</div>
-                <div className="text-sm text-muted-foreground">{skill.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Link
+          href="/projects"
+          className="text-accent mt-3 inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+        >
+          See all projects
+        </Link>
       </Section>
     </>
   );
