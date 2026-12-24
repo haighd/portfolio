@@ -6,6 +6,8 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ThemeProvider } from "@/components/theme-provider";
 
+const previewImage = "https://danalytics.info/api/og";
+
 export const metadata: Metadata = {
   title: {
     default: "Dan Haight | Analytics Leader",
@@ -30,12 +32,14 @@ export const metadata: Metadata = {
     siteName: "Dan Haight",
     locale: "en_US",
     type: "website",
+    images: [{ url: previewImage, width: 1200, height: 630, alt: "Dan Haight" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Dan Haight | Analytics Leader",
     description:
       "Analytics leader with technical depth in Python, SQL, and ML/AI.",
+    images: [previewImage],
   },
   robots: {
     index: true,

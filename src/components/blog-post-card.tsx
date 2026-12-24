@@ -62,7 +62,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
       <CardFooter>
         <Link
           href={`/blog/${post.slug}`}
-          className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+          className="text-muted-foreground hover:text-foreground -my-3 py-3 text-sm transition-colors"
         >
           Read more &rarr;
         </Link>

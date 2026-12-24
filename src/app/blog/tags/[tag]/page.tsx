@@ -40,7 +40,7 @@ export default async function TagPage({ params }: TagPageProps) {
     <Section className="pt-24 md:pt-32">
       <Link
         href="/blog"
-        className="text-muted-foreground hover:text-foreground mb-8 inline-flex items-center gap-2 text-sm transition-colors"
+        className="text-muted-foreground hover:text-foreground -mt-3 mb-5 inline-flex items-center gap-2 py-3 text-sm transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to blog
@@ -58,11 +58,14 @@ export default async function TagPage({ params }: TagPageProps) {
       {posts.length === 0 ? (
         <p className="text-muted-foreground">No posts found with this tag.</p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <BlogPostCard key={post.slug} post={post} />
-          ))}
-        </div>
+        <>
+          <h2 className="sr-only">All Posts</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => (
+              <BlogPostCard key={post.slug} post={post} />
+            ))}
+          </div>
+        </>
       )}
     </Section>
   );

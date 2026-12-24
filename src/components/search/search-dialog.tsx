@@ -234,7 +234,7 @@ function SearchDialogContent({
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Search..."
-              className="placeholder:text-muted-foreground h-12 flex-1 bg-transparent px-3 text-sm outline-none"
+              className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent px-3 text-sm -outline-offset-2!"
               aria-label="Search"
               aria-autocomplete="list"
               aria-controls="search-results"
@@ -247,7 +247,7 @@ function SearchDialogContent({
             )}
             <button
               onClick={() => onOpenChange(false)}
-              className="text-muted-foreground hover:bg-muted hover:text-foreground ml-2 rounded p-1"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground -mr-2 rounded p-3"
               aria-label="Close search"
             >
               <X className="h-5 w-5" aria-hidden="true" />
