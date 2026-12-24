@@ -1,24 +1,19 @@
 import { expect, test } from "bun:test";
-import tailwind from "@tailwindcss/postcss";
-import postcss from "postcss";
+import { compile } from "tailwindcss";
 
 // The theme button sets a `.dark` class, so `dark:` styles must follow that
 // class, not the computer's light/dark setting.
 test("dark: styles follow the .dark class", async () => {
-  const from = `${import.meta.dir}/globals.css`;
-  const css = await Bun.file(from).text();
-  const { root } = await postcss([tailwind()]).process(
-    `${css}\n@source inline("dark:hidden");`,
-    { from }
-  );
-
-  const selectors = [];
-  const media = [];
-  root.walkRules((rule) => {
-    if (rule.selector.includes("dark\\:hidden")) selectors.push(rule.selector);
+  const css = await Bun.file(`${import.meta.dir}/globals.css`).text();
+  const { build } = await compile(css, {
+    loadStylesheet: async (id, base) => {
+      const path = Bun.resolveSync(`${id}/index.css`, import.meta.dir);
+      return { path, base, content: await Bun.file(path).text() };
+    },
   });
-  root.walkAtRules("media", (rule) => media.push(rule.params));
+  const output = build(["dark:hidden"]);
 
-  expect(selectors.join()).toContain(":where(.dark, .dark *)");
-  expect(media.join()).not.toContain("prefers-color-scheme");
+  expect(output).toContain("dark\\:hidden");
+  expect(output).toContain(":where(.dark, .dark *)");
+  expect(output).not.toContain("prefers-color-scheme");
 });
