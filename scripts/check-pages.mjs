@@ -1,0 +1,142 @@
+// Crawls the built site and fails when an internal link, image, or asset is dead.
+// Run `bun run build` first. External links are never requested.
+
+const SITE_URL = "https://danalytics.info";
+const START_PATHS = ["/", "/sitemap.xml", "/robots.txt", "/feed.xml"];
+
+async function extractUrls(response) {
+  const type = response.headers.get("content-type") ?? "";
+  const urls = [];
+
+  if (type.includes("xml") && !type.includes("svg")) {
+    const body = await response.text();
+    for (const match of body.matchAll(/<(?:loc|link)>([^<]+)</g)) {
+      urls.push(match[1]);
+    }
+  } else if (type.includes("html")) {
+    const collect = (attribute) => ({
+      element: (element) => {
+        const value = element.getAttribute(attribute);
+        if (value) urls.push(value);
+      },
+    });
+    new HTMLRewriter()
+      .on("[href]", collect("href"))
+      .on("[src]", collect("src"))
+      .on('meta[property="og:image"]', collect("content"))
+      .on('meta[name="twitter:image"]', collect("content"))
+      .transform(await response.text());
+  } else {
+    await response.body?.cancel();
+  }
+
+  return urls.map((url) => url.trim().replaceAll("&amp;", "&"));
+}
+
+export async function crawl(baseUrl, startPaths = START_PATHS) {
+  const { origin } = new URL(baseUrl);
+  const foundOn = new Map(startPaths.map((path) => [path, "start list"]));
+  const redirects = new Map();
+  const dead = [];
+
+  // Queues an internal link and returns its path. Skips external links.
+  const enqueue = (link, page) => {
+    // Join as text: new URL("//blog", origin) would point to another host.
+    const pageUrl = origin + page;
+    if (!URL.canParse(link, pageUrl)) {
+      dead.push({ path: link, status: "invalid URL", foundOn: page });
+      return;
+    }
+    const url = new URL(link, pageUrl);
+    // The sitemap and feed must list only the public address.
+    if (/\/(sitemap|feed)\.xml$/.test(page) && url.origin !== SITE_URL) {
+      dead.push({ path: link, status: "wrong site", foundOn: page });
+      return;
+    }
+    // Social images and canonical links also use the public address.
+    if (url.origin !== origin && url.origin !== SITE_URL) return;
+    const path = url.pathname + url.search;
+    if (!foundOn.has(path)) foundOn.set(path, page);
+    return path;
+  };
+
+  const followRedirect = (path, location) => {
+    const target = enqueue(location, path);
+    if (!target) return;
+    let next = target;
+    while (next !== path && redirects.has(next)) next = redirects.get(next);
+    if (next === path) {
+      dead.push({ path, status: "redirect loop", foundOn: foundOn.get(path) });
+    } else {
+      redirects.set(path, target);
+    }
+  };
+
+  // A Map visits entries added during iteration, so it doubles as the queue.
+  for (const [path, page] of foundOn) {
+    try {
+      const response = await fetch(origin + path, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(30_000),
+      });
+      const location = response.headers.get("location");
+      if (response.status >= 300 && response.status < 400 && location) {
+        followRedirect(path, location);
+      } else if (response.status !== 200) {
+        dead.push({ path, status: response.status, foundOn: page });
+      } else {
+        for (const link of await extractUrls(response)) enqueue(link, path);
+      }
+    } catch (error) {
+      dead.push({ path, status: error.message, foundOn: page });
+    }
+  }
+
+  return { checked: foundOn.size, dead };
+}
+
+async function waitForServer(baseUrl, server) {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null || server.signalCode !== null) break;
+    try {
+      await fetch(baseUrl, { signal: AbortSignal.timeout(5_000) });
+      return;
+    } catch {
+      await Bun.sleep(250);
+    }
+  }
+  throw new Error(
+    "The site didn't start. If it isn't built, run `bun run build` first."
+  );
+}
+
+async function getFreePort() {
+  const probe = Bun.serve({ port: 0, fetch: () => new Response() });
+  const { port } = probe;
+  await probe.stop(true);
+  return port;
+}
+
+if (import.meta.main) {
+  const port = await getFreePort();
+  const baseUrl = `http://localhost:${port}`;
+  // Start Next.js directly, not through a package script, so that kill() stops it.
+  const server = Bun.spawn(
+    ["node", "node_modules/next/dist/bin/next", "start", "-p", String(port)],
+    { stdout: "ignore", stderr: "inherit" }
+  );
+
+  try {
+    await waitForServer(baseUrl, server);
+    const { checked, dead } = await crawl(baseUrl);
+    for (const { path, status, foundOn } of dead) {
+      console.error(`${status}  ${path}  (linked from ${foundOn})`);
+    }
+    console.log(`Checked ${checked} pages and files: ${dead.length} dead.`);
+    if (dead.length > 0) process.exitCode = 1;
+  } finally {
+    server.kill();
+    await server.exited;
+  }
+}

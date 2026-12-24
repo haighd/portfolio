@@ -1,0 +1,137 @@
+import { afterAll, expect, test } from "bun:test";
+import { crawl } from "./check-pages.mjs";
+
+const html = (body) =>
+  new Response(body, { headers: { "Content-Type": "text/html" } });
+const xml = (body) =>
+  new Response(body, { headers: { "Content-Type": "application/xml" } });
+
+const server = Bun.serve({
+  port: 0,
+  routes: {
+    "/": () =>
+      html(`<a href="/ok">ok</a><a href="/moved">moved</a>
+        <a href="https://example.com/missing">external</a>
+        <a href="mailto:a@example.com">mail</a><img src="/missing.png?a=1&amp;b=2">`),
+    "/ok": () => html(`<a href="/missing#part">dead</a><a href="/">home</a>`),
+    "/moved": () => Response.redirect("/missing-target", 308),
+    "/sitemap.xml": () =>
+      xml("<urlset><loc>https://danalytics.info/missing-page</loc></urlset>"),
+    "/double-slash": () =>
+      html(`<a href="https://danalytics.info//blog">typo</a>`),
+    "/loop-a": () => Response.redirect("/loop-b", 308),
+    "/loop-b": () => Response.redirect("/loop-a", 308),
+    "/to-loop": () => Response.redirect("/loop-a", 308),
+    "/wrong-host/sitemap.xml": () =>
+      xml("<urlset><loc>http://localhost:3000/blog</loc></urlset>"),
+    "/wrong-host/feed.xml": () =>
+      xml("<rss><link>http://localhost:3000/blog</link></rss>"),
+    "/own-host/sitemap.xml": ({ url }) =>
+      xml(`<urlset><loc>${new URL("/good", url)}</loc></urlset>`),
+    "/invalid-link": () => html(`<a href="http://[">broken</a>`),
+    "/leaves-site": () => Response.redirect("https://example.com/", 308),
+    "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
+  },
+  fetch: () => new Response("Not found", { status: 404 }),
+});
+
+afterAll(() => server.stop(true));
+
+test("reports each dead internal link and the page it's on", async () => {
+  const { dead } = await crawl(server.url, ["/", "/sitemap.xml"]);
+
+  expect(dead).toHaveLength(4);
+  expect(dead).toContainEqual({
+    path: "/missing",
+    status: 404,
+    foundOn: "/ok",
+  });
+  expect(dead).toContainEqual({
+    path: "/missing.png?a=1&b=2",
+    status: 404,
+    foundOn: "/",
+  });
+  expect(dead).toContainEqual({
+    path: "/missing-target",
+    status: 404,
+    foundOn: "/moved",
+  });
+  expect(dead).toContainEqual({
+    path: "/missing-page",
+    status: 404,
+    foundOn: "/sitemap.xml",
+  });
+});
+
+test("reports pages that can't be fetched and keeps going", async () => {
+  const stopped = Bun.serve({ port: 0, fetch: () => new Response() });
+  const { url } = stopped;
+  await stopped.stop(true);
+  const { dead } = await crawl(url, ["/a", "/b"]);
+
+  expect(dead.map(({ path }) => path)).toEqual(["/a", "/b"]);
+});
+
+test("keeps a double-slash path on this site", async () => {
+  const { dead } = await crawl(server.url, ["/double-slash"]);
+
+  expect(dead).toEqual([
+    { path: "//blog", status: 404, foundOn: "/double-slash" },
+  ]);
+});
+
+test("reports a redirect loop once", async () => {
+  const { dead } = await crawl(server.url, ["/loop-a", "/to-loop"]);
+
+  expect(dead).toEqual([
+    { path: "/loop-b", status: "redirect loop", foundOn: "/loop-a" },
+  ]);
+});
+
+test.each(["/wrong-host/sitemap.xml", "/wrong-host/feed.xml"])(
+  "reports an address on another site in %s",
+  async (page) => {
+    const { dead } = await crawl(server.url, [page]);
+
+    expect(dead).toEqual([
+      {
+        path: "http://localhost:3000/blog",
+        status: "wrong site",
+        foundOn: page,
+      },
+    ]);
+  }
+);
+
+test("reports a sitemap that lists the test server's address", async () => {
+  const { dead } = await crawl(server.url, ["/own-host/sitemap.xml"]);
+
+  expect(dead).toEqual([
+    {
+      path: new URL("/good", server.url).href,
+      status: "wrong site",
+      foundOn: "/own-host/sitemap.xml",
+    },
+  ]);
+});
+
+test("reports a link that isn't a valid URL", async () => {
+  const { dead } = await crawl(server.url, ["/invalid-link"]);
+
+  expect(dead).toEqual([
+    { path: "http://[", status: "invalid URL", foundOn: "/invalid-link" },
+  ]);
+});
+
+test("ignores a redirect to another site", async () => {
+  const { dead } = await crawl(server.url, ["/leaves-site"]);
+
+  expect(dead).toEqual([]);
+});
+
+test("passes when every internal link works", async () => {
+  const { checked, dead } = await crawl(server.url, ["/good"]);
+
+  expect(dead).toEqual([]);
+  expect(checked).toBe(2);
+});

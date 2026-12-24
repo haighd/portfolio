@@ -18,6 +18,8 @@ bun run dev        # Start dev server (Velite + Next.js Turbopack)
 bun run build      # Build: Velite → Next.js → Pagefind
 bun run typecheck  # TypeScript validation
 bun run lint       # ESLint
+bun run test       # Tests
+bun run check:pages # Dead internal links in the built site (run build first)
 bun run format     # Prettier
 ```
 
@@ -48,6 +50,8 @@ Content types: `blog`, `projects`, `experience`, `skills`, `about`, `now`, `uses
 
 Access via `src/lib/content.ts` abstraction layer.
 
+Content errors fail the build. Unfinished drafts: start the filename with `_` and Velite skips the file.
+
 ## Deployment
 
 - **Platform**: Railway (auto-deployed)
@@ -69,5 +73,7 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 After changes:
 1. `bun run typecheck` - no TS errors
 2. `bun run lint` - no lint errors
-3. `bun run build` - successful build with Pagefind indexing
-4. Manual test in browser if UI changes
+3. `bun run test` - tests pass
+4. `bun run build` - successful build with Pagefind indexing
+5. `bun run check:pages` - no dead internal links
+6. Manual test in browser if UI changes
