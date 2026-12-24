@@ -6,8 +6,7 @@ import { MDXContent } from "@/components/mdx-content";
 import { getNowContent } from "@/lib/content";
 import { formatDate } from "@/lib/utils";
 
-const description =
-  "What I'm currently focused on, learning, reading, and building.";
+const description = "What I'm focused on and building right now.";
 
 export const metadata: Metadata = {
   title: "Now",
