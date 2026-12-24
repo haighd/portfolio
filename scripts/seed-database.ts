@@ -11,7 +11,10 @@ import postgres from "postgres";
 import * as schema from "../src/db/schema";
 import * as fs from "fs";
 import * as path from "path";
-import { certifications as staticCertifications } from "../src/data/skills";
+import {
+  certifications as staticCertifications,
+  type Proficiency,
+} from "../src/data/skills";
 import { getDatabaseUrl } from "../src/lib/utils/db-url";
 
 // Types for Velite JSON data
@@ -59,7 +62,7 @@ interface VeliteSkill {
   name: string;
   category: string;
   categorySlug: string;
-  proficiency: "expert" | "advanced" | "intermediate";
+  proficiency: Proficiency;
   order: number;
   body: string;
 }

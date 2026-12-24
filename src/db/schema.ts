@@ -14,6 +14,7 @@ export const proficiencyEnum = pgEnum("proficiency", [
   "expert",
   "advanced",
   "intermediate",
+  "basic",
 ]);
 
 // Projects table

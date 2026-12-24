@@ -16,7 +16,12 @@ async function getDbContent() {
   return import("@/lib/db-content");
 }
 
-export const proficiencyLevels = ["expert", "advanced", "intermediate"] as const;
+export const proficiencyLevels = [
+  "expert",
+  "advanced",
+  "intermediate",
+  "basic",
+] as const;
 export type Proficiency = (typeof proficiencyLevels)[number];
 
 export type Certification = {
