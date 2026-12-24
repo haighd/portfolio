@@ -24,6 +24,9 @@ export async function generateMetadata({
 }: TagPageProps): Promise<Metadata> {
   const { tag } = await params;
   const posts = await getPostsByTag(tag);
+  if (posts.length === 0) {
+    notFound();
+  }
 
   const displayTag = capitalizeTag(tag);
   return {
