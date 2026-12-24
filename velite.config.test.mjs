@@ -20,7 +20,9 @@ beforeAll(async () => {
   });
 });
 
-afterAll(() => rm(site, { recursive: true, force: true }));
+afterAll(async () => {
+  if (site) await rm(site, { recursive: true, force: true });
+});
 
 const frontmatter = `---
 title: "Test post"

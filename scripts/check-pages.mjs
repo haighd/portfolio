@@ -10,10 +10,8 @@ async function extractUrls(response) {
 
   if (type.includes("xml") && !type.includes("svg")) {
     const body = await response.text();
-    // The sitemap and feed list only this site's pages, whatever the address.
     for (const match of body.matchAll(/<(?:loc|link)>([^<]+)</g)) {
-      const { pathname, search } = new URL(match[1]);
-      urls.push(pathname + search);
+      urls.push(match[1]);
     }
   } else if (type.includes("html")) {
     const collect = (attribute) => ({
@@ -36,32 +34,54 @@ async function extractUrls(response) {
 }
 
 export async function crawl(baseUrl, startPaths = START_PATHS) {
-  const base = new URL(baseUrl);
+  const { origin } = new URL(baseUrl);
   const foundOn = new Map(startPaths.map((path) => [path, "start list"]));
+  const redirects = new Map();
   const dead = [];
 
+  // Queues an internal link and returns its path. Skips external links.
   const enqueue = (link, page) => {
-    if (!URL.canParse(link, new URL(page, base))) {
+    // Join as text: new URL("//blog", origin) would point to another host.
+    const pageUrl = origin + page;
+    if (!URL.canParse(link, pageUrl)) {
       dead.push({ path: link, status: "invalid URL", foundOn: page });
       return;
     }
-    const url = new URL(link, new URL(page, base));
-    // Social images and canonical links use the public address.
-    if (url.origin !== base.origin && url.origin !== SITE_URL) return;
+    const url = new URL(link, pageUrl);
+    // The sitemap, feed, and social images use the public address.
+    if (url.origin !== origin && url.origin !== SITE_URL) {
+      if (/\/(sitemap|feed)\.xml$/.test(page)) {
+        dead.push({ path: link, status: "wrong site", foundOn: page });
+      }
+      return;
+    }
     const path = url.pathname + url.search;
     if (!foundOn.has(path)) foundOn.set(path, page);
+    return path;
+  };
+
+  const followRedirect = (path, location) => {
+    const target = enqueue(location, path);
+    if (!target) return;
+    let next = target;
+    while (next !== path && redirects.has(next)) next = redirects.get(next);
+    if (next === path) {
+      dead.push({ path, status: "redirect loop", foundOn: foundOn.get(path) });
+    } else {
+      redirects.set(path, target);
+    }
   };
 
   // A Map visits entries added during iteration, so it doubles as the queue.
   for (const [path, page] of foundOn) {
     try {
-      const response = await fetch(new URL(path, base), {
+      const response = await fetch(origin + path, {
         redirect: "manual",
         signal: AbortSignal.timeout(30_000),
       });
       const location = response.headers.get("location");
       if (response.status >= 300 && response.status < 400 && location) {
-        enqueue(location, path);
+        followRedirect(path, location);
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
