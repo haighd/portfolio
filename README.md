@@ -22,6 +22,8 @@ Then open [http://localhost:3000](http://localhost:3000). No database or environ
 | `bun run start` | Serves the production build |
 | `bun run typecheck` | Checks types |
 | `bun run lint` | Runs ESLint |
+| `bun run test` | Runs the tests |
+| `bun run check:pages` | Finds dead internal links in the site that `bun run build` made |
 | `bun run format` | Formats files with Prettier |
 
 Search works only after `bun run build` creates the Pagefind index.
@@ -29,6 +31,8 @@ Search works only after `bun run build` creates the Pagefind index.
 ## Content
 
 Content lives in `src/content/` as MDX files that Velite compiles. To serve content from PostgreSQL instead, set `DATABASE_CONTENT_ENABLED=true` and a database URL. See `.env.example` for the variables.
+
+A content error fails the build. To keep an unfinished draft off the site, start its filename with `_`, for example `_my-draft.mdx`. In MDX, link to the home page as `https://danalytics.info`, because Velite can't process a link to `/`.
 
 ## Deployment
 
