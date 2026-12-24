@@ -38,10 +38,12 @@ export default async function ExperiencePage() {
                 {/* Date badge - positioned to the left on desktop */}
                 <div className="mb-2 md:absolute md:left-0 md:top-0 md:w-28 md:text-right">
                   <span className="text-sm font-medium text-muted-foreground">
-                    {experience.startDate}
-                    {experience.endDate
-                      ? ` – ${experience.endDate}`
-                      : " – Present"}
+                    <span className="whitespace-nowrap">
+                      {experience.startDate} –
+                    </span>{" "}
+                    <span className="whitespace-nowrap">
+                      {experience.endDate ?? "Present"}
+                    </span>
                   </span>
                 </div>
 

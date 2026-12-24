@@ -37,7 +37,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border">
       <Container>
-        <div className="flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row">
           {/* Copyright */}
           <p className="text-sm text-muted-foreground">
             &copy; {currentYear} Dan Haight. All rights reserved.
@@ -49,7 +49,7 @@ export function Footer() {
               <Link
                 key={link.name}
                 href={link.href}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="-m-3 p-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {link.name}
               </Link>
@@ -57,14 +57,14 @@ export function Footer() {
           </nav>
 
           {/* Social Links */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
             {socialLinks.map((link) => {
               const Icon = link.icon;
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+                  className="-m-3 p-3 text-muted-foreground transition-colors hover:text-foreground"
                   aria-label={link.name}
                   target={link.href.startsWith("http") ? "_blank" : undefined}
                   rel={

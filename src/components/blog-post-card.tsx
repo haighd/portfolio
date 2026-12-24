@@ -48,7 +48,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
             <Link key={tag} href={`/blog/tags/${encodeURIComponent(tag.toLowerCase())}`}>
               <Badge
                 variant="secondary"
-                className="hover:bg-secondary/80 cursor-pointer transition-colors"
+                className="hover:text-foreground cursor-pointer transition-colors"
               >
                 {tag}
               </Badge>

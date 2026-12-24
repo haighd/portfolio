@@ -112,7 +112,7 @@ export default async function SkillsPage() {
       {/* Skill categories grid */}
       <div className="grid gap-8 md:grid-cols-2">
         {sortedCategories.map((category) => (
-          <div key={category.name} className="rounded-lg border p-6">
+          <div key={category.name} className="rounded-lg border border-border p-6">
             <h2 className="text-xl font-semibold">{category.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {category.description}
@@ -153,7 +153,7 @@ export default async function SkillsPage() {
         </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {certifications.map((cert) => (
-            <div key={cert.abbreviation} className="rounded-lg border p-4">
+            <div key={cert.abbreviation} className="rounded-lg border border-border p-4">
               <div className="font-medium">
                 {cert.name} ({cert.abbreviation})
               </div>

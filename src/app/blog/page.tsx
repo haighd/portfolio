@@ -54,7 +54,7 @@ export default async function BlogPage() {
             <Link key={tag} href={`/blog/tags/${encodeURIComponent(tag)}`}>
               <Badge
                 variant="outline"
-                className="hover:bg-accent cursor-pointer transition-colors"
+                className="hover:bg-muted pointer-coarse:min-h-9 pointer-coarse:px-3 cursor-pointer transition-colors"
               >
                 {tag}
               </Badge>
