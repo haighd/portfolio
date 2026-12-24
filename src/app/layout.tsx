@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 const previewImage = "https://danalytics.info/api/og";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://danalytics.info"),
   title: {
     default: "Dan Haight | Analytics Leader",
     template: "%s | Dan Haight",
@@ -24,11 +25,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Dan Haight" }],
   creator: "Dan Haight",
+  // Next.js fills in each page's own title, description, and address
   openGraph: {
-    title: "Dan Haight | Analytics Leader",
-    description:
-      "Analytics leader with technical depth in Python, SQL, and ML/AI.",
-    url: "https://danalytics.info",
+    url: "./",
     siteName: "Dan Haight",
     locale: "en_US",
     type: "website",
@@ -36,9 +35,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dan Haight | Analytics Leader",
-    description:
-      "Analytics leader with technical depth in Python, SQL, and ML/AI.",
     images: [previewImage],
   },
   robots: {

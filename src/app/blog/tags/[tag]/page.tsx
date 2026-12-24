@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Section } from "@/components/layout";
 import { BlogPostCard } from "@/components/blog-post-card";
@@ -23,6 +24,9 @@ export async function generateMetadata({
 }: TagPageProps): Promise<Metadata> {
   const { tag } = await params;
   const posts = await getPostsByTag(tag);
+  if (posts.length === 0) {
+    notFound();
+  }
 
   const displayTag = capitalizeTag(tag);
   return {
@@ -34,6 +38,10 @@ export async function generateMetadata({
 export default async function TagPage({ params }: TagPageProps) {
   const { tag } = await params;
   const posts = await getPostsByTag(tag);
+  if (posts.length === 0) {
+    notFound();
+  }
+
   const displayTag = capitalizeTag(tag);
 
   return (
@@ -55,18 +63,12 @@ export default async function TagPage({ params }: TagPageProps) {
         </p>
       </div>
 
-      {posts.length === 0 ? (
-        <p className="text-muted-foreground">No posts found with this tag.</p>
-      ) : (
-        <>
-          <h2 className="sr-only">All Posts</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <BlogPostCard key={post.slug} post={post} />
-            ))}
-          </div>
-        </>
-      )}
+      <h2 className="sr-only">All Posts</h2>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <BlogPostCard key={post.slug} post={post} />
+        ))}
+      </div>
     </Section>
   );
 }

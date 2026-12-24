@@ -38,6 +38,10 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     openGraph: {
+      // This replaces the layout's openGraph, so repeat the shared values
+      url: "./",
+      siteName: "Dan Haight",
+      locale: "en_US",
       title: post.title,
       description: post.description,
       type: "article",

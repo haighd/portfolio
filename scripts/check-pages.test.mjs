@@ -30,6 +30,14 @@ const server = Bun.serve({
       xml(`<urlset><loc>${new URL("/good", url)}</loc></urlset>`),
     "/invalid-link": () => html(`<a href="http://[">broken</a>`),
     "/leaves-site": () => Response.redirect("https://example.com/", 308),
+    "/shared-as-home": () =>
+      html(`<meta property="og:url" content="https://danalytics.info">`),
+    "/shared-relative": () =>
+      html(`<meta property="og:url" content="/shared-relative">`),
+    "/shared-as-itself": () =>
+      html(
+        `<meta property="og:url" content="https://danalytics.info/shared-as-itself">`
+      ),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
   },
   fetch: () => new Response("Not found", { status: 404 }),
@@ -127,6 +135,27 @@ test("ignores a redirect to another site", async () => {
   const { dead } = await crawl(server.url, ["/leaves-site"]);
 
   expect(dead).toEqual([]);
+});
+
+test("reports a page whose link preview points to another page", async () => {
+  const { dead } = await crawl(server.url, [
+    "/shared-as-home",
+    "/shared-relative",
+    "/shared-as-itself",
+  ]);
+
+  expect(dead).toEqual([
+    {
+      path: "https://danalytics.info",
+      status: "wrong og:url",
+      foundOn: "/shared-as-home",
+    },
+    {
+      path: "/shared-relative",
+      status: "wrong og:url",
+      foundOn: "/shared-relative",
+    },
+  ]);
 });
 
 test("passes when every internal link works", async () => {

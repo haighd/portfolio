@@ -9,7 +9,6 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 // Search configuration constants
 const DEBOUNCE_DELAY_MS = 200;
 const MAX_SEARCH_RESULTS = 10;
-const FOCUS_DELAY_MS = 50;
 
 interface PagefindResult {
   url: string;
@@ -118,8 +117,7 @@ function SearchDialogContent({
 
   // Focus input when dialog opens
   React.useEffect(() => {
-    // Small delay to ensure dialog is rendered
-    setTimeout(() => inputRef.current?.focus(), FOCUS_DELAY_MS);
+    inputRef.current?.focus();
   }, []);
 
   // Search when query changes
@@ -130,7 +128,8 @@ function SearchDialogContent({
       if (!pagefind || !query.trim()) {
         setResults([]);
         setSearchFailed(false);
-        setIsLoading(false);
+        // Still loading if there's a query and the search index is on its way
+        setIsLoading(!!query.trim() && !loadFailed);
         return;
       }
 
@@ -168,7 +167,7 @@ function SearchDialogContent({
       cancelled = true;
       clearTimeout(debounce);
     };
-  }, [query, pagefind]);
+  }, [query, pagefind, loadFailed]);
 
   // Scroll selected result into view
   React.useEffect(() => {
@@ -203,10 +202,6 @@ function SearchDialogContent({
           navigateToResult(results[selectedIndex]);
         }
         break;
-      case "Escape":
-        e.preventDefault();
-        onOpenChange(false);
-        break;
     }
   };
 
@@ -233,6 +228,8 @@ function SearchDialogContent({
       <div className="fixed top-[20%] left-1/2 w-full max-w-lg -translate-x-1/2 px-4">
         <div
           ref={dialogRef}
+          // Keeps focus in the dialog when you click its text
+          tabIndex={-1}
           className="border-border bg-background overflow-hidden rounded-lg border shadow-lg"
         >
           {/* Search input */}
@@ -245,13 +242,24 @@ function SearchDialogContent({
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                // Now, not after the debounce, so "No results found" doesn't flash
+                setIsLoading(!!e.target.value.trim() && !loadFailed);
+              }}
               onKeyDown={handleKeyDown}
               placeholder="Search..."
               className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent px-3 text-sm -outline-offset-2!"
               aria-label="Search"
+              role="combobox"
               aria-autocomplete="list"
               aria-controls="search-results"
+              aria-expanded={results.length > 0}
+              aria-activedescendant={
+                results.length > 0
+                  ? `search-result-${selectedIndex}`
+                  : undefined
+              }
             />
             {isLoading && (
               <Loader2
@@ -268,11 +276,12 @@ function SearchDialogContent({
             </button>
           </div>
 
-          {/* Results */}
+          {/* Results. On a short screen, 80dvh is the space below the dialog's top,
+              and 7rem leaves room for the search box and the footer. */}
           <div
             ref={resultsContainerRef}
             id="search-results"
-            className="max-h-[300px] overflow-y-auto"
+            className="max-h-[min(300px,calc(80dvh-7rem))] overflow-y-auto"
             role="listbox"
             aria-label="Search results"
           >
@@ -291,6 +300,7 @@ function SearchDialogContent({
               return (
                 <button
                   key={result.url}
+                  id={`search-result-${index}`}
                   onClick={() => navigateToResult(result)}
                   onMouseEnter={() => setSelectedIndex(index)}
                   role="option"
@@ -374,17 +384,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     loadPagefind();
   }, []);
 
-  // Global keyboard shortcut
+  // Global keyboard shortcuts
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      // Don't trigger shortcut in input fields
-      if (
-        e.target instanceof HTMLElement &&
-        (e.target.tagName === "INPUT" ||
-          e.target.tagName === "TEXTAREA" ||
-          e.target.isContentEditable)
-      ) {
-        return;
+      if (open && e.key === "Escape") {
+        e.preventDefault();
+        onOpenChange(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();

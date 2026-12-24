@@ -105,9 +105,11 @@ export function Header() {
         {mobileMenuOpen && (
           <div
             id="mobile-menu"
-            className="border-border border-t pb-4 lg:hidden"
+            className="border-border border-t pb-3 lg:hidden"
           >
-            <ul className="mt-4 space-y-2">
+            {/* Scrolls when the menu is taller than the screen, as on a sideways phone.
+                5.5rem + 2px is the header bar, the space around the list, and two borders. */}
+            <ul className="-mx-1 mt-3 max-h-[calc(100dvh-5.5rem-2px)] space-y-2 overflow-y-auto p-1">
               {navigation.map((item) => (
                 <li key={item.name}>
                   <Link
