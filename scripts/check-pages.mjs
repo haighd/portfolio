@@ -7,6 +7,7 @@ const START_PATHS = ["/", "/sitemap.xml", "/robots.txt", "/feed.xml"];
 async function extractUrls(response) {
   const type = response.headers.get("content-type") ?? "";
   const urls = [];
+  let sharedUrl;
 
   if (type.includes("xml") && !type.includes("svg")) {
     const body = await response.text();
@@ -25,12 +26,20 @@ async function extractUrls(response) {
       .on("[src]", collect("src"))
       .on('meta[property="og:image"]', collect("content"))
       .on('meta[name="twitter:image"]', collect("content"))
+      .on('meta[property="og:url"]', {
+        element: (element) => {
+          sharedUrl = element.getAttribute("content");
+        },
+      })
       .transform(await response.text());
   } else {
     await response.body?.cancel();
   }
 
-  return urls.map((url) => url.trim().replaceAll("&amp;", "&"));
+  return {
+    urls: urls.map((url) => url.trim().replaceAll("&amp;", "&")),
+    sharedUrl,
+  };
 }
 
 export async function crawl(baseUrl, startPaths = START_PATHS) {
@@ -85,7 +94,13 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
-        for (const link of await extractUrls(response)) enqueue(link, path);
+        const { urls, sharedUrl } = await extractUrls(response);
+        for (const link of urls) enqueue(link, path);
+        // Social sites show and link to og:url instead of the page that was shared.
+        const { pathname } = new URL(origin + path);
+        if (sharedUrl && URL.parse(sharedUrl)?.href !== SITE_URL + pathname) {
+          dead.push({ path: sharedUrl, status: "wrong og:url", foundOn: path });
+        }
       }
     } catch (error) {
       dead.push({ path, status: error.message, foundOn: page });
@@ -131,7 +146,7 @@ if (import.meta.main) {
     await waitForServer(baseUrl, server);
     const { checked, dead } = await crawl(baseUrl);
     for (const { path, status, foundOn } of dead) {
-      console.error(`${status}  ${path}  (linked from ${foundOn})`);
+      console.error(`${status}  ${path}  (found on ${foundOn})`);
     }
     console.log(`Checked ${checked} pages and files: ${dead.length} dead.`);
     if (dead.length > 0) process.exitCode = 1;

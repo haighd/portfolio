@@ -17,6 +17,14 @@ test("pages have a link-preview image by default", () => {
   expect(layout.twitter?.images).toEqual([image]);
 });
 
+// Next.js copies these to every page, so a shared page would look like the home page
+test("the layout leaves link-preview titles and descriptions to each page", () => {
+  for (const preview of [layout.openGraph, layout.twitter]) {
+    expect(preview).not.toHaveProperty("title");
+    expect(preview).not.toHaveProperty("description");
+  }
+});
+
 test("code blocks can be scrolled with the keyboard", () => {
   const code =
     "const {jsx}=arguments[0];return{default:({components:c})=>jsx(c.pre,{children:'x'})}";

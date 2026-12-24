@@ -38,7 +38,12 @@ const contactMethods = [
 export default function ContactPage() {
   return (
     <>
-      <Section className="pt-24 md:pt-32">
+      {/* The page never says "contact", so add the word to the search index */}
+      <Section
+        className="pt-24 md:pt-32"
+        data-search-words="Contact"
+        data-pagefind-index-attrs="data-search-words"
+      >
         <div className="mx-auto max-w-2xl">
           <h1 className="text-4xl font-bold tracking-tight">Get in Touch</h1>
           <p className="mt-4 text-lg text-muted-foreground">
