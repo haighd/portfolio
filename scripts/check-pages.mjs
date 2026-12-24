@@ -48,13 +48,13 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       return;
     }
     const url = new URL(link, pageUrl);
-    // The sitemap, feed, and social images use the public address.
-    if (url.origin !== origin && url.origin !== SITE_URL) {
-      if (/\/(sitemap|feed)\.xml$/.test(page)) {
-        dead.push({ path: link, status: "wrong site", foundOn: page });
-      }
+    // The sitemap and feed must list only the public address.
+    if (/\/(sitemap|feed)\.xml$/.test(page) && url.origin !== SITE_URL) {
+      dead.push({ path: link, status: "wrong site", foundOn: page });
       return;
     }
+    // Social images and canonical links also use the public address.
+    if (url.origin !== origin && url.origin !== SITE_URL) return;
     const path = url.pathname + url.search;
     if (!foundOn.has(path)) foundOn.set(path, page);
     return path;
@@ -111,15 +111,15 @@ async function waitForServer(baseUrl, server) {
   );
 }
 
-function getFreePort() {
+async function getFreePort() {
   const probe = Bun.serve({ port: 0, fetch: () => new Response() });
   const { port } = probe;
-  probe.stop(true);
+  await probe.stop(true);
   return port;
 }
 
 if (import.meta.main) {
-  const port = getFreePort();
+  const port = await getFreePort();
   const baseUrl = `http://localhost:${port}`;
   // Start Next.js directly, not through a package script, so that kill() stops it.
   const server = Bun.spawn(

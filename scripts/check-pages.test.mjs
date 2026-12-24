@@ -26,6 +26,8 @@ const server = Bun.serve({
       xml("<urlset><loc>http://localhost:3000/blog</loc></urlset>"),
     "/wrong-host/feed.xml": () =>
       xml("<rss><link>http://localhost:3000/blog</link></rss>"),
+    "/own-host/sitemap.xml": ({ url }) =>
+      xml(`<urlset><loc>${new URL("/good", url)}</loc></urlset>`),
     "/invalid-link": () => html(`<a href="http://[">broken</a>`),
     "/leaves-site": () => Response.redirect("https://example.com/", 308),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
@@ -100,6 +102,18 @@ test.each(["/wrong-host/sitemap.xml", "/wrong-host/feed.xml"])(
     ]);
   }
 );
+
+test("reports a sitemap that lists the test server's address", async () => {
+  const { dead } = await crawl(server.url, ["/own-host/sitemap.xml"]);
+
+  expect(dead).toEqual([
+    {
+      path: new URL("/good", server.url).href,
+      status: "wrong site",
+      foundOn: "/own-host/sitemap.xml",
+    },
+  ]);
+});
 
 test("reports a link that isn't a valid URL", async () => {
   const { dead } = await crawl(server.url, ["/invalid-link"]);
