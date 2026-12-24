@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, Github, Lock } from "lucide-react";
 import {
@@ -17,68 +18,82 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <Card className="flex flex-col">
-      <CardHeader>
-        <CardTitle>
+    <Card className="flex flex-col overflow-hidden md:flex-row-reverse">
+      {project.image && (
+        <Image
+          src={project.image}
+          alt={`Screenshot of ${project.title}`}
+          width={1600}
+          height={1000}
+          sizes="(min-width: 768px) 420px, 100vw"
+          className="border-border aspect-[16/10] w-full self-start border-b object-cover object-top md:m-6 md:w-2/5 md:shrink-0 md:rounded-md md:border"
+        />
+      )}
+      <div className="flex flex-1 flex-col">
+        <CardHeader>
+          <CardTitle>
+            <Link
+              href={`/projects/${project.slug}`}
+              className="hover:text-accent transition-colors"
+            >
+              {project.title}
+            </Link>
+          </CardTitle>
+          <CardDescription>{project.description}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex-1">
+          <div className="flex flex-wrap gap-2">
+            {project.techStack?.slice(0, 4).map((tech) => (
+              <Badge key={tech} variant="secondary">
+                {tech}
+              </Badge>
+            ))}
+            {(project.techStack?.length ?? 0) > 4 && (
+              <Badge variant="outline">
+                +{(project.techStack?.length ?? 0) - 4}
+              </Badge>
+            )}
+          </div>
+        </CardContent>
+        <CardFooter className="gap-x-7">
           <Link
             href={`/projects/${project.slug}`}
-            className="hover:text-accent transition-colors"
+            className="text-muted-foreground hover:text-foreground -my-3 py-3 text-sm transition-colors"
           >
-            {project.title}
+            View details &rarr;
           </Link>
-        </CardTitle>
-        <CardDescription>{project.description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-1">
-        <div className="flex flex-wrap gap-2">
-          {project.techStack?.slice(0, 4).map((tech) => (
-            <Badge key={tech} variant="secondary">
-              {tech}
-            </Badge>
-          ))}
-          {(project.techStack?.length ?? 0) > 4 && (
-            <Badge variant="outline">+{(project.techStack?.length ?? 0) - 4}</Badge>
+          {project.private ? (
+            <span
+              className="text-muted-foreground inline-flex items-center gap-1"
+              aria-label="Private repository"
+            >
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span className="text-xs">Private</span>
+            </span>
+          ) : project.github ? (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground -m-3.5 p-3.5 transition-colors"
+              aria-label="View on GitHub"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+            </a>
+          ) : null}
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground hover:text-foreground -m-3.5 p-3.5 transition-colors"
+              aria-label="View live site"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
           )}
-        </div>
-      </CardContent>
-      <CardFooter className="gap-x-7">
-        <Link
-          href={`/projects/${project.slug}`}
-          className="-my-3 py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          View details &rarr;
-        </Link>
-        {project.private ? (
-          <span
-            className="inline-flex items-center gap-1 text-muted-foreground"
-            aria-label="Private repository"
-          >
-            <Lock className="h-4 w-4" aria-hidden="true" />
-            <span className="text-xs">Private</span>
-          </span>
-        ) : project.github ? (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="-m-3.5 p-3.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="View on GitHub"
-          >
-            <Github className="h-4 w-4" aria-hidden="true" />
-          </a>
-        ) : null}
-        {project.liveUrl && (
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="-m-3.5 p-3.5 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="View live site"
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          </a>
-        )}
-      </CardFooter>
+        </CardFooter>
+      </div>
     </Card>
   );
 }

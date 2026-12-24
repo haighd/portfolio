@@ -60,10 +60,7 @@ export default async function HomePage() {
               with a team of six Associate Directors.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button
-                asChild
-                className="h-12 bg-blue-700 px-6 text-base text-white hover:bg-blue-800"
-              >
+              <Button asChild className="h-12 px-6 text-base">
                 <a
                   href="/static/dan-haight-resume.pdf"
                   download="Dan Haight - Resume.pdf"

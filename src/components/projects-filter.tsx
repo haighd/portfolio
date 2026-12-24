@@ -19,6 +19,11 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
   const [selectedTech, setSelectedTech] = useState<Set<string>>(new Set());
   const [sortBy, setSortBy] = useState<SortOption>("default");
 
+  // A filter that matches one project is no use, so offer shared tech only
+  const sharedTech = allTech.filter(
+    (tech) => projects.filter((p) => p.techStack?.includes(tech)).length > 1,
+  );
+
   // Filter and sort logic - memoized to prevent recalculation on every render
   const sorted = useMemo(() => {
     const filtered = projects.filter((p) => {
@@ -65,7 +70,7 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
     <>
       <div className="mb-8 space-y-4" role="region" aria-label="Project filters">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by technology">
-          {allTech.map((tech) => (
+          {sharedTech.map((tech) => (
             <button
               key={tech}
               type="button"
@@ -111,7 +116,7 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
       </p>
 
       {sorted.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6">
           {sorted.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
