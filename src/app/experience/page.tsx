@@ -55,7 +55,7 @@ export default async function ExperiencePage() {
                       {experience.company} · {experience.location}
                     </p>
                   </div>
-                  <div className="text-sm">
+                  <div className="max-w-lg text-sm">
                     <MDXContent code={experience.body} />
                   </div>
                 </div>

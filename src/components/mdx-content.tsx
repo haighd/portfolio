@@ -70,8 +70,10 @@ const components = {
       {children}
     </code>
   ),
+  // Focusable so keyboard users can scroll wide code
   pre: ({ children, ...props }: React.HTMLAttributes<HTMLPreElement>) => (
     <pre
+      tabIndex={0}
       className="mb-4 overflow-x-auto rounded-lg bg-muted p-4"
       {...props}
     >

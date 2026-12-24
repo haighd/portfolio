@@ -54,7 +54,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <Section className="pt-24 md:pt-32" containerSize="narrow">
       <Link
         href="/projects"
-        className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="-mt-3 mb-5 inline-flex items-center gap-2 py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to projects
