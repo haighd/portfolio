@@ -75,7 +75,7 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
                 badgeVariants({
                   variant: selectedTech.has(tech) ? "default" : "outline",
                 }),
-                "cursor-pointer",
+                "cursor-pointer pointer-coarse:min-h-9 pointer-coarse:px-3",
               )}
             >
               {tech}
@@ -87,7 +87,7 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="bg-background rounded-md border px-3 py-1.5 text-sm"
+            className="bg-background border-border pointer-coarse:min-h-11 rounded-md border px-3 py-1.5 text-sm"
             aria-label="Sort projects by"
           >
             <option value="default">Default order</option>

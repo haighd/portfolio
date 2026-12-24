@@ -41,16 +41,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
         </div>
       </CardContent>
-      <CardFooter className="gap-4">
+      <CardFooter className="gap-x-7">
         <Link
           href={`/projects/${project.slug}`}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="-my-3 py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           View details &rarr;
         </Link>
         {project.private ? (
           <span
-            className="inline-flex items-center gap-1 text-muted-foreground/60"
+            className="inline-flex items-center gap-1 text-muted-foreground"
             aria-label="Private repository"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
@@ -61,7 +61,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors"
+            className="-m-3.5 p-3.5 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="View on GitHub"
           >
             <Github className="h-4 w-4" aria-hidden="true" />
@@ -72,7 +72,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors"
+            className="-m-3.5 p-3.5 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="View live site"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
