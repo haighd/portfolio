@@ -8,6 +8,7 @@ const proficiencyOrder = {
   expert: 0,
   advanced: 1,
   intermediate: 2,
+  basic: 3,
 } as const;
 
 type Proficiency = keyof typeof proficiencyOrder;
@@ -99,7 +100,7 @@ const skillCategories: SkillCategory[] = [
       { name: "Redis", proficiency: "intermediate" },
       { name: "Docker", proficiency: "intermediate" },
       { name: "Kubernetes", proficiency: "intermediate" },
-      { name: "AWS", proficiency: "intermediate" },
+      { name: "AWS", proficiency: "basic" },
       { name: "Vercel", proficiency: "intermediate" },
       { name: "Heroku", proficiency: "intermediate" },
       { name: "Databricks", proficiency: "intermediate" },

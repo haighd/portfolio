@@ -147,7 +147,7 @@ export default async function AboutPage() {
           <span className="mt-2 block h-1 w-12 rounded-full bg-foreground/20" />
         </h2>
         <p className="mt-2 text-muted-foreground">
-          Technical skills I use regularly in my work and side projects.
+          Technical skills I use in my work and side projects.
         </p>
         <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {Object.entries(skills).map(([category, items]) => (

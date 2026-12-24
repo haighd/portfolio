@@ -93,7 +93,7 @@ const skills = defineCollection({
     name: s.string(),
     category: s.string(),
     categorySlug: s.string(),
-    proficiency: s.enum(["expert", "advanced", "intermediate"]),
+    proficiency: s.enum(["expert", "advanced", "intermediate", "basic"]),
     order: s.number().default(0),
     // Skill files have no body. s.mdx() reports an empty body as an issue, which `velite build --strict` rejects.
     body: s.raw(),

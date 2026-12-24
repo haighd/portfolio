@@ -16,6 +16,8 @@ const badgeVariants = cva(
           "bg-blue-100 text-blue-900 dark:bg-blue-800 dark:text-blue-100",
         intermediate:
           "bg-purple-100 text-purple-900 dark:bg-purple-800 dark:text-purple-100",
+        basic:
+          "bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-slate-100",
       },
     },
     defaultVariants: {

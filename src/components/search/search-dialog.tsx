@@ -93,12 +93,14 @@ interface SearchDialogProps {
 
 interface SearchDialogContentProps {
   pagefind: Pagefind | null;
+  loadFailed: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 // Mounted only while the dialog is open, so each opening starts with fresh state
 function SearchDialogContent({
   pagefind,
+  loadFailed,
   onOpenChange,
 }: SearchDialogContentProps) {
   const router = useRouter();
@@ -106,6 +108,7 @@ function SearchDialogContent({
   const [results, setResults] = React.useState<SearchResult[]>([]);
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [searchFailed, setSearchFailed] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const resultsContainerRef = React.useRef<HTMLDivElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
@@ -121,13 +124,18 @@ function SearchDialogContent({
 
   // Search when query changes
   React.useEffect(() => {
+    // Set when the query changes, so a slow earlier search can't replace newer results
+    let cancelled = false;
     const search = async () => {
       if (!pagefind || !query.trim()) {
         setResults([]);
+        setSearchFailed(false);
+        setIsLoading(false);
         return;
       }
 
       setIsLoading(true);
+      setSearchFailed(false);
       try {
         const response = await pagefind.search(query);
         const searchResults = await Promise.all(
@@ -142,18 +150,24 @@ function SearchDialogContent({
             };
           })
         );
+        if (cancelled) return;
         setResults(searchResults);
         setSelectedIndex(0);
       } catch (error) {
+        if (cancelled) return;
         console.error("Search error:", error);
         setResults([]);
+        setSearchFailed(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     const debounce = setTimeout(search, DEBOUNCE_DELAY_MS);
-    return () => clearTimeout(debounce);
+    return () => {
+      cancelled = true;
+      clearTimeout(debounce);
+    };
   }, [query, pagefind]);
 
   // Scroll selected result into view
@@ -264,7 +278,11 @@ function SearchDialogContent({
           >
             {query.trim() && results.length === 0 && !isLoading && (
               <p className="text-muted-foreground px-4 py-8 text-center text-sm">
-                No results found for &quot;{query}&quot;
+                {loadFailed || searchFailed ? (
+                  "Search isn't working right now. Reload the page to try again."
+                ) : (
+                  <>No results found for &quot;{query}&quot;</>
+                )}
               </p>
             )}
 
@@ -334,6 +352,7 @@ function SearchDialogContent({
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [pagefind, setPagefind] = React.useState<Pagefind | null>(null);
+  const [loadFailed, setLoadFailed] = React.useState(false);
 
   // Load Pagefind on mount
   React.useEffect(() => {
@@ -349,6 +368,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         setPagefind(pf);
       } catch {
         console.warn("Pagefind not available - search will not work");
+        setLoadFailed(true);
       }
     }
     loadPagefind();
@@ -378,6 +398,10 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   if (!open) return null;
 
   return (
-    <SearchDialogContent pagefind={pagefind} onOpenChange={onOpenChange} />
+    <SearchDialogContent
+      pagefind={pagefind}
+      loadFailed={loadFailed}
+      onOpenChange={onOpenChange}
+    />
   );
 }
