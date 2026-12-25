@@ -93,7 +93,7 @@ const leadGroups = [
       {
         skills: "Operations Research",
         proof:
-          "Built a 3D bin-packing model that saved about $300,000 a year in line\u2011haul shipping",
+          "Built a 3D bin-packing model that saved about $300,000 a year in line\u2011haul shipping at a pilot distribution center",
         source: "Becton, Dickinson, 2020 to 2023",
       },
       {
