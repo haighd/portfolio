@@ -1,7 +1,6 @@
 # Implementation Plan: Portfolio Site
 
 **Created:** 2025-01-29
-**Related PRD:** `docs/prd/2025-01-29-professional-presence-master.md`
 **Status:** Ready for Implementation
 
 ---

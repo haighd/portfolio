@@ -63,6 +63,9 @@ docs/resume/*
 docs/linkedin-optimization-content.md
 docs/linkedin-images/
 
+# planning notes (local only)
+docs/prd/
+
 # claude code config (local only)
 .claude/
 

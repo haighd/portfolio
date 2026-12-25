@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { getBlogPostBySlug, getBlogPosts, getRelatedPosts } from "@/lib/content";
 import { RelatedPosts } from "@/components/related-posts";
-import { formatDate, sharedOpenGraph } from "@/lib/utils";
+import { formatDate, pictureUrl, sharedOpenGraph } from "@/lib/utils";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -28,11 +28,7 @@ export async function generateMetadata({
     return { title: "Post Not Found" };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://danalytics.info";
-  const ogImageUrl = new URL("/api/og", siteUrl);
-  ogImageUrl.searchParams.set("title", post.title);
-  ogImageUrl.searchParams.set("description", post.description);
-  ogImageUrl.searchParams.set("type", "article");
+  const image = pictureUrl(post.title);
 
   return {
     title: post.title,
@@ -47,7 +43,7 @@ export async function generateMetadata({
       tags: post.tags,
       images: [
         {
-          url: ogImageUrl.toString(),
+          url: image,
           width: 1200,
           height: 630,
           alt: post.title,
@@ -58,7 +54,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: [ogImageUrl.toString()],
+      images: [image],
     },
   };
 }
