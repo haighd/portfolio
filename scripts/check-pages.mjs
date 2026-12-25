@@ -15,6 +15,7 @@ async function extractUrls(response) {
   const type = response.headers.get("content-type") ?? "";
   const urls = [];
   let sharedUrl;
+  let canonicalUrl;
   let sharedImage;
 
   if (type.includes("xml") && !type.includes("svg")) {
@@ -39,6 +40,11 @@ async function extractUrls(response) {
         },
       })
       .on('meta[name="twitter:image"]', collect("content"))
+      .on('link[rel="canonical"]', {
+        element: (element) => {
+          canonicalUrl = element.getAttribute("href");
+        },
+      })
       .on('meta[property="og:url"]', {
         element: (element) => {
           sharedUrl = element.getAttribute("content");
@@ -52,6 +58,7 @@ async function extractUrls(response) {
   return {
     urls: urls.map((url) => url.trim().replaceAll("&amp;", "&")),
     sharedUrl,
+    canonicalUrl,
     sharedImage: sharedImage?.replaceAll("&amp;", "&"),
   };
 }
@@ -109,12 +116,25 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
-        const { urls, sharedUrl, sharedImage } = await extractUrls(response);
+        const { urls, sharedUrl, canonicalUrl, sharedImage } =
+          await extractUrls(response);
         for (const link of urls) enqueue(link, path);
         // Social sites show and link to og:url instead of the page that was shared.
         const { pathname } = new URL(origin + path);
         if (sharedUrl && URL.parse(sharedUrl)?.href !== SITE_URL + pathname) {
           dead.push({ path: sharedUrl, status: "wrong og:url", foundOn: path });
+        }
+        // Search engines list the canonical address instead of the page itself.
+        if (
+          (sharedUrl || canonicalUrl) &&
+          (!canonicalUrl ||
+            URL.parse(canonicalUrl)?.href !== SITE_URL + pathname)
+        ) {
+          dead.push({
+            path: canonicalUrl || path,
+            status: canonicalUrl ? "wrong canonical" : "no canonical",
+            foundOn: path,
+          });
         }
         // Two pages shouldn't share a link-preview picture.
         if (sharedImage) {

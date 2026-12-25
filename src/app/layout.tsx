@@ -39,6 +39,8 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
+    // Next.js fills in each page's own address
+    canonical: "./",
     types: {
       "application/rss+xml": "https://danalytics.info/feed.xml",
     },

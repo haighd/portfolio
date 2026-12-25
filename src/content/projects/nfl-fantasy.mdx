@@ -7,7 +7,7 @@ order: 3
 techStack: ["Next.js", "React", "TypeScript", "PostgreSQL", "Drizzle", "TanStack Query"]
 github: "https://github.com/haighd/nfl-fantasy-playoffs-2026"
 private: true
-liveUrl: "https://fantasy2026.danalytics.info"
+liveUrl: "https://fantasy.danalytics.info"
 image: "/static/images/projects/nfl-fantasy.webp"
 ---
 
@@ -35,8 +35,8 @@ Built for real-time performance and reliability:
 
 The application intelligently adjusts its data fetching based on context:
 
-- **During Games**: 5-minute polling intervals for live scoring updates
-- **Off-Season**: 30-minute intervals to reduce API costs
+- **During Games**: New stats arrive every 20 minutes, and the leaderboard checks for them every 5 minutes
+- **Outside Game Times**: The leaderboard checks every 30 minutes
 - **Game Detection**: Automatic detection of active games to trigger live mode
 
 ## Admin Features

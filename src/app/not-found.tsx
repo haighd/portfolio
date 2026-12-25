@@ -4,7 +4,10 @@ import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = {
+  title: "Page not found",
+  alternates: { canonical: null },
+};
 
 export default function NotFound() {
   return (
