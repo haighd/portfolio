@@ -1,31 +1,45 @@
 import { ImageResponse } from "@vercel/og";
-import { NextRequest, NextResponse } from "next/server";
+import { getAllBlogTags, getBlogPosts, getProjects } from "@/lib/content";
+import { pictureName, tagPageTitle } from "@/lib/utils";
 
-export const runtime = "edge";
+// Draw every picture at build time. Any other name is a 404, so nobody can put
+// their own words on a picture. New content gets its picture on the next deploy.
+export const dynamic = "force-static";
+export const dynamicParams = false;
 
-/**
- * Sanitizes and validates text input for OG image generation.
- * Removes control characters and enforces length limits.
- */
-function sanitizeText(
-  input: string | null,
-  defaultValue: string,
-  maxLength: number
-): string {
-  if (!input) {
-    return defaultValue;
-  }
+// `check:pages` fails when a page's title is missing here.
+const PAGE_TITLES = [
+  "About",
+  "Blog",
+  "Contact",
+  "Experience",
+  "Now",
+  "Projects",
+  "Skills & Certifications",
+];
 
-  const trimmed = input.trim();
-  if (!trimmed) {
-    return defaultValue;
-  }
+type Picture = { title: string; description?: string };
 
-  // Remove ASCII control characters that could cause rendering issues
-  const sanitized = trimmed.replace(/[\x00-\x1F\x7F]/g, "");
-  const truncated = sanitized.slice(0, maxLength);
+async function getPictures(): Promise<Picture[]> {
+  const [posts, projects, tags] = await Promise.all([
+    getBlogPosts(),
+    getProjects(),
+    getAllBlogTags(),
+  ]);
+  return [
+    ...PAGE_TITLES.map((title) => ({ title })),
+    ...projects.map(({ title }) => ({ title })),
+    ...tags.map((tag) => ({ title: tagPageTitle(tag) })),
+    ...posts.map(({ title, description }) => ({ title, description })),
+  ];
+}
 
-  return truncated || defaultValue;
+export async function generateStaticParams() {
+  const pictures = await getPictures();
+  return [
+    { picture: [] },
+    ...pictures.map(({ title }) => ({ picture: [pictureName(title)] })),
+  ];
 }
 
 /**
@@ -59,22 +73,21 @@ function getTitleFontSize(titleLength: number): number {
   return 40;
 }
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ picture?: string[] }> }
+) {
+  const name = (await params).picture?.join("/");
+  const picture: Picture | undefined = name
+    ? (await getPictures()).find(({ title }) => pictureName(title) === name)
+    : { title: "Dan Haight" };
 
-  const rawTitle = searchParams.get("title");
-  const rawDescription = searchParams.get("description");
-  const rawType = searchParams.get("type");
+  if (!picture) {
+    return new Response("Not found", { status: 404 });
+  }
 
-  const title = sanitizeText(rawTitle, "Dan Haight", 100);
-  const description = sanitizeText(
-    rawDescription,
-    "Analytics Leadership & Technical Innovation",
-    200
-  );
-
-  const allowedTypes = new Set(["website", "article"]);
-  const type = rawType && allowedTypes.has(rawType) ? rawType : "website";
+  // Only blog posts have a description
+  const { title, description } = picture;
 
   // Build JSX element for OG image
   const imageElement = (
@@ -96,7 +109,7 @@ export async function GET(request: NextRequest) {
           alignItems: "center",
         }}
       >
-        {type === "article" && (
+        {description && (
           <span
             style={{
               backgroundColor: "#3b82f6",
@@ -131,7 +144,7 @@ export async function GET(request: NextRequest) {
         >
           {title}
         </h1>
-        {description && type === "article" && (
+        {description && (
           <p
             style={{
               fontSize: "28px",
@@ -198,16 +211,9 @@ export async function GET(request: NextRequest) {
     </div>
   );
 
-  try {
-    return new ImageResponse(imageElement, {
-      width: 1200,
-      height: 630,
-    });
-  } catch (error) {
-    console.error("Error generating OG image:", error);
-    return NextResponse.json(
-      { error: "Failed to generate image" },
-      { status: 500 }
-    );
-  }
+  return new ImageResponse(imageElement, {
+    width: 1200,
+    height: 630,
+    headers: { "Cache-Control": "public, max-age=86400" },
+  });
 }

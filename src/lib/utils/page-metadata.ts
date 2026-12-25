@@ -12,21 +12,41 @@ export const sharedOpenGraph = {
   type: "website",
 } as const;
 
+/** File name of the link-preview picture that shows this title. */
+export function pictureName(title: string): string {
+  return `${title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}.png`;
+}
+
+/** Address of the link-preview picture that shows this title. */
+export function pictureUrl(title: string): string {
+  return `https://danalytics.info/api/og/${pictureName(title)}`;
+}
+
+export function capitalizeTag(tag: string): string {
+  return tag.charAt(0).toUpperCase() + tag.slice(1);
+}
+
+export function tagPageTitle(tag: string): string {
+  return `Posts tagged "${capitalizeTag(tag)}"`;
+}
+
 /** Page metadata with the page's own link-preview picture, which shows its title. */
 export function pageMetadata(title: string, description: string): Metadata {
-  const image = new URL("https://danalytics.info/api/og");
-  image.searchParams.set("title", title);
+  const image = pictureUrl(title);
 
   return {
     title,
     description,
     openGraph: {
       ...sharedOpenGraph,
-      images: [{ url: image.href, width: 1200, height: 630, alt: title }],
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
-      images: [image.href],
+      images: [image],
     },
   };
 }

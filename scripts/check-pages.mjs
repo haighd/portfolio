@@ -1,8 +1,15 @@
-// Crawls the built site and fails when an internal link, image, or asset is dead.
+// Crawls the built site and fails when an internal link, image, or asset is dead,
+// or when the home page is missing a security header.
 // Run `bun run build` first. External links are never requested.
 
 const SITE_URL = "https://danalytics.info";
 const START_PATHS = ["/", "/sitemap.xml", "/robots.txt", "/feed.xml"];
+const SECURITY_HEADERS = [
+  "Strict-Transport-Security",
+  "X-Frame-Options",
+  "X-Content-Type-Options",
+  "Referrer-Policy",
+];
 
 async function extractUrls(response) {
   const type = response.headers.get("content-type") ?? "";
@@ -169,7 +176,14 @@ if (import.meta.main) {
       console.error(`${status}  ${path}  (found on ${foundOn})`);
     }
     console.log(`Checked ${checked} pages and files: ${dead.length} dead.`);
-    if (dead.length > 0) process.exitCode = 1;
+    const { headers } = await fetch(baseUrl, {
+      signal: AbortSignal.timeout(30_000),
+    });
+    const missing = SECURITY_HEADERS.filter((name) => !headers.has(name));
+    if (missing.length > 0) {
+      console.error(`Missing security headers: ${missing.join(", ")}`);
+    }
+    if (dead.length > 0 || missing.length > 0) process.exitCode = 1;
   } finally {
     server.kill();
     await server.exited;
