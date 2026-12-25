@@ -31,12 +31,24 @@ const server = Bun.serve({
     "/invalid-link": () => html(`<a href="http://[">broken</a>`),
     "/leaves-site": () => Response.redirect("https://example.com/", 308),
     "/shared-as-home": () =>
-      html(`<meta property="og:url" content="https://danalytics.info">`),
+      html(
+        `<meta property="og:url" content="https://danalytics.info"><link rel="canonical" href="https://danalytics.info/shared-as-home">`
+      ),
     "/shared-relative": () =>
-      html(`<meta property="og:url" content="/shared-relative">`),
+      html(
+        `<meta property="og:url" content="/shared-relative"><link rel="canonical" href="https://danalytics.info/shared-relative">`
+      ),
     "/shared-as-itself": () =>
       html(
-        `<meta property="og:url" content="https://danalytics.info/shared-as-itself">`
+        `<meta property="og:url" content="https://danalytics.info/shared-as-itself"><link rel="canonical" href="https://danalytics.info/shared-as-itself">`
+      ),
+    "/no-canonical": () =>
+      html(
+        `<meta property="og:url" content="https://danalytics.info/no-canonical">`
+      ),
+    "/wrong-canonical": () =>
+      html(
+        `<meta property="og:url" content="https://danalytics.info/wrong-canonical"><link rel="canonical" href="https://danalytics.info/good">`
       ),
     "/picture-a": () =>
       html(`<meta property="og:image" content="/good?picture=1">`),
@@ -160,6 +172,27 @@ test("reports a page whose link preview points to another page", async () => {
       path: "/shared-relative",
       status: "wrong og:url",
       foundOn: "/shared-relative",
+    },
+  ]);
+});
+
+test("reports a page that doesn't name its own address as the official one", async () => {
+  const { dead } = await crawl(server.url, [
+    "/no-canonical",
+    "/wrong-canonical",
+    "/shared-as-itself",
+  ]);
+
+  expect(dead).toEqual([
+    {
+      path: "/no-canonical",
+      status: "no canonical",
+      foundOn: "/no-canonical",
+    },
+    {
+      path: "https://danalytics.info/good",
+      status: "wrong canonical",
+      foundOn: "/wrong-canonical",
     },
   ]);
 });

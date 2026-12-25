@@ -10,52 +10,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getBlogPosts(),
   ]);
 
+  // Only pages with a real date get lastModified. The build date would claim that
+  // every page changed on each deploy.
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/now`,
-      lastModified: nowContent ? new Date(nowContent.lastUpdated) : new Date(),
+      lastModified: nowContent?.lastUpdated,
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/experience`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/projects`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/skills`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 0.5,
     },
@@ -63,16 +58,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const projectPages: MetadataRoute.Sitemap = projectList.map((project) => ({
     url: `${baseUrl}/projects/${project.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
 
   const blogPages: MetadataRoute.Sitemap = blogList.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.updatedDate
-      ? new Date(post.updatedDate)
-      : new Date(post.publishedDate),
+    lastModified: post.updatedDate ?? post.publishedDate,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
