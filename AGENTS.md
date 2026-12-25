@@ -67,6 +67,7 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 - **Components**: Prefer composition with Radix primitives
 - **Styling**: Tailwind classes, use `cn()` utility for conditional classes
 - **Database**: Run `bun run db:push` after schema changes
+- **Keys and passwords**: Read them from 1Password. Never ask Dan to put one in a `.env` file, and never print a value or put one in chat, commits, PRs, or logs. To give one to a command, run `<NAME>="op://<vault>/<item>/<field>" op run -- <command>`
 
 ## Verification
 
