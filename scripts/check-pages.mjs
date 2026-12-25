@@ -1,5 +1,5 @@
 // Crawls the built site and fails when an internal link, image, or asset is dead,
-// or when the home page is missing a security header.
+// when the home page is missing a security header, or when `www` doesn't redirect.
 // Run `bun run build` first. External links are never requested.
 
 const SITE_URL = "https://danalytics.info";
@@ -153,6 +153,29 @@ async function waitForServer(baseUrl, server) {
   );
 }
 
+// `www` must redirect once to the same page on SITE_URL, which must not redirect.
+async function checkHosts(baseUrl) {
+  const problems = [];
+  for (const path of ["/", "/about?a=1&b=2"]) {
+    for (const [host, expected] of [
+      ["www.danalytics.info", `308 ${new URL(path, SITE_URL).href}`],
+      ["danalytics.info", "200 null"],
+    ]) {
+      const response = await fetch(new URL(path, baseUrl), {
+        headers: { Host: host },
+        redirect: "manual",
+        signal: AbortSignal.timeout(30_000),
+      });
+      const location = response.headers.get("location");
+      const actual = `${response.status} ${location && new URL(location, baseUrl).href}`;
+      if (actual !== expected) {
+        problems.push(`${host}${path}: expected ${expected}, got ${actual}`);
+      }
+    }
+  }
+  return problems;
+}
+
 async function getFreePort() {
   const probe = Bun.serve({ port: 0, fetch: () => new Response() });
   const { port } = probe;
@@ -183,7 +206,11 @@ if (import.meta.main) {
     if (missing.length > 0) {
       console.error(`Missing security headers: ${missing.join(", ")}`);
     }
-    if (dead.length > 0 || missing.length > 0) process.exitCode = 1;
+    const wrongHosts = await checkHosts(baseUrl);
+    for (const problem of wrongHosts) console.error(problem);
+    if (dead.length > 0 || missing.length > 0 || wrongHosts.length > 0) {
+      process.exitCode = 1;
+    }
   } finally {
     server.kill();
     await server.exited;
