@@ -5,6 +5,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import { sharedOpenGraph } from "@/lib/utils";
 
 const previewImage = "https://danalytics.info/api/og";
 
@@ -25,12 +26,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Dan Haight" }],
   creator: "Dan Haight",
-  // Next.js fills in each page's own title, description, and address
   openGraph: {
-    url: "./",
-    siteName: "Dan Haight",
-    locale: "en_US",
-    type: "website",
+    ...sharedOpenGraph,
     images: [{ url: previewImage, width: 1200, height: 630, alt: "Dan Haight" }],
   },
   twitter: {

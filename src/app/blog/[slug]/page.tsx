@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { getBlogPostBySlug, getBlogPosts, getRelatedPosts } from "@/lib/content";
 import { RelatedPosts } from "@/components/related-posts";
-import { formatDate } from "@/lib/utils";
+import { formatDate, sharedOpenGraph } from "@/lib/utils";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -38,10 +38,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     openGraph: {
-      // This replaces the layout's openGraph, so repeat the shared values
-      url: "./",
-      siteName: "Dan Haight",
-      locale: "en_US",
+      ...sharedOpenGraph,
       title: post.title,
       description: post.description,
       type: "article",

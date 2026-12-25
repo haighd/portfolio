@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Button, Badge } from "@/components/ui";
 import { BlogPostCard } from "@/components/blog-post-card";
 import { getAllBlogTags, getBlogPosts } from "@/lib/content";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Articles on analytics, data science, machine learning, and technical leadership.",
-};
+export const metadata = pageMetadata(
+  "Blog",
+  "Articles on analytics, data science, machine learning, and technical leadership."
+);
 
 export default async function BlogPage() {
   const posts = await getBlogPosts();

@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Section } from "@/components/layout";
 import { BlogPostCard } from "@/components/blog-post-card";
 import { getAllBlogTags, getPostsByTag } from "@/lib/content";
+import { pageMetadata } from "@/lib/utils";
 
 function capitalizeTag(tag: string): string {
   return tag.charAt(0).toUpperCase() + tag.slice(1);
@@ -29,10 +30,10 @@ export async function generateMetadata({
   }
 
   const displayTag = capitalizeTag(tag);
-  return {
-    title: `Posts tagged "${displayTag}"`,
-    description: `${posts.length} article${posts.length !== 1 ? "s" : ""} tagged with "${displayTag}"`,
-  };
+  return pageMetadata(
+    `Posts tagged "${displayTag}"`,
+    `${posts.length} article${posts.length !== 1 ? "s" : ""} tagged with "${displayTag}"`
+  );
 }
 
 export default async function TagPage({ params }: TagPageProps) {
@@ -45,7 +46,7 @@ export default async function TagPage({ params }: TagPageProps) {
   const displayTag = capitalizeTag(tag);
 
   return (
-    <Section className="pt-24 md:pt-32">
+    <Section className="pt-24 md:pt-32" data-pagefind-ignore="all">
       <Link
         href="/blog"
         className="text-muted-foreground hover:text-foreground -mt-3 mb-5 inline-flex items-center gap-2 py-3 text-sm transition-colors"

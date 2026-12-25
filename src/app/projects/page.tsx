@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import { Section } from "@/components/layout";
 import { ProjectsFilter } from "@/components/projects-filter";
 import { getAllProjectTechStack, getProjects } from "@/lib/content";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description:
-    "Technical projects demonstrating hands-on capability in Python, ML/AI, and data engineering.",
-};
+export const metadata = pageMetadata(
+  "Projects",
+  "Technical projects demonstrating hands-on capability in Python, ML/AI, and data engineering."
+);
 
 export default async function ProjectsPage() {
   const projects = await getProjects();

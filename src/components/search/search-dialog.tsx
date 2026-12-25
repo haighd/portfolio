@@ -238,6 +238,7 @@ function SearchDialogContent({
               className="text-muted-foreground h-5 w-5 shrink-0"
               aria-hidden="true"
             />
+            {/* iPhones zoom in on text boxes with text smaller than 16px */}
             <input
               ref={inputRef}
               type="text"
@@ -249,7 +250,7 @@ function SearchDialogContent({
               }}
               onKeyDown={handleKeyDown}
               placeholder="Search..."
-              className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent px-3 text-sm -outline-offset-2!"
+              className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent px-3 text-sm -outline-offset-2! pointer-coarse:text-base"
               aria-label="Search"
               role="combobox"
               aria-autocomplete="list"

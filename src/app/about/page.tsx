@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
@@ -7,12 +6,12 @@ import { Badge, Button } from "@/components/ui";
 import { getSkillsSummary } from "@/data/skills";
 import { getAboutContent, getExperiences } from "@/lib/content";
 import { MDXContent } from "@/components/mdx-content";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Analytics leader with hands-on technical depth in Python, SQL, and ML/AI.",
-};
+export const metadata = pageMetadata(
+  "About",
+  "Analytics leader with hands-on technical depth in Python, SQL, and ML/AI."
+);
 
 const skills = getSkillsSummary();
 

@@ -1,17 +1,13 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Calendar } from "lucide-react";
 import { Section } from "@/components/layout";
 import { MDXContent } from "@/components/mdx-content";
 import { getNowContent } from "@/lib/content";
-import { formatDate } from "@/lib/utils";
+import { formatDate, pageMetadata } from "@/lib/utils";
 
 const description = "What I'm focused on and building right now.";
 
-export const metadata: Metadata = {
-  title: "Now",
-  description,
-};
+export const metadata = pageMetadata("Now", description);
 
 export default async function NowPage() {
   const now = await getNowContent();

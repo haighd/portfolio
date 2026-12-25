@@ -8,6 +8,7 @@ async function extractUrls(response) {
   const type = response.headers.get("content-type") ?? "";
   const urls = [];
   let sharedUrl;
+  let sharedImage;
 
   if (type.includes("xml") && !type.includes("svg")) {
     const body = await response.text();
@@ -24,7 +25,12 @@ async function extractUrls(response) {
     new HTMLRewriter()
       .on("[href]", collect("href"))
       .on("[src]", collect("src"))
-      .on('meta[property="og:image"]', collect("content"))
+      .on('meta[property="og:image"]', {
+        element: (element) => {
+          sharedImage = element.getAttribute("content");
+          if (sharedImage) urls.push(sharedImage);
+        },
+      })
       .on('meta[name="twitter:image"]', collect("content"))
       .on('meta[property="og:url"]', {
         element: (element) => {
@@ -39,6 +45,7 @@ async function extractUrls(response) {
   return {
     urls: urls.map((url) => url.trim().replaceAll("&amp;", "&")),
     sharedUrl,
+    sharedImage: sharedImage?.replaceAll("&amp;", "&"),
   };
 }
 
@@ -46,6 +53,7 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
   const { origin } = new URL(baseUrl);
   const foundOn = new Map(startPaths.map((path) => [path, "start list"]));
   const redirects = new Map();
+  const pictures = new Map();
   const dead = [];
 
   // Queues an internal link and returns its path. Skips external links.
@@ -94,12 +102,24 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
-        const { urls, sharedUrl } = await extractUrls(response);
+        const { urls, sharedUrl, sharedImage } = await extractUrls(response);
         for (const link of urls) enqueue(link, path);
         // Social sites show and link to og:url instead of the page that was shared.
         const { pathname } = new URL(origin + path);
         if (sharedUrl && URL.parse(sharedUrl)?.href !== SITE_URL + pathname) {
           dead.push({ path: sharedUrl, status: "wrong og:url", foundOn: path });
+        }
+        // Two pages shouldn't share a link-preview picture.
+        if (sharedImage) {
+          const owner = pictures.get(sharedImage) ?? pathname;
+          pictures.set(sharedImage, owner);
+          if (owner !== pathname) {
+            dead.push({
+              path: sharedImage,
+              status: `same picture as ${owner}`,
+              foundOn: path,
+            });
+          }
         }
       }
     } catch (error) {

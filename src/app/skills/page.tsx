@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/layout";
 import { Badge } from "@/components/ui";
@@ -8,12 +7,12 @@ import {
   getCertifications,
   type Proficiency,
 } from "@/data/skills";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Skills & Certifications",
-  description:
-    "Technical expertise and professional certifications across data, engineering, and leadership.",
-};
+export const metadata = pageMetadata(
+  "Skills & Certifications",
+  "Technical expertise and professional certifications across data, engineering, and leadership."
+);
 
 // Category display configuration (typed as literal tuple for compile-time safety)
 const categoryOrder = [
