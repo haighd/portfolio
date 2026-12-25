@@ -30,9 +30,9 @@ const fallbackBio = (
     </p>
     <p>
       Currently, I lead the analytics behind Clinical Trial Operations
-      Continuous Improvement at Merck, where I develop ML/AI solutions for
-      business process optimization and partner with cross-functional teams to
-      drive data-informed decision making.
+      Continuous Improvement at Merck, where I develop data models, dashboards,
+      and an application for business process optimization and partner with
+      cross-functional teams to drive data-informed decision making.
     </p>
     <p>
       Outside of work, I build side projects that let me explore new

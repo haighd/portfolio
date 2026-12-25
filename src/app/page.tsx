@@ -13,7 +13,8 @@ const results = [
     years: "2023 to 2024",
   },
   {
-    result: "About $300,000 saved each year on line\u2011haul shipping",
+    result:
+      "About $300,000 saved each year on line\u2011haul shipping at a pilot distribution center",
     context: "Built a 3D bin-packing model at Becton, Dickinson",
     years: "2020 to 2023",
   },
