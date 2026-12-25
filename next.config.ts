@@ -11,6 +11,14 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  redirects: async () => [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www\\.danalytics\\.info" }],
+      destination: "https://danalytics.info/:path*",
+      permanent: true,
+    },
+  ],
   turbopack: {
     root: process.cwd(),
   },
