@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import { Github, Linkedin, Mail } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with Dan Haight. Open to discussing analytics, data science, and potential opportunities.",
-};
+export const metadata = pageMetadata(
+  "Contact",
+  "Get in touch with Dan Haight. Open to discussing analytics, data science, and potential opportunities."
+);
 
 const contactMethods = [
   {

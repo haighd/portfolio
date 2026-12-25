@@ -16,6 +16,7 @@ import { Badge, Button } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { CaseStudySection } from "@/components/case-study-section";
 import { getProjectBySlug, getProjects } from "@/lib/content";
+import { pageMetadata } from "@/lib/utils";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -36,10 +37,7 @@ export async function generateMetadata({
     return { title: "Project Not Found" };
   }
 
-  return {
-    title: project.title,
-    description: project.description,
-  };
+  return pageMetadata(project.title, project.description);
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

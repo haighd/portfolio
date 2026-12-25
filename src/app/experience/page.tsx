@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { getExperiences } from "@/lib/content";
+import { pageMetadata } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Experience",
-  description:
-    "Professional experience in analytics leadership, data science, and ML/AI.",
-};
+export const metadata = pageMetadata(
+  "Experience",
+  "Professional experience in analytics leadership, data science, and ML/AI."
+);
 
 export default async function ExperiencePage() {
   const experiences = await getExperiences();

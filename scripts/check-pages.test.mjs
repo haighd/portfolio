@@ -38,6 +38,12 @@ const server = Bun.serve({
       html(
         `<meta property="og:url" content="https://danalytics.info/shared-as-itself">`
       ),
+    "/picture-a": () =>
+      html(`<meta property="og:image" content="/good?picture=1">`),
+    "/picture-b": () =>
+      html(`<meta property="og:image" content="/good?picture=1">`),
+    "/picture-c": () =>
+      html(`<meta property="og:image" content="/good?picture=2">`),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
   },
   fetch: () => new Response("Not found", { status: 404 }),
@@ -154,6 +160,23 @@ test("reports a page whose link preview points to another page", async () => {
       path: "/shared-relative",
       status: "wrong og:url",
       foundOn: "/shared-relative",
+    },
+  ]);
+});
+
+test("reports a page that reuses another page's preview picture", async () => {
+  const { dead } = await crawl(server.url, [
+    "/picture-a",
+    "/picture-a?again=1",
+    "/picture-b",
+    "/picture-c",
+  ]);
+
+  expect(dead).toEqual([
+    {
+      path: "/good?picture=1",
+      status: "same picture as /picture-a",
+      foundOn: "/picture-b",
     },
   ]);
 });
