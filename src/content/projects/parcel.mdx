@@ -1,6 +1,6 @@
 ---
 title: "Parcel Overpack Simulator"
-description: "Interactive 3D bin packing simulator for optimizing overpack box selection in distribution center shipping operations"
+description: "Interactive 3D bin-packing simulator for optimizing overpack box selection in distribution center shipping operations"
 slug: "parcel"
 featured: true
 order: 0
@@ -9,14 +9,14 @@ github: "https://github.com/haighd/parcel"
 liveUrl: "https://parcel.danalytics.info"
 image: "/static/images/projects/parcel.webp"
 challenge: "Distribution centers stock dozens of overpack box sizes, but determining the optimal set of sizes to minimize waste, cost, and inventory complexity requires analyzing thousands of historical shipments against candidate box configurations — a problem too complex for spreadsheet analysis."
-approach: "Built an interactive simulation tool using R Shiny and the golem framework. Users upload shipment data from any ERP system, map columns via drag-and-drop, define candidate overpack boxes with real corrugated flute thickness options, and run 3D bin packing simulations to evaluate fit rates across their shipment history."
+approach: "Built an interactive simulation tool using R Shiny and the golem framework. Users upload shipment data from any ERP system, map columns via drag-and-drop, define candidate overpack boxes with real corrugated flute thickness options, and run 3D bin-packing simulations to evaluate fit rates across their shipment history."
 impact: "Enabled CI analysts to run what-if scenarios in minutes instead of weeks, comparing box configurations against actual shipment data. The simulator identifies which items won't fit (candidates for free-case shipping) and helps teams converge on the minimum set of box SKUs that covers acceptable shipment volume."
 learnings: "The drag-and-drop column mapping pattern proved essential — every ERP exports different column names, so a flexible mapping UI eliminated the need for rigid file templates. Building with golem's module system kept the reactive logic manageable across file upload, column mapping, box configuration, and simulation stages."
 ---
 
 ## Overview
 
-A strategic simulation tool for continuous improvement analysts at distribution centers. Parcel helps determine the optimal set of overpack box sizes to stock by running 3D bin packing simulations against historical shipment data.
+A strategic simulation tool for continuous improvement analysts at distribution centers. Parcel helps determine the optimal set of overpack box sizes to stock by running 3D bin-packing simulations against historical shipment data.
 
 ## Key Features
 
