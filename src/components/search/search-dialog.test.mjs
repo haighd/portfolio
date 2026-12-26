@@ -122,8 +122,9 @@ test.each([
   // The same element, because screen readers miss a message that arrives with it
   expect(document.querySelector('[role="status"]')).toBe(status);
   expect(status.textContent).toBe(message);
+  expect(consoleError).toHaveBeenCalledTimes(message.includes("working") ? 1 : 0);
   // The list already shows sighted people how many results there are
-  expect(status.className === "sr-only").toBe(count > 0);
+  expect(status.classList.contains("sr-only")).toBe(count > 0);
   const list = document.querySelector('[role="listbox"]');
   expect(list.querySelectorAll('[role="option"]')).toHaveLength(count);
   expect(list.contains(status)).toBe(false);
