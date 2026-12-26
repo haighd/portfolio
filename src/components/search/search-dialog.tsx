@@ -53,6 +53,15 @@ function normalizePagefindUrl(url: string) {
   return `${normalized}${queryPart}${hashPart}`;
 }
 
+// Pagefind puts the match about 15 words in, past the two lines that a phone shows.
+// Start at most four words before it instead.
+function startNearMatch(excerpt: string) {
+  const match = excerpt.indexOf("<mark>");
+  const before = excerpt.slice(0, Math.max(match, 0)).trim().split(/\s+/);
+  if (before.length <= 4) return excerpt;
+  return `… ${before.slice(-4).join(" ")} ${excerpt.slice(match)}`;
+}
+
 function getResultType(meta?: PagefindResult["meta"]): SearchResult["type"] {
   if (meta?.type === "blog") return "blog";
   if (meta?.type === "project") return "project";
@@ -144,7 +153,7 @@ function SearchDialogContent({
             return {
               url: normalizedUrl,
               title: data.meta?.title || "Untitled",
-              excerpt: data.excerpt,
+              excerpt: startNearMatch(data.excerpt),
               type: getResultType(data.meta),
             };
           })

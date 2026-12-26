@@ -41,15 +41,17 @@ export function Header() {
     <>
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <header className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
-      <Container>
+      {/* At most as tall as the screen, so a long menu scrolls. 1px is the border. */}
+      <Container className="flex max-h-[calc(100dvh-1px)] flex-col">
+        {/* The buttons move to a second row when large text leaves no room for them */}
         <nav
           aria-label="Main"
-          className="flex h-16 items-center justify-between"
+          className="flex min-h-16 shrink-0 flex-wrap items-center justify-between py-1"
         >
           {/* Logo */}
           <Link
             href="/"
-            className="hover:text-muted-foreground -my-2 flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
+            className="hover:text-muted-foreground flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
           >
             <Logo variant="d-bars" size={28} />
             <span>Dan Haight</span>
@@ -80,7 +82,7 @@ export function Header() {
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex items-center lg:hidden print:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
+          <div className="ml-auto flex items-center lg:hidden print:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
             <SearchTrigger onClick={() => setSearchOpen(true)} />
             <ThemeToggle />
             <button
@@ -105,11 +107,10 @@ export function Header() {
         {mobileMenuOpen && (
           <div
             id="mobile-menu"
-            className="border-border border-t pb-3 lg:hidden"
+            className="border-border flex min-h-0 flex-col border-t pb-3 lg:hidden"
           >
-            {/* Scrolls when the menu is taller than the screen, as on a sideways phone.
-                5.5rem + 2px is the header bar, the space around the list, and two borders. */}
-            <ul className="-mx-1 mt-3 max-h-[calc(100dvh-5.5rem-2px)] space-y-2 overflow-y-auto p-1">
+            {/* Scrolls when the menu is taller than the screen, as on a sideways phone */}
+            <ul className="-mx-1 mt-3 space-y-2 overflow-y-auto p-1">
               {navigation.map((item) => (
                 <li key={item.name}>
                   <Link
