@@ -46,6 +46,10 @@ const posts = ["one", "two"]
 
 const links = (html) => {
   const found = [];
+  // Screen readers skip hidden text, such as the arrows
+  html = new HTMLRewriter()
+    .on('[aria-hidden="true"]', { element: (element) => void element.remove() })
+    .transform(html);
   new HTMLRewriter()
     .on("a", {
       element(element) {
@@ -76,12 +80,15 @@ test.each([
   expect(found).toHaveLength(count);
   const pages = Map.groupBy(found, (link) => link.name);
   for (const [name, same] of pages) {
+    expect(name).not.toContain("→");
     expect([name, new Set(same.map((link) => link.href)).size]).toEqual([name, 1]);
   }
 });
 
 test("labels are only on elements that support them", () => {
-  expect(projects).toContain("Private<span");
+  expect(projects).toContain(
+    'Private<span class="sr-only"> repository</span>'
+  );
   expect(projects).not.toMatch(/<span[^>]*aria-label/);
 });
 
@@ -105,6 +112,7 @@ test("the About page's links fit small screens and match their visible text", as
   const resume = links(html).find((link) => link.href.endsWith(".pdf"));
   const row = html.match(/<div class="([^"]*)"><a[^>]*href="\/experience"/)[1];
 
+  expect(resume.text).toBe("Download Resume");
   expect(resume.name).toContain(resume.text);
   expect(row.split(" ")).toContain("flex-wrap");
 });

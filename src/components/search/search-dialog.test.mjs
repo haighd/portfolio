@@ -31,7 +31,9 @@ beforeEach(async () => {
     root.render(createElement(SearchDialog, { open: true, onOpenChange }))
   );
 });
+let consoleError;
 afterEach(async () => {
+  consoleError?.mockRestore();
   await act(async () => root.unmount());
   document.body.innerHTML = "";
 });
@@ -103,7 +105,7 @@ test.each([
     0,
   ],
 ])("tells screen readers: %s", async (message, search, count) => {
-  const consoleError = spyOn(console, "error").mockImplementation(() => {});
+  consoleError = spyOn(console, "error").mockImplementation(() => {});
   loader.mockReturnValueOnce(async () => ({ search }));
   await act(async () =>
     root.render(
@@ -116,11 +118,12 @@ test.each([
   await type("python");
   expect(status.textContent).toBe("");
   await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
-  consoleError.mockRestore();
 
   // The same element, because screen readers miss a message that arrives with it
   expect(document.querySelector('[role="status"]')).toBe(status);
   expect(status.textContent).toBe(message);
+  // The list already shows sighted people how many results there are
+  expect(status.className === "sr-only").toBe(count > 0);
   const list = document.querySelector('[role="listbox"]');
   expect(list.querySelectorAll('[role="option"]')).toHaveLength(count);
   expect(list.contains(status)).toBe(false);
