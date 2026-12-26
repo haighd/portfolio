@@ -36,7 +36,8 @@ async function extractUrls(response) {
       .on("[src]", collect("src"))
       .on("[id]", {
         element: (element) => {
-          ids.push(element.getAttribute("id"));
+          // Bun 1.3 returns null for an empty id
+          ids.push(element.getAttribute("id") ?? "");
         },
       })
       .on('meta[property="og:image"]', {
