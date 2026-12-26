@@ -81,7 +81,7 @@ export default async function AboutPage() {
                 fallbackBio
               )}
             </div>
-            <div className="mt-8 flex gap-4">
+            <div className="mt-8 flex flex-wrap gap-4">
               <Button asChild>
                 <Link href="/experience">
                   View Experience
@@ -110,7 +110,6 @@ export default async function AboutPage() {
               <a
                 href="/static/dan-haight-resume.pdf"
                 download="Dan Haight - Resume.pdf"
-                aria-label="Download Dan Haight Resume PDF"
               >
                 <Download className="h-4 w-4" />
                 Download Resume

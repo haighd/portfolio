@@ -107,6 +107,11 @@ body {
   color: var(--accent-foreground);
 }
 
+/* Keeps focused links and jump targets clear of the sticky header (4rem tall) */
+html {
+  scroll-padding-top: 5rem;
+}
+
 /* Smooth scrolling */
 @media (prefers-reduced-motion: no-preference) {
   html {
