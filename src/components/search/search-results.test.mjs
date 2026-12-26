@@ -134,7 +134,9 @@ test("a result opens at the section that matches best", async () => {
   // The browser itself must go there: router.push() leaves a closed list closed
   const assign = spyOn(window.location, "assign").mockImplementation(() => {});
   await act(async () => option.click());
-  expect(assign.mock.calls).toEqual([["/experience#education"]]);
+  const calls = [...assign.mock.calls];
+  assign.mockRestore();
+  expect(calls).toEqual([["/experience#education"]]);
 });
 
 test("closing the dialog doesn't pull focus back after a section opens", async () => {
