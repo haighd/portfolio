@@ -30,4 +30,6 @@ test("pages print in the light theme", async () => {
   expect(output).toContain(".dark {");
   expect(printed).toContain("--background: #ffffff");
   expect(printed).not.toContain(".dark");
+  // next-themes sets an inline `color-scheme: dark`, which prints black margins.
+  expect(printed).toContain("color-scheme: light !important");
 });

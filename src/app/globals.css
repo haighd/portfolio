@@ -131,6 +131,11 @@ body {
 }
 
 @media print {
+  /* next-themes sets an inline dark color scheme, which prints black margins. */
+  :root {
+    color-scheme: light !important;
+  }
+
   /* Browsers drop background colors by default, which hides white button labels. */
   * {
     print-color-adjust: exact;
