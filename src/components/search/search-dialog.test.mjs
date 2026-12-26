@@ -31,7 +31,9 @@ beforeEach(async () => {
     root.render(createElement(SearchDialog, { open: true, onOpenChange }))
   );
 });
+let consoleError;
 afterEach(async () => {
+  consoleError?.mockRestore();
   await act(async () => root.unmount());
   document.body.innerHTML = "";
 });
@@ -90,3 +92,44 @@ test("stops loading as soon as the search box is cleared", async () => {
   await type("");
   expect(document.querySelector(".animate-spin")).toBeNull();
 });
+
+test.each([
+  ["2 results", async () => ({ results: [hit("/a"), hit("/b")] }), 2],
+  ["1 result", async () => ({ results: [hit("/a")] }), 1],
+  ['No results found for "python"', async () => ({ results: [] }), 0],
+  [
+    "Search isn't working right now. Reload the page to try again.",
+    async () => {
+      throw new Error("offline");
+    },
+    0,
+  ],
+])("tells screen readers: %s", async (message, search, count) => {
+  consoleError = spyOn(console, "error").mockImplementation(() => {});
+  loader.mockReturnValueOnce(async () => ({ search }));
+  await act(async () =>
+    root.render(
+      createElement(SearchDialog, { key: "loaded", open: true, onOpenChange })
+    )
+  );
+  const status = document.querySelector('[role="status"]');
+  expect(status?.textContent).toBe("");
+
+  await type("python");
+  expect(status.textContent).toBe("");
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+
+  // The same element, because screen readers miss a message that arrives with it
+  expect(document.querySelector('[role="status"]')).toBe(status);
+  expect(status.textContent).toBe(message);
+  expect(consoleError).toHaveBeenCalledTimes(message.includes("working") ? 1 : 0);
+  // The list already shows sighted people how many results there are
+  expect(status.classList.contains("sr-only")).toBe(count > 0);
+  const list = document.querySelector('[role="listbox"]');
+  expect(list.querySelectorAll('[role="option"]')).toHaveLength(count);
+  expect(list.contains(status)).toBe(false);
+});
+
+function hit(url) {
+  return { id: url, data: async () => ({ url, meta: {}, excerpt: "" }) };
+}

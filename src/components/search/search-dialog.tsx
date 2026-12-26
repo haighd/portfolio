@@ -210,6 +210,17 @@ function SearchDialogContent({
     router.push(result.url);
   };
 
+  let status = "";
+  if (query.trim() && !isLoading) {
+    if (results.length > 0) {
+      status = `${results.length} result${results.length === 1 ? "" : "s"}`;
+    } else if (loadFailed || searchFailed) {
+      status = "Search isn't working right now. Reload the page to try again.";
+    } else {
+      status = `No results found for "${query}"`;
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50"
@@ -277,6 +288,18 @@ function SearchDialogContent({
             </button>
           </div>
 
+          {/* Always mounted, so screen readers announce each change */}
+          <p
+            role="status"
+            className={
+              status && results.length === 0
+                ? "text-muted-foreground px-4 py-8 text-center text-sm"
+                : "sr-only"
+            }
+          >
+            {status}
+          </p>
+
           {/* Results. On a short screen, 80dvh is the space below the dialog's top,
               and 7rem leaves room for the search box and the footer. */}
           <div
@@ -286,16 +309,6 @@ function SearchDialogContent({
             role="listbox"
             aria-label="Search results"
           >
-            {query.trim() && results.length === 0 && !isLoading && (
-              <p className="text-muted-foreground px-4 py-8 text-center text-sm">
-                {loadFailed || searchFailed ? (
-                  "Search isn't working right now. Reload the page to try again."
-                ) : (
-                  <>No results found for &quot;{query}&quot;</>
-                )}
-              </p>
-            )}
-
             {results.map((result, index) => {
               const Icon = getTypeIcon(result.type);
               return (

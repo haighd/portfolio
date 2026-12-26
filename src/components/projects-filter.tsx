@@ -68,7 +68,12 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
 
   return (
     <>
-      <div className="mb-8 space-y-4" role="region" aria-label="Project filters">
+      <div
+        className="mb-8 space-y-4"
+        role="region"
+        aria-label="Project filters"
+        data-pagefind-ignore
+      >
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by technology">
           {sharedTech.map((tech) => (
             <button
@@ -117,8 +122,12 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
 
       {sorted.length > 0 ? (
         <div className="grid gap-6">
-          {sorted.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+          {sorted.map((project, index) => (
+            <ProjectCard
+              key={project.slug}
+              project={project}
+              priority={index === 0}
+            />
           ))}
         </div>
       ) : (

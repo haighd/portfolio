@@ -33,3 +33,8 @@ test("pages print in the light theme", async () => {
   // next-themes sets an inline `color-scheme: dark`, which prints black margins.
   expect(printed).toContain("color-scheme: light !important");
 });
+
+test("focused links don't hide under the sticky header", async () => {
+  const output = await buildStyles([]);
+  expect(output).toMatch(/^html \{\s*scroll-padding-top: 5rem;/m);
+});

@@ -14,9 +14,11 @@ import type { Project } from "@/lib/content";
 
 interface ProjectCardProps {
   project: Project;
+  /** Load the screenshot right away, for a card at the top of the page */
+  priority?: boolean;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, priority }: ProjectCardProps) {
   return (
     <Card className="flex flex-col overflow-hidden md:flex-row-reverse">
       {project.image && (
@@ -25,6 +27,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           alt={`Screenshot of ${project.title}`}
           width={1600}
           height={1000}
+          priority={priority}
           sizes="(min-width: 768px) 420px, 100vw"
           className="border-border aspect-[16/10] w-full self-start border-b object-cover object-top md:m-6 md:w-2/5 md:shrink-0 md:rounded-md md:border"
         />
@@ -60,15 +63,16 @@ export function ProjectCard({ project }: ProjectCardProps) {
             href={`/projects/${project.slug}`}
             className="text-muted-foreground hover:text-foreground -my-3 py-3 text-sm transition-colors"
           >
-            View details &rarr;
+            View details
+            <span className="sr-only">: {project.title}</span>{" "}
+            <span aria-hidden="true">&rarr;</span>
           </Link>
           {project.private ? (
-            <span
-              className="text-muted-foreground inline-flex items-center gap-1"
-              aria-label="Private repository"
-            >
+            <span className="text-muted-foreground inline-flex items-center gap-1">
               <Lock className="h-4 w-4" aria-hidden="true" />
-              <span className="text-xs">Private</span>
+              <span className="text-xs">
+                Private<span className="sr-only"> repository</span>
+              </span>
             </span>
           ) : project.github ? (
             <a
@@ -76,7 +80,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground -m-3.5 p-3.5 transition-colors"
-              aria-label="View on GitHub"
+              aria-label={`View on GitHub: ${project.title}`}
             >
               <Github className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -87,7 +91,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground -m-3.5 p-3.5 transition-colors"
-              aria-label="View live site"
+              aria-label={`View live site: ${project.title}`}
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>

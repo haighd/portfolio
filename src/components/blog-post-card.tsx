@@ -64,7 +64,9 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
           href={`/blog/${post.slug}`}
           className="text-muted-foreground hover:text-foreground -my-3 py-3 text-sm transition-colors"
         >
-          Read more &rarr;
+          Read more
+          <span className="sr-only">: {post.title}</span>{" "}
+          <span aria-hidden="true">&rarr;</span>
         </Link>
       </CardFooter>
     </Card>
