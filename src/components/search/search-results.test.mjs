@@ -99,5 +99,10 @@ test.each([
     answers[query]("/now", excerpt);
     await Bun.sleep(20);
   });
-  expect(document.querySelector('[role="option"] p').textContent).toBe(shown);
+  const preview = document.querySelector('[role="option"] p');
+  expect(preview.textContent).toBe(shown);
+  // Every match keeps its highlight
+  expect(preview.querySelectorAll("mark")).toHaveLength(
+    excerpt.split("<mark>").length - 1
+  );
 });
