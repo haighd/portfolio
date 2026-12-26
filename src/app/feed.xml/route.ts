@@ -36,7 +36,6 @@ export async function GET() {
     <link>${SITE_URL}/blog</link>
     <description>Analytics, data engineering, and technical leadership insights from Dan Haight.</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
 ${rssItems}
   </channel>
