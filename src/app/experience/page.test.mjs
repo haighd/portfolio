@@ -8,7 +8,7 @@ test("the Experience page lists each degree as the resume words it", async () =>
   const degrees = section
     .split("</li>")
     .slice(0, -1)
-    .map((item) => item.replaceAll("&amp;", "&").match(/(?<=>)[^<>]+/g));
+    .map((item) => item.replaceAll("&amp;", "&").match(/(?<=>)[^<>]+?(?= ?<)/g));
 
   expect(degrees).toEqual([
     [
@@ -27,4 +27,6 @@ test("the Experience page lists each degree as the resume words it", async () =>
       "Jan 2014 – Mar 2015",
     ],
   ]);
+  // Search results would otherwise read "GAJul 2018"
+  expect(section).toContain("Atlanta, GA <span");
 });

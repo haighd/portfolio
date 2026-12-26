@@ -93,7 +93,7 @@ export default async function ExperiencePage() {
             >
               <p className="text-lg font-semibold">{item.degree}</p>
               <p className="text-muted-foreground">
-                {item.school}
+                {item.school}{" "}
                 <span className="block">{item.dates}</span>
               </p>
             </li>
