@@ -228,12 +228,12 @@ export default async function SkillsPage() {
         </a>
       </div>
 
+      <h2 id="all-skills" className="sr-only">
+        All skills
+      </h2>
       <details className="border-border mt-10 border-t pt-4">
         <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">
-          {/* Search results link here, because a closed list can't be scrolled to */}
-          <h2 id="all-skills" className="inline">
-            Show all {skills.length} skills
-          </h2>
+          Show all {skills.length} skills
         </summary>
         <div className="text-muted-foreground mt-4 flex flex-wrap items-center gap-3 text-sm">
           <span>Proficiency:</span>

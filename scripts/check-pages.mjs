@@ -17,6 +17,7 @@ async function extractUrls(response) {
   let sharedUrl;
   let canonicalUrl;
   let sharedImage;
+  const ids = [];
 
   if (type.includes("xml") && !type.includes("svg")) {
     const body = await response.text();
@@ -33,6 +34,11 @@ async function extractUrls(response) {
     new HTMLRewriter()
       .on("[href]", collect("href"))
       .on("[src]", collect("src"))
+      .on("[id]", {
+        element: (element) => {
+          ids.push(element.getAttribute("id"));
+        },
+      })
       .on('meta[property="og:image"]', {
         element: (element) => {
           sharedImage = element.getAttribute("content");
@@ -60,6 +66,7 @@ async function extractUrls(response) {
     sharedUrl,
     canonicalUrl,
     sharedImage: sharedImage?.replaceAll("&amp;", "&"),
+    repeatedIds: new Set(ids.filter((id, i) => !id || ids.indexOf(id) !== i)),
   };
 }
 
@@ -116,9 +123,17 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
-        const { urls, sharedUrl, canonicalUrl, sharedImage } =
+        const { urls, sharedUrl, canonicalUrl, sharedImage, repeatedIds } =
           await extractUrls(response);
         for (const link of urls) enqueue(link, path);
+        // Search results open a section by its id, so each id needs one owner.
+        for (const id of repeatedIds) {
+          dead.push({
+            path: `#${id}`,
+            status: id ? "repeated id" : "empty id",
+            foundOn: path,
+          });
+        }
         // Social sites show and link to og:url instead of the page that was shared.
         const { pathname } = new URL(origin + path);
         if (sharedUrl && URL.parse(sharedUrl)?.href !== SITE_URL + pathname) {
