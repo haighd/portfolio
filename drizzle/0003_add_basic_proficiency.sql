@@ -1,1 +1,0 @@
-ALTER TYPE "public"."proficiency" ADD VALUE 'basic';

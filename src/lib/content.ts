@@ -1,7 +1,4 @@
-// Feature flag for database content
-const USE_DATABASE = process.env.DATABASE_CONTENT_ENABLED === "true";
-
-// Velite content is dynamically imported only when DATABASE_CONTENT_ENABLED=false
+// Velite content is imported on first use
 let veliteContent: typeof import("#site/content") | null = null;
 
 async function getVeliteContent() {
@@ -11,15 +8,7 @@ async function getVeliteContent() {
   return veliteContent;
 }
 
-// Lazy import for database content module (only loaded when USE_DATABASE is true)
-async function getDbContent() {
-  return import("./db-content");
-}
-
-// Define types independently (compatible with both Velite and database formats)
-// id is optional because Velite doesn't generate id fields
 export type Project = {
-  id?: string;
   title: string;
   description: string;
   slug: string;
@@ -38,7 +27,6 @@ export type Project = {
 };
 
 export type Experience = {
-  id?: string;
   company: string;
   role: string;
   startDate: string;
@@ -49,14 +37,12 @@ export type Experience = {
 };
 
 export type Now = {
-  id?: string;
   title: string;
   lastUpdated: string;
   body: string;
 };
 
 export type About = {
-  id?: string;
   title: string;
   description: string;
   currentRole: string;
@@ -67,7 +53,6 @@ export type About = {
 };
 
 export type BlogPost = {
-  id?: string;
   title: string;
   description: string;
   slug: string;
@@ -80,7 +65,6 @@ export type BlogPost = {
 };
 
 export type Uses = {
-  id?: string;
   title: string;
   body: string;
 };
@@ -94,19 +78,11 @@ const sortByPublishedDateDesc = (a: BlogPost, b: BlogPost) =>
 // ============================================================================
 
 export async function getProjects(): Promise<Project[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getProjects() as Promise<Project[]>;
-  }
   const velite = await getVeliteContent();
   return velite.projects.sort((a, b) => a.order - b.order) as Project[];
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getFeaturedProjects() as Promise<Project[]>;
-  }
   const velite = await getVeliteContent();
   return velite.projects
     .filter((p) => p.featured)
@@ -116,19 +92,11 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 export async function getProjectBySlug(
   slug: string
 ): Promise<Project | undefined> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getProjectBySlug(slug) as Promise<Project | undefined>;
-  }
   const velite = await getVeliteContent();
   return velite.projects.find((p) => p.slug === slug) as Project | undefined;
 }
 
 export async function getAllProjectTechStack(): Promise<string[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getAllProjectTechStack();
-  }
   const velite = await getVeliteContent();
   const tech = new Set<string>();
   velite.projects.forEach((p) => p.techStack?.forEach((t) => tech.add(t)));
@@ -140,10 +108,6 @@ export async function getAllProjectTechStack(): Promise<string[]> {
 // ============================================================================
 
 export async function getExperiences(): Promise<Experience[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getExperiences() as Promise<Experience[]>;
-  }
   const velite = await getVeliteContent();
   return velite.experiences.sort((a, b) => a.order - b.order) as Experience[];
 }
@@ -153,10 +117,6 @@ export async function getExperiences(): Promise<Experience[]> {
 // ============================================================================
 
 export async function getNowContent(): Promise<Now | undefined> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getNowContent() as Promise<Now | undefined>;
-  }
   const velite = await getVeliteContent();
   return velite.now[0] as Now | undefined;
 }
@@ -166,10 +126,6 @@ export async function getNowContent(): Promise<Now | undefined> {
 // ============================================================================
 
 export async function getAboutContent(): Promise<About | undefined> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getAboutContent() as Promise<About | undefined>;
-  }
   const velite = await getVeliteContent();
   return velite.about as About | undefined;
 }
@@ -179,10 +135,6 @@ export async function getAboutContent(): Promise<About | undefined> {
 // ============================================================================
 
 export async function getUsesContent(): Promise<Uses | undefined> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getUsesContent() as Promise<Uses | undefined>;
-  }
   const velite = await getVeliteContent();
   return velite.uses as Uses | undefined;
 }
@@ -192,19 +144,11 @@ export async function getUsesContent(): Promise<Uses | undefined> {
 // ============================================================================
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getBlogPosts() as Promise<BlogPost[]>;
-  }
   const velite = await getVeliteContent();
   return (velite.blog as BlogPost[]).sort(sortByPublishedDateDesc);
 }
 
 export async function getFeaturedBlogPosts(): Promise<BlogPost[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getFeaturedBlogPosts() as Promise<BlogPost[]>;
-  }
   const velite = await getVeliteContent();
   return (velite.blog.filter((post) => post.featured) as BlogPost[]).sort(
     sortByPublishedDateDesc
@@ -214,10 +158,6 @@ export async function getFeaturedBlogPosts(): Promise<BlogPost[]> {
 export async function getBlogPostBySlug(
   slug: string
 ): Promise<BlogPost | undefined> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getBlogPostBySlug(slug) as Promise<BlogPost | undefined>;
-  }
   const velite = await getVeliteContent();
   return velite.blog.find((post) => post.slug === slug) as
     | BlogPost
@@ -225,10 +165,6 @@ export async function getBlogPostBySlug(
 }
 
 export async function getAllBlogTags(): Promise<string[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getAllBlogTags();
-  }
   const velite = await getVeliteContent();
   const tags = new Set<string>();
   velite.blog.forEach((post) =>
@@ -238,10 +174,6 @@ export async function getAllBlogTags(): Promise<string[]> {
 }
 
 export async function getPostsByTag(tag: string): Promise<BlogPost[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getPostsByTag(tag) as Promise<BlogPost[]>;
-  }
   const velite = await getVeliteContent();
   const lowercasedTag = tag.toLowerCase();
   return (velite.blog as BlogPost[])
@@ -253,11 +185,6 @@ export async function getRelatedPosts(
   currentSlug: string,
   limit = 3
 ): Promise<BlogPost[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getRelatedPosts(currentSlug, limit) as Promise<BlogPost[]>;
-  }
-
   const velite = await getVeliteContent();
   const blog = velite.blog as BlogPost[];
   const currentPost = blog.find((post) => post.slug === currentSlug);

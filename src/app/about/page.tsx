@@ -15,7 +15,7 @@ export const metadata = pageMetadata(
 
 const skills = getSkillsSummary();
 
-// Fallback content for when database content is not available
+// Fallback content for when the about content is not available
 const fallbackBio = (
   <>
     <p className="text-lg">

@@ -7,7 +7,7 @@ Personal portfolio site built with Next.js 16, React 19, and Tailwind CSS v4.
 - **Framework**: Next.js 16 (App Router, Turbopack)
 - **Runtime**: Bun (use `bun` instead of npm/yarn)
 - **Styling**: Tailwind CSS v4
-- **Content**: Velite (MDX collections) + PostgreSQL (Drizzle ORM)
+- **Content**: Velite (MDX collections)
 - **Search**: Pagefind (static search indexing)
 - **Components**: Radix UI primitives, Lucide icons
 
@@ -31,24 +31,19 @@ src/
 ├── components/    # React components (layout/, ui/, search/)
 ├── content/       # MDX content collections (blog, projects, etc.)
 ├── data/          # Static data modules (skills)
-├── db/            # Drizzle schema and migrations
 ├── hooks/         # Custom React hooks
-└── lib/           # Utilities and content abstraction layer
-    ├── content.ts    # Content router (Velite/DB abstraction)
-    ├── db-content.ts # Database content accessors
+└── lib/           # Utilities and content accessors
+    ├── content.ts    # Velite content accessors
     └── utils/        # Shared utilities
 ```
 
 ## Content System
 
-Hybrid content system with fallback chain:
-1. **Database** (PostgreSQL via Drizzle) - dynamic content
-2. **Velite MDX** - static content collections
-3. **Hardcoded fallbacks** - sensible defaults
+Velite compiles the MDX files in `src/content/`. Some pages have hardcoded fallbacks.
 
 Content types: `blog`, `projects`, `experience`, `skills`, `about`, `now`, `uses`
 
-Access via `src/lib/content.ts` abstraction layer.
+Access via `src/lib/content.ts`.
 
 Content errors fail the build. Unfinished drafts: start the filename with `_` and Velite skips the file.
 
@@ -56,7 +51,6 @@ Content errors fail the build. Unfinished drafts: start the filename with `_` an
 
 - **Platform**: Railway (auto-deployed)
 - **Trigger**: PR merges to `main` branch
-- **Database**: Railway-hosted PostgreSQL
 
 No manual deployment steps required - merging a PR triggers automatic deployment.
 
@@ -66,7 +60,6 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 - **Pagefind meta**: Use `data-pagefind-meta="type:blog|project|page"` on content articles
 - **Components**: Prefer composition with Radix primitives
 - **Styling**: Tailwind classes, use `cn()` utility for conditional classes
-- **Database**: Run `bun run db:push` after schema changes
 - **Keys and passwords**: Read them from 1Password. Never write one to a `.env` file or ask Dan to, and never print a value or put one in chat, commits, PRs, or logs.
 
 ## Verification
