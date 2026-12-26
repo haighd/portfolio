@@ -40,3 +40,13 @@ test("Escape closes the phone menu and returns focus to its button", async () =>
   expect(menu()).toBeNull();
   expect(document.activeElement).toBe(button);
 });
+
+// Test pages have no layout, so this checks the styles that move the buttons down.
+test("large text moves the header buttons to a second row, not off the screen", async () => {
+  await act(async () => root.render(createElement(Header)));
+  const bar = document.querySelector("nav");
+
+  expect(bar.classList.contains("flex-wrap")).toBe(true);
+  // A fixed height would cut off the second row
+  expect([...bar.classList].filter((name) => name.startsWith("h-"))).toEqual([]);
+});
