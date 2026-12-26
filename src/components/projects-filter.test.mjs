@@ -83,6 +83,7 @@ test("each choice goes into the address, without adding to the Back history", as
   await click("React");
   expect(query()).toBe("?tech=Python&tech=React");
   await open();
+  expect(pressed()).toEqual(["Python", "React"]);
   expect(shown()).toEqual(["zebra", "mango", "apple"]);
   await click("Python");
   expect(query()).toBe("?tech=React");
