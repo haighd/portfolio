@@ -1,0 +1,52 @@
+import { afterAll, expect, mock, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const navigation = { ...(await import("next/navigation")) };
+mock.module("next/navigation", () => ({
+  ...navigation,
+  usePathname: () => "/",
+  useRouter: () => ({ push() {} }),
+}));
+afterAll(() => mock.module("next/navigation", () => navigation));
+
+const { default: HomePage } = await import("../../app/page");
+const { Header } = await import("./header");
+
+// Walks the markup and returns the classes of every element around `tag`.
+const ancestorClasses = async (html, tag) => {
+  const open = [];
+  const found = [];
+  await new HTMLRewriter()
+    .on("*", {
+      element(element) {
+        if (element.tagName === tag) found.push(open.join(" "));
+        if (!element.canHaveContent || element.selfClosing) return;
+        open.push(element.getAttribute("class") ?? "");
+        element.onEndTag(() => void open.pop());
+      },
+    })
+    .transform(new Response(html))
+    .text();
+  return found;
+};
+
+test("header buttons don't print", async () => {
+  const buttons = await ancestorClasses(
+    renderToStaticMarkup(createElement(Header)),
+    "button"
+  );
+
+  expect(buttons.length).toBeGreaterThan(0);
+  for (const classes of buttons) expect(classes).toContain("print:hidden");
+});
+
+// In one column, the photo doesn't fit under the introduction and starts page 2.
+test("the home photo prints beside the introduction", async () => {
+  const [photo] = await ancestorClasses(
+    renderToStaticMarkup(await HomePage()),
+    "img"
+  );
+
+  expect(photo).toContain("print:grid-cols-[3fr_2fr]");
+});
