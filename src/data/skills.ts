@@ -1,19 +1,10 @@
 // Shared skills utilities and certifications data
 // Skills content now lives in src/content/skills/*.mdx (Velite collection)
-// or in the database when DATABASE_CONTENT_ENABLED=true
 // Used by: /skills, /about
 
-const USE_DATABASE = process.env.DATABASE_CONTENT_ENABLED === "true";
-
-// Velite content is dynamically imported only when DATABASE_CONTENT_ENABLED=false
 async function getVeliteSkills() {
   const velite = await import("#site/content");
   return velite.skills;
-}
-
-// Lazy import for database content module (only loaded when USE_DATABASE is true)
-async function getDbContent() {
-  return import("@/lib/db-content");
 }
 
 export const proficiencyLevels = [
@@ -30,7 +21,6 @@ export type Certification = {
   abbreviation: string;
 };
 
-// Static certifications (also available in database)
 export const certifications: Certification[] = [
   {
     name: "Six Sigma Black Belt",
@@ -69,8 +59,7 @@ const skillsSummary: Record<string, string[]> = {
 };
 
 // Development-time validation: ensure summary skills exist in the Velite collection
-// Only runs with Velite (not database) to avoid blocking module initialization
-if (process.env.NODE_ENV !== "production" && !USE_DATABASE) {
+if (process.env.NODE_ENV !== "production") {
   (async () => {
     try {
       const veliteSkills = await getVeliteSkills();
@@ -94,25 +83,10 @@ export function getSkillsSummary(): Record<string, string[]> {
   return skillsSummary;
 }
 
-// Export skills getter that supports both Velite and database
 export async function getSkills() {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    return dbContent.getSkills();
-  }
   return getVeliteSkills();
 }
 
-// Export certifications getter that supports both static and database
 export async function getCertifications(): Promise<Certification[]> {
-  if (USE_DATABASE) {
-    const dbContent = await getDbContent();
-    const dbCerts = await dbContent.getCertifications();
-    return dbCerts.map((c) => ({
-      name: c.name,
-      abbreviation: c.abbreviation,
-      issuer: c.issuer,
-    }));
-  }
   return certifications;
 }
