@@ -39,7 +39,7 @@ test.each([
   const { status, headers } = await visit(url);
   expect(status).toBe(200);
   expect(Object.fromEntries(headers)).toMatchObject({
-    "strict-transport-security": expect.stringMatching(/^max-age=[1-9]\d{6,}/),
+    "strict-transport-security": expect.stringMatching(/^max-age=[1-9]\d{6,}$/),
     "x-frame-options": "DENY",
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",

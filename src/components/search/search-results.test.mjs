@@ -30,7 +30,11 @@ const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
     }),
 }));
 
-afterAll(() => {
+const root = createRoot(
+  document.body.appendChild(document.createElement("div"))
+);
+afterAll(async () => {
+  await act(async () => root.unmount());
   loader.mockRestore();
   mock.module("next/navigation", () => navigation);
   return GlobalRegistrator.unregister();
@@ -45,21 +49,25 @@ const type = async (text) => {
     ).set.call(input, text);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  // Longer than the wait between typing and searching
-  await act(() => Bun.sleep(300));
+  // The dialog waits for a pause in typing before it searches
+  for (let i = 0; i < 100 && !answers[text]; i++) {
+    await act(() => Bun.sleep(20));
+  }
 };
 
 test("a slow earlier search can't replace newer results", async () => {
-  const root = createRoot(
-    document.body.appendChild(document.createElement("div"))
-  );
   await act(async () =>
     root.render(createElement(SearchDialog, { open: true, onOpenChange() {} }))
   );
   await type("old");
   await type("new");
-  await act(async () => answers.new("/blog/new.html"));
-  await act(async () => answers.old("/blog/old.html"));
+  for (const query of ["new", "old"]) {
+    await act(async () => {
+      answers[query](`/blog/${query}.html`);
+      // Time for the dialog to read the results
+      await Bun.sleep(20);
+    });
+  }
 
   const options = [...document.querySelectorAll('[role="option"]')];
   expect(options).toHaveLength(1);
@@ -68,6 +76,4 @@ test("a slow earlier search can't replace newer results", async () => {
   // Pagefind indexes files, but the site's addresses don't end in .html
   await act(async () => options[0].click());
   expect(push.mock.calls).toEqual([["/blog/new"]]);
-
-  await act(async () => root.unmount());
 });

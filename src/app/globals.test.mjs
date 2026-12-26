@@ -40,8 +40,10 @@ const contrast = (...colors) => {
 
 test.each([":root", ".dark"])("gray text is readable in %s", async (theme) => {
   const output = await buildStyles([]);
+  // One value for each theme, so no later rule replaces these
+  expect(output.match(/--muted-foreground: #/g)).toHaveLength(2);
   const block = output.split(`${theme} {`)[1].split("}")[0];
-  const color = (name) => block.match(new RegExp(`--${name}: (#\\w{6})`))[1];
+  const color = (name) => block.match(new RegExp(`--${name}: (#\\w{6});`))[1];
 
   for (const background of ["background", "muted"]) {
     expect(
