@@ -1,14 +1,14 @@
-import { expect, mock, test } from "bun:test";
+import { afterAll, expect, mock, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// This mock outlives the file, so keep the module's other exports.
 const navigation = { ...(await import("next/navigation")) };
 mock.module("next/navigation", () => ({
   ...navigation,
   usePathname: () => "/",
   useRouter: () => ({ push() {} }),
 }));
+afterAll(() => mock.module("next/navigation", () => navigation));
 
 const { default: HomePage } = await import("../../app/page");
 const { Header } = await import("./header");
