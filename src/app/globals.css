@@ -111,6 +111,12 @@ body {
 html {
   scroll-padding-top: 5rem;
 }
+/* Only large text makes a phone this narrow. The header then has two rows (6rem). */
+@media (width < 19.5rem) {
+  html {
+    scroll-padding-top: 7rem;
+  }
+}
 
 /* Smooth scrolling */
 @media (prefers-reduced-motion: no-preference) {

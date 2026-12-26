@@ -46,12 +46,12 @@ export function Header() {
         {/* The buttons move to a second row when large text leaves no room for them */}
         <nav
           aria-label="Main"
-          className="flex min-h-16 shrink-0 flex-wrap items-center justify-between"
+          className="flex min-h-16 shrink-0 flex-wrap items-center justify-between py-1"
         >
           {/* Logo */}
           <Link
             href="/"
-            className="hover:text-muted-foreground -my-2 flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
+            className="hover:text-muted-foreground flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
           >
             <Logo variant="d-bars" size={28} />
             <span>Dan Haight</span>
