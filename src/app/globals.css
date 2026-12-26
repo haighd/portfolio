@@ -1,5 +1,12 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+/* Screen only, so pages print in the light theme. */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /* Design Tokens */
 :root {
@@ -27,15 +34,17 @@
   --transition-base: 200ms ease;
 }
 
-/* Dark theme */
-.dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --muted: #262626;
-  --muted-foreground: #a3a3a3;
-  --border: #262626;
-  --accent: #3b82f6;
-  --accent-foreground: #ffffff;
+/* Dark theme, screen only */
+@media screen {
+  .dark {
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --muted: #262626;
+    --muted-foreground: #a3a3a3;
+    --border: #262626;
+    --accent: #3b82f6;
+    --accent-foreground: #ffffff;
+  }
 }
 
 /* Arial stretched to take the same space as Inter, so text doesn't reflow and
@@ -119,4 +128,23 @@ body {
 
 .skip-link:focus {
   top: 0;
+}
+
+@media print {
+  /* Browsers drop background colors by default, which hides white button labels. */
+  * {
+    print-color-adjust: exact;
+  }
+
+  /* Paper can't scroll, so wrap long code lines. */
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
 }
