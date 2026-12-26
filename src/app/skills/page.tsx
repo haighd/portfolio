@@ -228,7 +228,11 @@ export default async function SkillsPage() {
         </a>
       </div>
 
-      <h2 id="all-skills" className="sr-only">
+      {/* The same styles as sr-only: search skips text that has that class */}
+      <h2
+        id="all-skills"
+        className="absolute -m-px size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+      >
         All skills
       </h2>
       <details className="border-border mt-10 border-t pt-4">
