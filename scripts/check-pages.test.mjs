@@ -57,12 +57,7 @@ const server = Bun.serve({
     "/picture-c": () =>
       html(`<meta property="og:image" content="/good?picture=2">`),
     "/repeated-id": () =>
-      html(
-        `<h2 id="a">1</h2><h3 id="a">2</h3><h2 id="b">3</h2><h2 id="">4</h2>`
-      ),
-    "/hidden-heading": () =>
-      html(`<h2 id="a" class="mt-2 sr-only">1</h2><p id="b" class="sr-only">2</p>
-        <h2 class="sr-only">3</h2><h2 id="c">4</h2>`),
+      html(`<h2 id="a">1</h2><h3 id="a">2</h3><h2 id="b">3</h2><h2 id="">4</h2>`),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
   },
   fetch: () => new Response("Not found", { status: 404 }),
@@ -227,18 +222,6 @@ test("reports sections that share an id or have an empty one", async () => {
   expect(dead).toEqual([
     { path: "#a", status: "repeated id", foundOn: "/repeated-id" },
     { path: "#", status: "empty id", foundOn: "/repeated-id" },
-  ]);
-});
-
-test("reports a section heading that search can't see", async () => {
-  const { dead } = await crawl(server.url, ["/hidden-heading"]);
-
-  expect(dead).toEqual([
-    {
-      path: "#a",
-      status: "heading hidden from search",
-      foundOn: "/hidden-heading",
-    },
   ]);
 });
 

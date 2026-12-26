@@ -118,7 +118,10 @@ export default async function ExperiencePage() {
 
       <Section className="border-t border-border bg-muted/30">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2
+            id="what-ive-built"
+            className="text-2xl font-semibold tracking-tight"
+          >
             See What I&apos;ve Built
           </h2>
           <p className="mt-4 text-muted-foreground">

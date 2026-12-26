@@ -131,6 +131,8 @@ test("a result opens at the section that matches best", async () => {
   });
   const [option] = document.querySelectorAll('[role="option"]');
   expect(option.querySelector("p").textContent).toBe("best section");
+  // The browser itself must go there: router.push() leaves a closed list closed
+  const assign = spyOn(window.location, "assign").mockImplementation(() => {});
   await act(async () => option.click());
-  expect(push).toHaveBeenLastCalledWith("/experience#education");
+  expect(assign.mock.calls).toEqual([["/experience#education"]]);
 });

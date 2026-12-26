@@ -228,13 +228,7 @@ export default async function SkillsPage() {
         </a>
       </div>
 
-      {/* The same styles as sr-only: search skips text that has that class */}
-      <h2
-        id="all-skills"
-        className="absolute -m-px size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
-      >
-        All skills
-      </h2>
+      <h2 className="sr-only">All skills</h2>
       <details className="border-border mt-10 border-t pt-4">
         <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">
           Show all {skills.length} skills
@@ -250,7 +244,12 @@ export default async function SkillsPage() {
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           {sortedCategories.map((category) => (
             <div key={category.name}>
-              <h3 className="text-lg font-semibold">{category.name}</h3>
+              <h3
+                id={headingId(category.name)}
+                className="text-lg font-semibold"
+              >
+                {category.name}
+              </h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {category.skills.map((skill) => (
                   <Badge

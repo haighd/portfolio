@@ -239,7 +239,10 @@ function SearchDialogContent({
 
   const navigateToResult = (result: SearchResult) => {
     onOpenChange(false);
-    router.push(result.url);
+    // Only the browser's own navigation opens a closed list, such as all skills,
+    // to show a section inside it
+    if (result.url.includes("#")) window.location.assign(result.url);
+    else router.push(result.url);
   };
 
   let status = "";

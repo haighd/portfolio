@@ -11,7 +11,7 @@ const getMDXComponent = (code: string) => {
 
 // Search results link to these
 const idFrom = (children: React.ReactNode) =>
-  typeof children === "string" ? headingId(children) : undefined;
+  typeof children === "string" ? headingId(children) || undefined : undefined;
 
 const components = {
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
