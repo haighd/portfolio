@@ -19,11 +19,11 @@ const answers = {};
 const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
   search: (query) =>
     new Promise((resolve) => {
-      answers[query] = (url) =>
+      answers[query] = (url, excerpt = "") =>
         resolve({
           results: [
             {
-              data: async () => ({ url, meta: { title: query }, excerpt: "" }),
+              data: async () => ({ url, meta: { title: query }, excerpt }),
             },
           ],
         });
@@ -76,4 +76,33 @@ test("a slow earlier search can't replace newer results", async () => {
   // Pagefind indexes files, but the site's addresses don't end in .html
   await act(async () => options[0].click());
   expect(push.mock.calls).toEqual([["/blog/new"]]);
+});
+
+test.each([
+  [
+    "far",
+    "one two three four five six <mark>far</mark> seven <mark>far</mark> eight",
+    "… three four five six far seven far eight",
+  ],
+  ["near", "one two <mark>near</mark> three", "one two near three"],
+  [
+    "twice",
+    "one <mark>twice</mark> a b c d e f <mark>twice</mark> g",
+    "one twice a b c d e f twice g",
+  ],
+  ["edge", "a b c d <mark>edge</mark> e", "a b c d edge e"],
+  ["first", "<mark>first</mark> one two", "first one two"],
+  ["title", "one two three four five six", "one two three four five six"],
+])("the preview starts close to the match: %s", async (query, excerpt, shown) => {
+  await type(query);
+  await act(async () => {
+    answers[query]("/now", excerpt);
+    await Bun.sleep(20);
+  });
+  const preview = document.querySelector('[role="option"] p');
+  expect(preview.textContent).toBe(shown);
+  // Every match keeps its highlight
+  expect(preview.querySelectorAll("mark")).toHaveLength(
+    excerpt.split("<mark>").length - 1
+  );
 });
