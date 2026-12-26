@@ -11,6 +11,12 @@ test("the 404 page has its own tab title", () => {
   });
 });
 
+// Missing pages have no address of their own to give search engines
+test("only the 404 page has no official address", () => {
+  expect(layout.alternates?.canonical).toBe("./");
+  expect(notFound.alternates?.canonical).toBeNull();
+});
+
 test("pages have a link-preview image by default", () => {
   const image = "https://danalytics.info/api/og";
   expect(layout.openGraph?.images).toMatchObject([{ url: image }]);

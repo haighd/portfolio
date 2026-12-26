@@ -11,3 +11,9 @@ test("tag pages are left out of search", async () => {
     /^<section[^>]* data-pagefind-ignore="all"/
   );
 });
+
+test("a tag with no posts is a missing page", async () => {
+  const page = TagPage({ params: Promise.resolve({ tag: "no-such-tag" }) });
+
+  await expect(page).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+});
