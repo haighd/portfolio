@@ -27,6 +27,7 @@ test("the Experience page lists each degree as the resume words it", async () =>
       "Jan 2014 – Mar 2015",
     ],
   ]);
+  expect(section).toContain('<ul role="list"');
   // Search results would otherwise read "GAJul 2018"
   expect(section).toContain("Atlanta, GA <span");
 });

@@ -85,7 +85,11 @@ export default async function ExperiencePage() {
         <h2 className="mt-16 text-3xl font-semibold tracking-tight">
           Education
         </h2>
-        <ul className="divide-border border-border mt-6 divide-y border-y">
+        {/* Safari doesn't announce a list without bullets unless it has the role */}
+        <ul
+          role="list"
+          className="divide-border border-border mt-6 divide-y border-y"
+        >
           {education.map((item) => (
             <li
               key={item.degree}
