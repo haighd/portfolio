@@ -21,16 +21,14 @@ const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
     new Promise((resolve) => {
       answers[query] = (url, excerpt = "", sections = []) =>
         resolve({
-          results: [
-            {
-              data: async () => ({
-                url,
-                meta: { title: query },
-                excerpt,
-                sub_results: sections,
-              }),
-            },
-          ],
+          results: [url].flat().map((url) => ({
+            data: async () => ({
+              url,
+              meta: { title: query },
+              excerpt,
+              sub_results: sections,
+            }),
+          })),
         });
     }),
 }));
@@ -45,8 +43,8 @@ afterAll(async () => {
   return GlobalRegistrator.unregister();
 });
 
-const type = async (text) => {
-  await act(async () => {
+const enter = (text) =>
+  act(async () => {
     const input = document.querySelector("input");
     Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,
@@ -54,6 +52,8 @@ const type = async (text) => {
     ).set.call(input, text);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
+const type = async (text) => {
+  await enter(text);
   // The dialog waits for a pause in typing before it searches
   for (let i = 0; i < 100 && !answers[text]; i++) {
     await act(() => Bun.sleep(20));
@@ -167,4 +167,59 @@ test("closing the dialog doesn't pull focus back after a section opens", async (
   assign.mockRestore();
   opener.remove();
   expect(atNavigation).toEqual({ closed: true, restored: true });
+});
+
+const press = (key) =>
+  act(async () => {
+    document
+      .querySelector("input")
+      .dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  });
+const openWithResults = async (query, urls) => {
+  await act(async () => root.render(null));
+  await act(async () =>
+    root.render(createElement(SearchDialog, { open: true, onOpenChange() {} }))
+  );
+  // Otherwise type() stops at an earlier test's search, before this one starts
+  delete answers[query];
+  await type(query);
+  await act(async () => {
+    answers[query](urls);
+    await Bun.sleep(20);
+  });
+};
+
+test.each([
+  ["new words", "contact"],
+  ["an empty search box", ""],
+])("Enter doesn't open a result for the old words: %s", async (_, text) => {
+  await openWithResults("trader", "/projects/trader");
+  expect(document.querySelectorAll('[role="option"]').length).toBe(1);
+  push.mockClear();
+  await enter(text);
+  await press("Enter");
+  expect(push).not.toHaveBeenCalled();
+});
+
+test("Enter opens the selected result once the search is done", async () => {
+  await openWithResults("parcel", "/projects/parcel");
+  push.mockClear();
+  await press("Enter");
+  expect(push.mock.calls).toEqual([["/projects/parcel"]]);
+});
+
+// Arrow keys scroll the list under a resting mouse, which "enters" another result
+test("only a moving mouse changes the selected result", async () => {
+  await openWithResults("many", ["/a", "/b", "/c"]);
+  const options = [...document.querySelectorAll('[role="option"]')];
+  const selected = () =>
+    options.findIndex((o) => o.getAttribute("aria-selected") === "true");
+  const mouse = (type) =>
+    act(async () => {
+      options[2].dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    });
+  await mouse("mouseover");
+  expect(selected()).toBe(0);
+  await mouse("mousemove");
+  expect(selected()).toBe(2);
 });

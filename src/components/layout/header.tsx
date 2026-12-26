@@ -25,6 +25,26 @@ export function Header() {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
 
+  // The header stays in place between pages, so close what covers the new page.
+  const [shownPath, setShownPath] = React.useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+  }
+
+  const changeSearch = (open: boolean) => {
+    if (open) {
+      // The open menu would cover the search box
+      setMobileMenuOpen(false);
+      // Closing search returns focus here, because the menu's links are gone
+      if (document.activeElement?.closest("#mobile-menu")) {
+        menuButtonRef.current?.focus();
+      }
+    }
+    setSearchOpen(open);
+  };
+
   // Close the mobile menu on Escape and return focus to its button
   React.useEffect(() => {
     if (!mobileMenuOpen || searchOpen) return;
@@ -39,7 +59,7 @@ export function Header() {
 
   return (
     <>
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      <SearchDialog open={searchOpen} onOpenChange={changeSearch} />
       <header className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
       {/* At most as tall as the screen, so a long menu scrolls. 1px is the border. */}
       <Container className="flex max-h-[calc(100dvh-1px)] flex-col">
@@ -51,6 +71,7 @@ export function Header() {
           {/* Logo */}
           <Link
             href="/"
+            onClick={() => setMobileMenuOpen(false)}
             className="hover:text-muted-foreground flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
           >
             <Logo variant="d-bars" size={28} />
@@ -77,13 +98,13 @@ export function Header() {
                 </li>
               ))}
             </ul>
-            <SearchTrigger onClick={() => setSearchOpen(true)} />
+            <SearchTrigger onClick={() => changeSearch(true)} />
             <ThemeToggle />
           </div>
 
           {/* Mobile Controls */}
           <div className="ml-auto flex items-center lg:hidden print:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
-            <SearchTrigger onClick={() => setSearchOpen(true)} />
+            <SearchTrigger onClick={() => changeSearch(true)} />
             <ThemeToggle />
             <button
               ref={menuButtonRef}

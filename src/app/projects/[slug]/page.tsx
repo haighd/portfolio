@@ -22,6 +22,9 @@ interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Unknown addresses get the finished 404 page, which works without JavaScript
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const projects = await getProjects();
   return projects.map((project) => ({ slug: project.slug }));

@@ -231,7 +231,8 @@ function SearchDialogContent({
         break;
       case "Enter":
         e.preventDefault();
-        if (results[selectedIndex]) {
+        // Until the search is done, the list still shows results for the old words
+        if (!isLoading && query.trim() && results[selectedIndex]) {
           navigateToResult(results[selectedIndex]);
         }
         break;
@@ -354,7 +355,8 @@ function SearchDialogContent({
                   key={result.url}
                   id={`search-result-${index}`}
                   onClick={() => navigateToResult(result)}
-                  onMouseEnter={() => setSelectedIndex(index)}
+                  // Not onMouseEnter: arrow keys scroll the list under a resting mouse
+                  onMouseMove={() => setSelectedIndex(index)}
                   role="option"
                   aria-selected={index === selectedIndex}
                   className={cn(
