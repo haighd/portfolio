@@ -47,8 +47,23 @@ export default async function HomePage() {
   const role = current?.role ?? "Director, Continuous Improvement Analytics";
   const company = current?.company ?? "Merck & Co.";
 
+  // Hidden data that tells search engines whose site this is
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Dan Haight",
+    jobTitle: role,
+    sameAs: ["https://linkedin.com/in/djhaight", "https://github.com/haighd"],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(person).replace(/</g, "\\u003c"),
+        }}
+      />
       <Section className="pt-12 md:pt-20">
         <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-14 print:grid-cols-[3fr_2fr]">
           <div>
