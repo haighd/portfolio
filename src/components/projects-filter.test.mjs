@@ -1,26 +1,106 @@
-import { expect, test } from "bun:test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { ProjectsFilter } from "./projects-filter";
+import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+
+GlobalRegistrator.register({ url: "https://example.com/projects" });
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+const navigation = { ...(await import("next/navigation")) };
+mock.module("next/navigation", () => ({
+  ...navigation,
+  usePathname: () => "/projects",
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
+const { act, createElement } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { ProjectsFilter } = await import("./projects-filter");
+
+const project = (slug, order, techStack) => ({
+  slug,
+  title: slug,
+  description: "About it",
+  order,
+  techStack,
+});
+const props = {
+  projects: [
+    project("zebra", 1, ["Python", "React", "Astro"]),
+    project("mango", 2, ["Python"]),
+    project("apple", 3, ["React"]),
+  ],
+  allTech: ["Python", "React", "Astro"],
+};
+
+let root;
+// Next.js redraws the page when the address changes. Here, open() does.
+const open = async (address = window.location.href) => {
+  window.history.replaceState(null, "", address);
+  await act(async () => root?.unmount());
+  document.body.innerHTML = "<div></div>";
+  root = createRoot(document.body.firstChild);
+  await act(async () => root.render(createElement(ProjectsFilter, props)));
+};
+const filters = () => [...document.querySelectorAll("button[aria-pressed]")];
+const pressed = () =>
+  filters()
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.textContent);
+const shown = () =>
+  [...document.querySelectorAll("h3")].map((title) => title.textContent);
+const click = (name) =>
+  act(async () =>
+    [...document.querySelectorAll("button")]
+      .find((button) => button.textContent === name)
+      .click()
+  );
+const query = () => window.location.search;
+
+beforeEach(() => open("/projects"));
+afterAll(async () => {
+  await act(async () => root.unmount());
+  mock.module("next/navigation", () => navigation);
+  return GlobalRegistrator.unregister();
+});
 
 test("only offers technology that two or more projects share", () => {
-  const project = (slug, techStack) => ({
-    slug,
-    title: slug,
-    description: "About it",
-    order: 1,
-    techStack,
-  });
-  const html = renderToStaticMarkup(
-    createElement(ProjectsFilter, {
-      projects: [
-        project("one", ["Python", "React"]),
-        project("two", ["Python"]),
-      ],
-      allTech: ["Python", "React"],
-    })
-  );
+  expect(filters().map((button) => button.textContent)).toEqual([
+    "Python",
+    "React",
+  ]);
+});
 
-  const filters = [...html.matchAll(/<button[^>]*aria-pressed[^>]*>([^<]+)</g)];
-  expect(filters.map(([, name]) => name)).toEqual(["Python"]);
+test("a link with a filter opens the filtered list", async () => {
+  await open("/projects?tech=React&sort=alphabetical");
+  expect(pressed()).toEqual(["React"]);
+  expect(shown()).toEqual(["apple", "zebra"]);
+  expect(document.querySelector("select").value).toBe("alphabetical");
+});
+
+test("each choice goes into the address, without adding to the Back history", async () => {
+  const entries = window.history.length;
+  await click("Python");
+  expect(query()).toBe("?tech=Python");
+  // A second click before the page redraws keeps the first
+  await click("React");
+  expect(query()).toBe("?tech=Python&tech=React");
+  await open();
+  expect(shown()).toEqual(["zebra", "mango", "apple"]);
+  await click("Python");
+  expect(query()).toBe("?tech=React");
+  await open();
+  await click("Clear");
+  expect(query()).toBe("");
+  expect(window.history.length).toBe(entries);
+});
+
+test("Clear keeps the rest of the address", async () => {
+  await open("/projects?ref=resume&tech=Python&sort=featured");
+  await click("Clear");
+  expect(query()).toBe("?ref=resume");
+});
+
+test("an unknown filter or order shows every project", async () => {
+  await open("/projects?tech=Cobol&tech=Astro&sort=toString");
+  expect(pressed()).toEqual([]);
+  expect(shown()).toEqual(["zebra", "mango", "apple"]);
+  expect(document.querySelector("select").value).toBe("default");
 });
