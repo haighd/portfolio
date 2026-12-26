@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       destination: "https://danalytics.info/:path*",
       permanent: true,
     },
+    {
+      source: "/projects/momentum-trader",
+      destination: "/projects",
+      permanent: true,
+    },
   ],
   turbopack: {
     root: process.cwd(),
