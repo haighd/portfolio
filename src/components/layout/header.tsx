@@ -56,7 +56,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden items-center gap-6 lg:flex print:hidden">
             <ul className="flex items-center gap-8 whitespace-nowrap">
               {navigation.map((item) => (
                 <li key={item.name}>
@@ -80,7 +80,7 @@ export function Header() {
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex items-center lg:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
+          <div className="flex items-center lg:hidden print:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
             <SearchTrigger onClick={() => setSearchOpen(true)} />
             <ThemeToggle />
             <button

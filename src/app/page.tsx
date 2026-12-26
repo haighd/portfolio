@@ -50,7 +50,7 @@ export default async function HomePage() {
   return (
     <>
       <Section className="pt-12 md:pt-20">
-        <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-14">
+        <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-14 print:grid-cols-[3fr_2fr]">
           <div>
             <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-balance lg:text-5xl">
               I lead teams that use analytics to improve processes.
