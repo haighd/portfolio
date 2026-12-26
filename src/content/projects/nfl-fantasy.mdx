@@ -18,7 +18,8 @@ A live leaderboard application for a custom fantasy football playoffs league wit
 ## Key Features
 
 - **Live Leaderboard**: Real-time ranked standings with expandable rosters
-- **Auto Stats Sync**: Tank01 NFL API integration with 20-minute refresh during games
+- **Auto Stats Sync**: Tank01 NFL API integration with updates every few minutes during games
+- **Member Lineups**: Members sign in and set their own lineups
 - **Team Management**: Admin dashboard for members, rosters, eliminations
 - **Draft Import**: CSV bulk import for initial roster setup
 
@@ -29,19 +30,19 @@ Built for real-time performance and reliability:
 - Next.js 15 with App Router and React 19
 - Smart polling intervals based on game time detection
 - Drizzle ORM for type-safe database access
-- Deployed on Railway with auto-scaling
+- Deployed on Railway
 
 ## Real-Time Architecture
 
 The application intelligently adjusts its data fetching based on context:
 
-- **During Games**: New stats arrive every 20 minutes, and the leaderboard checks for them every 5 minutes
+- **During Games**: New stats arrive every few minutes, and the leaderboard checks for them every 5 minutes
 - **Outside Game Times**: The leaderboard checks every 30 minutes
 - **Game Detection**: Automatic detection of active games to trigger live mode
 
 ## Admin Features
 
 - Member management with roster assignments
-- Manual elimination tracking
+- Automatic elimination tracking with manual override
 - Bulk operations via CSV import
 - Rate-limited public API endpoints for third-party integrations
