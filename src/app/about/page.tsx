@@ -116,16 +116,22 @@ export default async function AboutPage() {
               </a>
             </Button>
             <div className="rounded-lg border border-border p-6">
-              <h2 className="font-semibold">Current Role</h2>
+              <h2 id="current-role" className="font-semibold">
+                Current Role
+              </h2>
               <p className="mt-2 text-sm text-muted-foreground">{currentRole}</p>
               <p className="text-sm text-muted-foreground">{currentCompany}</p>
             </div>
             <div className="rounded-lg border border-border p-6">
-              <h2 className="font-semibold">Location</h2>
+              <h2 id="location" className="font-semibold">
+                Location
+              </h2>
               <p className="mt-2 text-sm text-muted-foreground">{location}</p>
             </div>
             <div className="rounded-lg border border-border p-6">
-              <h2 className="font-semibold">Focus Areas</h2>
+              <h2 id="focus-areas" className="font-semibold">
+                Focus Areas
+              </h2>
               <div className="mt-2 flex flex-wrap gap-2">
                 {focusAreas.map((area) => (
                   <Badge key={area} variant="secondary">
@@ -140,7 +146,7 @@ export default async function AboutPage() {
 
       <Section className="relative border-t border-border bg-muted/30">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <h2 id="skills" className="text-2xl font-semibold tracking-tight">
           Skills & Technologies
           <span className="mt-2 block h-1 w-12 rounded-full bg-foreground/20" />
         </h2>
@@ -168,7 +174,7 @@ export default async function AboutPage() {
 
       <Section>
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 id="connect" className="text-2xl font-semibold tracking-tight">
             Let&apos;s Connect
           </h2>
           <p className="mt-4 text-muted-foreground">

@@ -2,15 +2,21 @@
 
 import * as React from "react";
 import * as runtime from "react/jsx-runtime";
+import { headingId } from "@/lib/utils";
 
 const getMDXComponent = (code: string) => {
   const fn = new Function(code);
   return fn({ ...runtime }).default;
 };
 
+// Search results link to these
+const idFrom = (children: React.ReactNode) =>
+  typeof children === "string" ? headingId(children) : undefined;
+
 const components = {
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2
+      id={idFrom(children)}
       className="mt-10 mb-4 text-2xl font-semibold tracking-tight first:mt-0"
       {...props}
     >
@@ -18,7 +24,11 @@ const components = {
     </h2>
   ),
   h3: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h3 className="mt-8 mb-3 text-xl font-semibold" {...props}>
+    <h3
+      id={idFrom(children)}
+      className="mt-8 mb-3 text-xl font-semibold"
+      {...props}
+    >
       {children}
     </h3>
   ),

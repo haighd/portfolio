@@ -10,6 +10,12 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 const DEBOUNCE_DELAY_MS = 200;
 const MAX_SEARCH_RESULTS = 10;
 
+interface PagefindSection {
+  url: string;
+  excerpt: string;
+  weighted_locations: { balanced_score: number }[];
+}
+
 interface PagefindResult {
   url: string;
   meta: {
@@ -17,6 +23,8 @@ interface PagefindResult {
     type?: string;
   };
   excerpt: string;
+  // The page's sections that match. One starts at each heading that has an id.
+  sub_results: PagefindSection[];
 }
 
 interface PagefindSearchResult {
@@ -60,6 +68,20 @@ function startNearMatch(excerpt: string) {
   const before = excerpt.slice(0, Math.max(match, 0)).trim().split(/\s+/);
   if (before.length <= 4) return excerpt;
   return `… ${before.slice(-4).join(" ")} ${excerpt.slice(match)}`;
+}
+
+// The section that matches best, or the whole page if none does
+function bestSection(page: PagefindResult) {
+  const score = (section: PagefindSection) =>
+    section.weighted_locations.reduce(
+      (sum, word) => sum + word.balanced_score,
+      0
+    );
+  return page.sub_results.reduce<PagefindSection | undefined>(
+    (best, section) =>
+      best && score(best) >= score(section) ? best : section,
+    undefined
+  ) ?? page;
 }
 
 function getResultType(meta?: PagefindResult["meta"]): SearchResult["type"] {
@@ -149,11 +171,12 @@ function SearchDialogContent({
         const searchResults = await Promise.all(
           response.results.slice(0, MAX_SEARCH_RESULTS).map(async (result) => {
             const data = await result.data();
-            const normalizedUrl = normalizePagefindUrl(data.url);
+            const section = bestSection(data);
+            const normalizedUrl = normalizePagefindUrl(section.url);
             return {
               url: normalizedUrl,
               title: data.meta?.title || "Untitled",
-              excerpt: startNearMatch(data.excerpt),
+              excerpt: startNearMatch(section.excerpt),
               type: getResultType(data.meta),
             };
           })

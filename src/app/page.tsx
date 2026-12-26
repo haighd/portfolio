@@ -64,7 +64,8 @@ export default async function HomePage() {
           __html: JSON.stringify(person).replace(/</g, "\\u003c"),
         }}
       />
-      <Section className="pt-12 md:pt-20">
+      {/* Search results would otherwise show the headline as this page's title */}
+      <Section className="pt-12 md:pt-20" data-pagefind-meta="title:Home">
         <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-14 print:grid-cols-[3fr_2fr]">
           <div>
             <h1 className="text-4xl leading-[1.1] font-bold tracking-tight text-balance lg:text-5xl">
@@ -103,7 +104,7 @@ export default async function HomePage() {
       </Section>
 
       <Section className="py-0 md:py-0">
-        <h2 className="text-3xl font-semibold tracking-tight">
+        <h2 id="results" className="text-3xl font-semibold tracking-tight">
           Results, by role
         </h2>
         <ul className="divide-border border-border mt-6 divide-y border-y">
@@ -131,7 +132,9 @@ export default async function HomePage() {
       </Section>
 
       <Section>
-        <h2 className="text-3xl font-semibold tracking-tight">Side projects</h2>
+        <h2 id="side-projects" className="text-3xl font-semibold tracking-tight">
+          Side projects
+        </h2>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {sideProjects.map((project) => (
             <article

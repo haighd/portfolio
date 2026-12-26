@@ -131,5 +131,5 @@ test.each([
 });
 
 function hit(url) {
-  return { id: url, data: async () => ({ url, meta: {}, excerpt: "" }) };
+  return { id: url, data: async () => ({ url, meta: {}, excerpt: "", sub_results: [] }) };
 }

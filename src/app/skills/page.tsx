@@ -7,7 +7,7 @@ import {
   getCertifications,
   type Proficiency,
 } from "@/data/skills";
-import { pageMetadata } from "@/lib/utils";
+import { headingId, pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Skills & Certifications",
@@ -174,7 +174,10 @@ export default async function SkillsPage() {
         Analytics, process improvement, and team leadership.
       </p>
 
-      <h2 className="mt-10 text-2xl font-semibold tracking-tight">
+      <h2
+        id="certifications"
+        className="mt-10 text-2xl font-semibold tracking-tight"
+      >
         Certifications
       </h2>
       <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
@@ -191,7 +194,10 @@ export default async function SkillsPage() {
       <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {leadGroups.map((group) => (
           <section key={group.title}>
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2
+              id={headingId(group.title)}
+              className="text-2xl font-semibold tracking-tight"
+            >
               {group.title}
             </h2>
             <ul className="divide-border border-border mt-4 divide-y border-y">
@@ -222,10 +228,12 @@ export default async function SkillsPage() {
         </a>
       </div>
 
-      <h2 className="sr-only">All skills</h2>
       <details className="border-border mt-10 border-t pt-4">
         <summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">
-          Show all {skills.length} skills
+          {/* Search results link here, because a closed list can't be scrolled to */}
+          <h2 id="all-skills" className="inline">
+            Show all {skills.length} skills
+          </h2>
         </summary>
         <div className="text-muted-foreground mt-4 flex flex-wrap items-center gap-3 text-sm">
           <span>Proficiency:</span>

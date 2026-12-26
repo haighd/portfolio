@@ -19,11 +19,16 @@ const answers = {};
 const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
   search: (query) =>
     new Promise((resolve) => {
-      answers[query] = (url, excerpt = "") =>
+      answers[query] = (url, excerpt = "", sections = []) =>
         resolve({
           results: [
             {
-              data: async () => ({ url, meta: { title: query }, excerpt }),
+              data: async () => ({
+                url,
+                meta: { title: query },
+                excerpt,
+                sub_results: sections,
+              }),
             },
           ],
         });
@@ -105,4 +110,27 @@ test.each([
   expect(preview.querySelectorAll("mark")).toHaveLength(
     excerpt.split("<mark>").length - 1
   );
+});
+
+test("a result opens at the section that matches best", async () => {
+  const section = (url, excerpt, ...scores) => ({
+    url,
+    excerpt,
+    weighted_locations: scores.map((balanced_score) => ({
+      balanced_score,
+    })),
+  });
+  await type("lehigh");
+  await act(async () => {
+    answers.lehigh("/experience.html", "whole page", [
+      section("/experience.html", "top of page", 1),
+      section("/experience.html#education", "best section", 2, 3),
+      section("/experience.html#merck", "later section", 4),
+    ]);
+    await Bun.sleep(20);
+  });
+  const [option] = document.querySelectorAll('[role="option"]');
+  expect(option.querySelector("p").textContent).toBe("best section");
+  await act(async () => option.click());
+  expect(push).toHaveBeenLastCalledWith("/experience#education");
 });

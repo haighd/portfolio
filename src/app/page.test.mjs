@@ -20,3 +20,9 @@ test("the home page tells search engines only the name, job title, and profiles"
   // The visible introduction shows the same title
   expect(html).toContain(`>${renderToStaticMarkup(person.jobTitle)} at `);
 });
+
+test("search results call the home page Home", async () => {
+  const html = renderToStaticMarkup(await HomePage());
+
+  expect(html).toContain('data-pagefind-meta="title:Home"');
+});
