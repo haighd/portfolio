@@ -11,6 +11,25 @@ export const metadata = pageMetadata(
   "Professional experience in analytics leadership, data science, and ML/AI."
 );
 
+// Worded as on the resume
+const education = [
+  {
+    degree: "Master of Science (M.S.), Analytics",
+    school: "Georgia Institute of Technology, Atlanta, GA",
+    dates: "Jul 2018 – Aug 2020",
+  },
+  {
+    degree: "Master of Engineering (M.Eng.), Healthcare Systems Engineering",
+    school: "Lehigh University, Bethlehem, PA",
+    dates: "Jul 2015 – May 2018",
+  },
+  {
+    degree: "Bachelor of Science (B.S.), Applied Science & Technical Studies",
+    school: "Thomas Edison State University, Trenton, NJ",
+    dates: "Jan 2014 – Mar 2015",
+  },
+];
+
 export default async function ExperiencePage() {
   const experiences = await getExperiences();
 
@@ -62,6 +81,24 @@ export default async function ExperiencePage() {
             ))}
           </div>
         </div>
+
+        <h2 className="mt-16 text-3xl font-semibold tracking-tight">
+          Education
+        </h2>
+        <ul className="divide-border border-border mt-6 divide-y border-y">
+          {education.map((item) => (
+            <li
+              key={item.degree}
+              className="grid gap-x-10 gap-y-1 py-4 md:grid-cols-[3fr_2fr]"
+            >
+              <p className="text-lg font-semibold">{item.degree}</p>
+              <p className="text-muted-foreground">
+                {item.school}
+                <span className="block">{item.dates}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section className="border-t border-border bg-muted/30">
