@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X, FileText, Folder, Briefcase, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -238,7 +239,9 @@ function SearchDialogContent({
   };
 
   const navigateToResult = (result: SearchResult) => {
-    onOpenChange(false);
+    // Close now, not after the click. Closing returns focus to the earlier element,
+    // which would scroll the page away from a section that's already open.
+    flushSync(() => onOpenChange(false));
     // Only the browser's own navigation opens a closed list, such as all skills,
     // to show a section inside it
     if (result.url.includes("#")) window.location.assign(result.url);
