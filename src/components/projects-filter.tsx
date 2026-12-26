@@ -81,7 +81,7 @@ function FilteredProjects({
     window.history.replaceState(
       null,
       "",
-      query ? `${pathname}?${query}` : pathname,
+      `${pathname}${query && `?${query}`}${window.location.hash}`,
     );
   };
 

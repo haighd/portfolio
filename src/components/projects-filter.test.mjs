@@ -25,7 +25,7 @@ const props = {
   projects: [
     project("zebra", 1, ["Python", "React", "Astro"]),
     project("mango", 2, ["Python"]),
-    project("apple", 3, ["React"]),
+    { ...project("apple", 3, ["React"]), featured: true },
   ],
   allTech: ["Python", "React", "Astro"],
 };
@@ -93,9 +93,25 @@ test("each choice goes into the address, without adding to the Back history", as
 });
 
 test("Clear keeps the rest of the address", async () => {
-  await open("/projects?ref=resume&tech=Python&sort=featured");
+  await open("/projects?ref=resume&tech=Python&sort=featured#main-content");
   await click("Clear");
   expect(query()).toBe("?ref=resume");
+  expect(window.location.hash).toBe("#main-content");
+});
+
+test("the chosen order goes into the address and reorders the list", async () => {
+  const choose = (value) =>
+    act(async () => {
+      const select = document.querySelector("select");
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  await choose("featured");
+  expect(query()).toBe("?sort=featured");
+  await open();
+  expect(shown()).toEqual(["apple", "zebra", "mango"]);
+  await choose("default");
+  expect(query()).toBe("");
 });
 
 test("an unknown filter or order shows every project", async () => {
