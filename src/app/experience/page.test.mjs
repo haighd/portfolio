@@ -41,6 +41,6 @@ test("search can find Education by degree and open each role", async () => {
   expect(education).toContain('data-pagefind-index-attrs="data-search-words"');
 
   const ids = [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id);
-  expect(ids.length).toBeGreaterThan(2);
+  expect(ids).toHaveLength(html.match(/<h2\b/g).length);
   expect(new Set(ids).size).toBe(ids.length);
 });
