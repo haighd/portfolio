@@ -22,8 +22,8 @@ Then open [http://localhost:3000](http://localhost:3000). No environment variabl
 | `bun run start` | Serves the production build |
 | `bun run typecheck` | Checks types |
 | `bun run lint` | Runs ESLint |
-| `bun run test` | Runs the tests |
-| `bun run check:pages` | Finds dead internal links in the site that `bun run build` made |
+| `bun run test` | Runs the tests (needs Google Chrome) |
+| `bun run check:pages` | Checks the site that `bun run build` made: dead links, printed project cards, and link colors (needs Google Chrome) |
 | `bun run format` | Formats files with Prettier |
 
 Search works only after `bun run build` creates the Pagefind index.

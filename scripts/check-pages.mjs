@@ -1,7 +1,10 @@
 // Crawls the built site and fails when an internal link, image, or asset is dead,
-// when the home page is missing a security header, when `www` doesn't redirect, or
-// when an unknown address doesn't return the 404 page.
+// when the home page is missing a security header, when `www` doesn't redirect,
+// when an unknown address doesn't return the 404 page, or when a check in
+// check-browser.mjs fails.
 // Run `bun run build` first. External links are never requested.
+
+import { checkInBrowser } from "./check-browser.mjs";
 
 const SITE_URL = "https://danalytics.info";
 const START_PATHS = ["/", "/sitemap.xml", "/robots.txt", "/feed.xml"];
@@ -287,7 +290,7 @@ if (import.meta.main) {
       console.error(`Missing security headers: ${missing.join(", ")}`);
     }
     if (dead.length > 0 || missing.length > 0) process.exitCode = 1;
-    for (const check of [checkHosts, checkUnknownPages]) {
+    for (const check of [checkHosts, checkUnknownPages, checkInBrowser]) {
       for (const problem of await check(baseUrl)) {
         console.error(problem);
         process.exitCode = 1;

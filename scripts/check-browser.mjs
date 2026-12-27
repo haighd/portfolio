@@ -1,0 +1,129 @@
+// Checks in a real browser what class names can't prove: how project cards print,
+// and whether links in long text keep their color under the mouse.
+// Uses the installed Google Chrome, without a window. Nothing is downloaded.
+
+import { chromium } from "playwright-core";
+import { getDocumentProxy } from "unpdf";
+
+export const launchBrowser = () => chromium.launch({ channel: "chrome" });
+
+// Prints the page and returns each sheet's text, without spaces, and its link addresses.
+async function printSheets(page) {
+  const pdf = await getDocumentProxy(
+    new Uint8Array(await page.pdf({ format: "Letter" }))
+  );
+  const sheets = [];
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const sheet = await pdf.getPage(number);
+    const { items } = await sheet.getTextContent();
+    const text = items.map(({ str }) => str).join("");
+    const links = (await sheet.getAnnotations()).map(({ url }) => url);
+    sheets.push({ text: text.replace(/\s/g, ""), links });
+  }
+  return sheets;
+}
+
+// Each card's title, text, and links must print together on one sheet.
+export async function checkPrintedCards(browser, baseUrl) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(new URL("/projects", baseUrl).href);
+    const cards = await page.evaluate(async () => {
+      // Pictures below the screen load late, and a card without its picture is shorter
+      for (const image of document.images) image.loading = "eager";
+      await Promise.all([...document.images].map((image) => image.decode()));
+
+      return [...document.querySelectorAll("main h3")].map((title) => {
+        // The card is the largest element around this title and no other
+        let card = title;
+        while (card.parentElement.querySelectorAll("h3").length === 1) {
+          card = card.parentElement;
+        }
+        const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+        let text = "";
+        while (walker.nextNode()) {
+          const { parentElement, data } = walker.currentNode;
+          if (!parentElement.closest(".sr-only")) text += data;
+        }
+        return {
+          title: title.textContent,
+          text: text.replace(/\s/g, ""),
+          links: [...card.querySelectorAll("a")].map(({ href }) => href),
+        };
+      });
+    });
+    if (cards.length === 0) return ["/projects: no project cards found"];
+
+    const sheets = await printSheets(page);
+    return cards
+      .filter(
+        ({ text, links }) =>
+          !sheets.some(
+            (sheet) =>
+              sheet.text.includes(text) &&
+              links.every((link) => sheet.links.includes(link))
+          )
+      )
+      .map(
+        ({ title }) =>
+          `/projects: "${title}" doesn't print with its title, text, and links on one page`
+      );
+  } finally {
+    await page.close();
+  }
+}
+
+// What decides the color that a visitor sees. A faded parent fades the link too.
+const visibleColor = (link) =>
+  link.evaluate((element) => {
+    // Jump to the end of any color change instead of waiting for it
+    for (const change of document.getAnimations()) {
+      if (change instanceof CSSTransition) change.finish();
+    }
+    const parts = [getComputedStyle(element).color];
+    for (let node = element; node; node = node.parentElement) {
+      const { opacity, filter } = getComputedStyle(node);
+      parts.push(`${opacity} ${filter}`);
+    }
+    return parts.join(", ");
+  });
+
+// The accent color drops below the readable contrast of 4.5 if it fades.
+export async function checkLinkHover(browser, baseUrl) {
+  const path = "/blog/building-my-portfolio";
+  const problems = [];
+  for (const colorScheme of ["light", "dark"]) {
+    const page = await browser.newPage({ colorScheme });
+    try {
+      await page.goto(new URL(path, baseUrl).href);
+      const links = await page.locator("main p a").all();
+      if (links.length === 0)
+        problems.push(`${path}: no links found in the text`);
+      for (const link of links) {
+        await page.mouse.move(0, 0);
+        const before = await visibleColor(link);
+        await link.hover();
+        if ((await visibleColor(link)) !== before) {
+          problems.push(
+            `${path}: "${await link.innerText()}" changes color under the mouse in ${colorScheme} mode`
+          );
+        }
+      }
+    } finally {
+      await page.close();
+    }
+  }
+  return problems;
+}
+
+export async function checkInBrowser(baseUrl) {
+  const browser = await launchBrowser();
+  try {
+    return [
+      ...(await checkPrintedCards(browser, baseUrl)),
+      ...(await checkLinkHover(browser, baseUrl)),
+    ];
+  } finally {
+    await browser.close();
+  }
+}
