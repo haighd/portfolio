@@ -106,7 +106,7 @@ test.each([
   ],
 ])("tells screen readers: %s", async (message, search, count) => {
   consoleError = spyOn(console, "error").mockImplementation(() => {});
-  loader.mockReturnValueOnce(async () => ({ search }));
+  loader.mockReturnValueOnce(async () => ({ search, async destroy() {} }));
   await act(async () =>
     root.render(
       createElement(SearchDialog, { key: "loaded", open: true, onOpenChange })
@@ -162,6 +162,34 @@ test("opening search again retries a search index that didn't load", async () =>
   );
   await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
   expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
+});
+
+// Pagefind keeps a failed start, so every later search fails until it's reset
+test("search works again after the search index failed to start", async () => {
+  consoleError = spyOn(console, "error").mockImplementation(() => {});
+  let broken = true;
+  loader.mockReturnValueOnce(async () => ({
+    search: async () => {
+      if (broken) throw new Error("offline");
+      return { results: [hit("/a")] };
+    },
+    destroy: async () => {
+      broken = false;
+    },
+  }));
+  await act(async () =>
+    root.render(
+      createElement(SearchDialog, { key: "reset", open: true, onOpenChange })
+    )
+  );
+  for (const [text, message] of [
+    ["python", "Search isn't working right now. Reload the page to try again."],
+    ["pythons", "1 result"],
+  ]) {
+    await type(text);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(document.querySelector('[role="status"]').textContent).toBe(message);
+  }
 });
 
 test("an old failed load doesn't hide a newer one that is still running", async () => {

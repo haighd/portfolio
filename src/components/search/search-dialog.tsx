@@ -115,6 +115,7 @@ function getTypeLabel(type: SearchResult["type"]) {
 
 interface Pagefind {
   search: (query: string) => Promise<PagefindResponse>;
+  destroy: () => Promise<void>;
 }
 
 interface SearchDialogProps {
@@ -190,6 +191,8 @@ function SearchDialogContent({
         console.error("Search error:", error);
         setResults([]);
         setSearchFailed(true);
+        // Pagefind keeps a failed start. Reset it, so the next search starts it again.
+        void pagefind.destroy();
       } finally {
         if (!cancelled) setIsLoading(false);
       }
