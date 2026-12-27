@@ -160,7 +160,7 @@ export default async function AboutPage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-foreground/40" />
                 {category}
               </h3>
-              <ul className="mt-3 space-y-2">
+              <ul role="list" className="mt-3 space-y-2">
                 {items.map((skill) => (
                   <li key={skill} className="text-sm text-muted-foreground">
                     {skill}

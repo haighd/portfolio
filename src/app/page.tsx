@@ -107,7 +107,7 @@ export default async function HomePage() {
         <h2 id="results" className="text-3xl font-semibold tracking-tight">
           Results, by role
         </h2>
-        <ul className="divide-border border-border mt-6 divide-y border-y">
+        <ul role="list" className="divide-border border-border mt-6 divide-y border-y">
           {results.map((item) => (
             <li
               key={item.result}

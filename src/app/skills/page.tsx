@@ -180,7 +180,7 @@ export default async function SkillsPage() {
       >
         Certifications
       </h2>
-      <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
+      <ul role="list" className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
         {certifications.map((cert) => (
           <li key={cert.abbreviation}>
             <p className="font-medium">
@@ -200,7 +200,7 @@ export default async function SkillsPage() {
             >
               {group.title}
             </h2>
-            <ul className="divide-border border-border mt-4 divide-y border-y">
+            <ul role="list" className="divide-border border-border mt-4 divide-y border-y">
               {group.items.map((item) => (
                 <li key={item.skills} className="py-3">
                   <p className="font-semibold">{item.skills}</p>

@@ -480,7 +480,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         e.preventDefault();
         onOpenChange(false);
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      // Caps Lock makes this "K" on Windows. Ctrl+Shift+K belongs to the browser.
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         onOpenChange(!open);
       }

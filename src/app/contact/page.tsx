@@ -96,7 +96,7 @@ export default function ContactPage() {
           <h2 className="text-xl font-semibold tracking-tight">
             What I&apos;m Open To
           </h2>
-          <ul className="mt-6 space-y-3 text-muted-foreground">
+          <ul role="list" className="mt-6 space-y-3 text-muted-foreground">
             <li>Conversations about analytics strategy and team building</li>
             <li>Technical discussions on ML/AI implementation</li>
             <li>Collaboration on interesting data projects</li>

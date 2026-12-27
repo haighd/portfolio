@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
+import config from "./velite.config";
 
 const root = import.meta.dir;
 // The content step of the real build script, so the test covers its flags.
@@ -82,3 +83,18 @@ test("fails when a post is missing required details", async () => {
   expect(output).toContain("publishedDate");
   expect(exitCode).toBe(1);
 }, 30_000);
+
+const { blog, now } = config.collections;
+const post = blog.schema.innerType().shape;
+
+// JavaScript reads "2026-02-31" as March 3 and shows some others as "Invalid Date"
+test.each([
+  ["publishedDate", post.publishedDate],
+  ["updatedDate", post.updatedDate],
+  ["lastUpdated", now.schema.shape.lastUpdated],
+])("%s must be a real date, so a typo stops the build", (_, field) => {
+  expect(field.safeParse("2026-01-30").success).toBe(true);
+  for (const typo of ["2026-02-31", "2026-13-01", "2026-1-5", "Jan 30", ""]) {
+    expect([typo, field.safeParse(typo).success]).toEqual([typo, false]);
+  }
+});

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Github, Linkedin, Mail, Rss } from "lucide-react";
 import { Container } from "@/components/ui";
+import { CurrentYear } from "./current-year";
 
 const footerLinks = [
   { name: "Now", href: "/now" },
@@ -31,15 +32,13 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className="border-t border-border">
       <Container>
         <div className="flex flex-col items-center justify-between gap-6 py-8 md:flex-row">
           {/* Copyright */}
           <p className="text-sm text-muted-foreground">
-            &copy; {currentYear} Dan Haight. All rights reserved.
+            &copy; <CurrentYear builtYear={new Date().getFullYear()} /> Dan Haight. All rights reserved.
           </p>
 
           {/* Footer Navigation Links */}
