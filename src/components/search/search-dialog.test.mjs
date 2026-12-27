@@ -98,7 +98,7 @@ test.each([
   ["1 result", async () => ({ results: [hit("/a")] }), 1],
   ['No results found for "python"', async () => ({ results: [] }), 0],
   [
-    "Search isn't working right now. Reload the page to try again.",
+    "Search isn't working right now. Close search and open it again, or reload the page.",
     async () => {
       throw new Error("offline");
     },
@@ -183,7 +183,7 @@ test("search works again after the search index failed to start", async () => {
     )
   );
   for (const [text, message] of [
-    ["python", "Search isn't working right now. Reload the page to try again."],
+    ["python", "Search isn't working right now. Close search and open it again, or reload the page."],
     ["pythons", "1 result"],
   ]) {
     await type(text);

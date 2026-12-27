@@ -275,7 +275,7 @@ function SearchDialogContent({
     if (results.length > 0) {
       status = `${results.length} result${results.length === 1 ? "" : "s"}`;
     } else if (loadFailed || searchFailed) {
-      status = "Search isn't working right now. Reload the page to try again.";
+      status = "Search isn't working right now. Close search and open it again, or reload the page.";
     } else {
       status = `No results found for "${query}"`;
     }
