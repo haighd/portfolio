@@ -21,11 +21,24 @@ test("a tag address with capital letters goes to the lowercase page", () => {
   );
 });
 
-test("a lowercase tag address doesn't redirect", () => {
-  expect(proxy(new NextRequest(`${site}/blog/tags/data-science`))).toBe(
-    undefined
+test.each([
+  ["%4EextJS", "nextjs"],
+  ["CAF%C3%89", "caf%C3%A9"],
+  ["C%2B%2B", "c%2B%2B"],
+])("%s goes to %s", (tag, lowercase) => {
+  const response = proxy(new NextRequest(`${site}/blog/tags/${tag}`));
+  expect(response.headers.get("location")).toBe(
+    `${site}/blog/tags/${lowercase}`
   );
 });
+
+// Links on the site write special characters as codes with capital letters
+test.each(["data-science", "c%2B%2B", "caf%C3%A9", "%E0%A4%A"])(
+  "%s doesn't redirect",
+  (tag) => {
+    expect(proxy(new NextRequest(`${site}/blog/tags/${tag}`))).toBe(undefined);
+  }
+);
 
 test.each(["/", "/blog", "/blog/Any-Post", "/resume/Dan-Haight-Resume.pdf"])(
   "%s is left alone",
