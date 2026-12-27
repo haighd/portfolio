@@ -62,7 +62,7 @@ export async function checkPrintedCards(browser, baseUrl) {
           links: [...card.querySelectorAll("a")].map((link) => {
             // Links can share an address, and one link can print as several,
             // so number each one to find it on the printed page
-            link.hash = `card-link-${++linkNumber}`;
+            link.search = `card-link=${++linkNumber}`;
             return link.href;
           }),
         };

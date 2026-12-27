@@ -88,8 +88,8 @@ test.each([
 test("reports a missing link when another card has the same address", async () => {
   const page = (style) =>
     cards(`${whole} .card > div { display: none } ${style}`).replaceAll(
-      /example.com\/\w+/g,
-      "example.com/shared"
+      /https:\/\/example.com\/\w+/g,
+      "/projects"
     );
   expect(await problemsIn(checkPrintedCards, page(""))).toEqual([]);
   const style = "@media print { .card + .card .code { display: none } }";
@@ -120,8 +120,8 @@ test("reports a projects page without cards", async () => {
 
 const link = (style) =>
   `<style>a { color: teal; transition: all 5s } ${style}</style><p><a href="/x">x</a></p>`;
-const faded = (mode) =>
-  `/blog/building-my-portfolio: "x" changes color under the mouse in ${mode} mode`;
+const faded = (mode, name = "x") =>
+  `/blog/building-my-portfolio: "${name}" changes color under the mouse in ${mode} mode`;
 
 test("accepts a link that only changes its underline", async () => {
   const style = "a:hover { text-decoration-thickness: 2px }";
@@ -146,7 +146,10 @@ test("reaches a link that wraps over two lines", async () => {
       span { padding-left: 200px }
       a:hover { color: red }
     </style><p><span></span><a href="/x">x yyyy</a></p>`;
-  expect(await problemsIn(checkLinkHover, wrapped)).toHaveLength(2);
+  expect(await problemsIn(checkLinkHover, wrapped)).toEqual([
+    faded("light", "x yyyy"),
+    faded("dark", "x yyyy"),
+  ]);
 });
 
 test("checks dark mode separately", async () => {
