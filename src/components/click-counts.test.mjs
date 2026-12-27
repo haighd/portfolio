@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { renderToStaticMarkup } from "react-dom/server";
 import AboutPage from "@/app/about/page";
@@ -20,27 +20,28 @@ for (const [name, Page] of Object.entries({
   html[name] = renderToStaticMarkup(await Page());
 }
 
-GlobalRegistrator.register({
-  url: "https://danalytics.info/",
-  // The clicks are counted, but the test page stays open
-  settings: {
-    navigation: {
-      disableMainFrameNavigation: true,
-      disableFallbackToSetURL: true,
+let act, page, root;
+// Not at the top level: a name filter can skip every test here, and then afterAll too
+beforeAll(async () => {
+  GlobalRegistrator.register({
+    url: "https://danalytics.info/",
+    // The clicks are counted, but the test page stays open
+    settings: {
+      navigation: {
+        disableMainFrameNavigation: true,
+        disableFallbackToSetURL: true,
+      },
     },
-  },
+  });
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  let createElement;
+  ({ act, createElement } = await import("react"));
+  const { createRoot } = await import("react-dom/client");
+  const { ClickCounts } = await import("./click-counts");
+  page = document.body.appendChild(document.createElement("div"));
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+  await act(async () => root.render(createElement(ClickCounts)));
 });
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
-const { act, createElement } = await import("react");
-const { createRoot } = await import("react-dom/client");
-const { ClickCounts } = await import("./click-counts");
-
-const page = document.body.appendChild(document.createElement("div"));
-const root = createRoot(
-  document.body.appendChild(document.createElement("div"))
-);
-await act(async () => root.render(createElement(ClickCounts)));
 
 afterAll(async () => {
   await act(async () => root.unmount());
