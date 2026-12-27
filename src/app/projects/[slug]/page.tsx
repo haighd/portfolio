@@ -110,7 +110,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         project.impact ||
         project.learnings) && (
         <div className="mb-12 space-y-6 rounded-lg border border-border bg-muted/30 p-6">
-          <h2 className="text-2xl font-semibold tracking-tight">Case Study</h2>
+          <h2
+            id="case-study"
+            className="text-2xl font-semibold tracking-tight"
+          >
+            Case Study
+          </h2>
 
           {project.challenge && (
             <CaseStudySection

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Search, X, FileText, Folder, Briefcase, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,12 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 const DEBOUNCE_DELAY_MS = 200;
 const MAX_SEARCH_RESULTS = 10;
 
+interface PagefindSection {
+  url: string;
+  excerpt: string;
+  weighted_locations: { balanced_score: number }[];
+}
+
 interface PagefindResult {
   url: string;
   meta: {
@@ -17,6 +24,8 @@ interface PagefindResult {
     type?: string;
   };
   excerpt: string;
+  // The page's sections that match. One starts at each heading that has an id.
+  sub_results: PagefindSection[];
 }
 
 interface PagefindSearchResult {
@@ -60,6 +69,20 @@ function startNearMatch(excerpt: string) {
   const before = excerpt.slice(0, Math.max(match, 0)).trim().split(/\s+/);
   if (before.length <= 4) return excerpt;
   return `… ${before.slice(-4).join(" ")} ${excerpt.slice(match)}`;
+}
+
+// The section that matches best, or the whole page if none does
+function bestSection(page: PagefindResult) {
+  const score = (section: PagefindSection) =>
+    section.weighted_locations.reduce(
+      (sum, word) => sum + word.balanced_score,
+      0
+    );
+  return page.sub_results.reduce<PagefindSection | undefined>(
+    (best, section) =>
+      best && score(best) >= score(section) ? best : section,
+    undefined
+  ) ?? page;
 }
 
 function getResultType(meta?: PagefindResult["meta"]): SearchResult["type"] {
@@ -149,11 +172,12 @@ function SearchDialogContent({
         const searchResults = await Promise.all(
           response.results.slice(0, MAX_SEARCH_RESULTS).map(async (result) => {
             const data = await result.data();
-            const normalizedUrl = normalizePagefindUrl(data.url);
+            const section = bestSection(data);
+            const normalizedUrl = normalizePagefindUrl(section.url);
             return {
               url: normalizedUrl,
               title: data.meta?.title || "Untitled",
-              excerpt: startNearMatch(data.excerpt),
+              excerpt: startNearMatch(section.excerpt),
               type: getResultType(data.meta),
             };
           })
@@ -215,8 +239,13 @@ function SearchDialogContent({
   };
 
   const navigateToResult = (result: SearchResult) => {
-    onOpenChange(false);
-    router.push(result.url);
+    // Close now, not after the click. Closing returns focus to the earlier element,
+    // which would scroll the page away from a section that's already open.
+    flushSync(() => onOpenChange(false));
+    // Only the browser's own navigation opens a closed list, such as all skills,
+    // to show a section inside it
+    if (result.url.includes("#")) window.location.assign(result.url);
+    else router.push(result.url);
   };
 
   let status = "";

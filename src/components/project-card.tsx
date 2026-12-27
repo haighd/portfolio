@@ -28,6 +28,7 @@ export function ProjectCard({ project, priority }: ProjectCardProps) {
           width={1600}
           height={1000}
           priority={priority}
+          fetchPriority={priority ? "high" : undefined}
           sizes="(min-width: 768px) 420px, 100vw"
           className="border-border aspect-[16/10] w-full self-start border-b object-cover object-top md:m-6 md:w-2/5 md:shrink-0 md:rounded-md md:border"
         />

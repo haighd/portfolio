@@ -31,3 +31,16 @@ test("the Experience page lists each degree as the resume words it", async () =>
   // Search results would otherwise read "GAJul 2018"
   expect(section).toContain("Atlanta, GA <span");
 });
+
+// Search results open a section by its id, so two sections can't share one
+test("search can find Education by degree and open each role", async () => {
+  const html = renderToStaticMarkup(await ExperiencePage());
+  const education = html.match(/<h2 [^>]*id="education"[^>]*>/)?.[0];
+
+  expect(education).toContain('data-search-words="Degrees"');
+  expect(education).toContain('data-pagefind-index-attrs="data-search-words"');
+
+  const ids = [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id);
+  expect(ids).toHaveLength(html.match(/<h2\b/g).length);
+  expect(new Set(ids).size).toBe(ids.length);
+});
