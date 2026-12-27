@@ -70,6 +70,13 @@ test("Command+K closes search from the search box", async () => {
   expect(onOpenChange.mock.calls).toEqual([[false]]);
 });
 
+test("Ctrl+K works with Caps Lock on, and leaves Ctrl+Shift+K to the browser", async () => {
+  await press("input", { key: "K", ctrlKey: true, shiftKey: true });
+  expect(onOpenChange.mock.calls).toEqual([]);
+  await press("input", { key: "K", ctrlKey: true });
+  expect(onOpenChange.mock.calls).toEqual([[false]]);
+});
+
 const type = (text) =>
   act(async () => {
     const input = document.querySelector("input");

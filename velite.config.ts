@@ -1,5 +1,8 @@
 import { defineConfig, defineCollection, s } from "velite";
 
+// A real calendar date, so a typo stops the build
+const isoDate = () => s.string().date("Date must be in YYYY-MM-DD format");
+
 const projects = defineCollection({
   name: "Project",
   pattern: "projects/**/*.mdx",
@@ -42,7 +45,7 @@ const now = defineCollection({
   pattern: "now/*.mdx",
   schema: s.object({
     title: s.string(),
-    lastUpdated: s.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+    lastUpdated: isoDate(),
     body: s.mdx(),
   }),
 });
@@ -70,8 +73,8 @@ const blog = defineCollection({
       title: s.string().max(100),
       description: s.string().max(200),
       slug: s.slug("blog"),
-      publishedDate: s.string(),
-      updatedDate: s.string().optional(),
+      publishedDate: isoDate(),
+      updatedDate: isoDate().optional(),
       tags: s.array(s.string()).default([]),
       featured: s.boolean().default(false),
       body: s.mdx(),

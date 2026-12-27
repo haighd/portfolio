@@ -11,6 +11,9 @@ interface TagPageProps {
   params: Promise<{ tag: string }>;
 }
 
+// Unknown addresses get the finished 404 page, which works without JavaScript
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const tags = await getAllBlogTags();
   return tags.map((tag) => ({ tag }));

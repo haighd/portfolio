@@ -23,7 +23,7 @@ export function RelatedPosts({ posts }: RelatedPostsProps) {
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="bg-card hover:bg-accent/50 border-border group rounded-lg border p-4 transition-colors"
+            className="bg-card border-border group rounded-lg border p-4"
           >
             <div className="text-muted-foreground mb-2 flex items-center gap-1 text-xs">
               <Calendar className="h-3 w-3" aria-hidden="true" />
