@@ -72,6 +72,18 @@ test.each(["h3", "p", ".more", ".code"])(
   }
 );
 
+test.each([
+  ["another card has them", '<div><a href="/b">View</a></div>'],
+  ["no card has them", ""],
+])("reports a card without links under its text when %s", async (_, more) => {
+  const card = (name, links) => `<div><h3>${name}</h3>${links}</div>`;
+  const page = `<section>${card("One", "")}${card("Two", more)}</section>`;
+  const problems = await problemsIn(checkPrintedCards, page);
+  expect(problems).toEqual(
+    more ? [split("One")] : [split("One"), split("Two")]
+  );
+});
+
 test("reports a projects page without cards", async () => {
   expect(await problemsIn(checkPrintedCards, "")).toEqual([
     "/projects: no project cards found",

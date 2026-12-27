@@ -44,7 +44,13 @@ export async function checkPrintedCards(browser, baseUrl) {
       return [...document.querySelectorAll("main h3")].map((title) => {
         // The links under the text are the last part of a card
         let card = title;
-        while (!card.querySelector("a:not(h3 a)")) card = card.parentElement;
+        while (card && !card.querySelector("a:not(h3 a)")) {
+          card = card.parentElement.closest("main *");
+        }
+        // Without its own links, a card has no end, or grows into the next one
+        if (!card || card.querySelectorAll("h3").length > 1) {
+          return { title: title.textContent };
+        }
         const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         let text = "";
         while (walker.nextNode()) {
@@ -64,6 +70,7 @@ export async function checkPrintedCards(browser, baseUrl) {
     return cards
       .filter(
         ({ text, links }) =>
+          !text ||
           !sheets.some(
             (sheet) =>
               sheet.text.includes(text) &&
