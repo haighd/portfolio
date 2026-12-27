@@ -133,3 +133,27 @@ test.each([
 function hit(url) {
   return { id: url, data: async () => ({ url, meta: {}, excerpt: "", sub_results: [] }) };
 }
+
+test("opening search again retries a search index that didn't load", async () => {
+  const consoleWarn = spyOn(console, "warn").mockImplementation(() => {});
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "retry", open, onOpenChange })
+      )
+    );
+  loader.mockReturnValueOnce(async () => {
+    throw new Error("offline");
+  });
+  await show(false);
+  expect(consoleWarn).toHaveBeenCalledTimes(1);
+  consoleWarn.mockRestore();
+
+  loader.mockReturnValueOnce(async () => ({
+    search: async () => ({ results: [hit("/a")] }),
+  }));
+  await show(true);
+  await type("python");
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
+});

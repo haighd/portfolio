@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -24,6 +25,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+  const headerRef = React.useRef<HTMLElement>(null);
 
   // The header stays in place between pages, so close what covers the new page.
   const [shownPath, setShownPath] = React.useState(pathname);
@@ -45,7 +47,8 @@ export function Header() {
     setSearchOpen(open);
   };
 
-  // Close the mobile menu on Escape and return focus to its button
+  // Close the mobile menu on Escape and return focus to its button.
+  // Also close it when Tab moves past it, because it covers the page's links.
   React.useEffect(() => {
     if (!mobileMenuOpen || searchOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -53,14 +56,33 @@ export function Header() {
       setMobileMenuOpen(false);
       menuButtonRef.current?.focus();
     };
+    // Not on blur: a click on the page would move the page before the click ends
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      if (headerRef.current?.contains(document.activeElement)) return;
+      flushSync(() => setMobileMenuOpen(false));
+      // The page moves up when the menu closes, but the browser is still scrolling
+      // to where the link was. "center" replaces that scroll; "nearest" may not.
+      document.activeElement?.scrollIntoView({
+        block: "center",
+        behavior: "instant",
+      });
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keyup", onKeyUp);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keyup", onKeyUp);
+    };
   }, [mobileMenuOpen, searchOpen]);
 
   return (
     <>
       <SearchDialog open={searchOpen} onOpenChange={changeSearch} />
-      <header className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
+      <header
+        ref={headerRef}
+        className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm"
+      >
       {/* At most as tall as the screen, so a long menu scrolls. 1px is the border. */}
       <Container className="flex max-h-[calc(100dvh-1px)] flex-col">
         {/* The buttons move to a second row when large text leaves no room for them */}

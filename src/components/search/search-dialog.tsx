@@ -418,8 +418,9 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [pagefind, setPagefind] = React.useState<Pagefind | null>(null);
   const [loadFailed, setLoadFailed] = React.useState(false);
 
-  // Load Pagefind on mount
+  // Load Pagefind on mount. If that failed, try again when search opens or closes.
   React.useEffect(() => {
+    if (pagefind) return;
     async function loadPagefind() {
       if (typeof window === "undefined") return;
 
@@ -436,7 +437,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       }
     }
     loadPagefind();
-  }, []);
+  }, [open, pagefind]);
 
   // Global keyboard shortcuts
   React.useEffect(() => {
@@ -459,7 +460,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   return (
     <SearchDialogContent
       pagefind={pagefind}
-      loadFailed={loadFailed}
+      loadFailed={loadFailed && !pagefind}
       onOpenChange={onOpenChange}
     />
   );

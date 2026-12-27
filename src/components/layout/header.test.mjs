@@ -132,3 +132,23 @@ test("the name link closes the phone menu", async () => {
   await act(async () => link.click());
   expect(!!menu()).toBe(false);
 });
+
+// The open menu would cover the page's links
+test("tabbing past the phone menu closes it", async () => {
+  await openMenu();
+  const outside = document.body.appendChild(document.createElement("button"));
+  const releaseTab = (element) =>
+    act(async () => {
+      element.focus();
+      element.dispatchEvent(
+        new KeyboardEvent("keyup", { key: "Tab", bubbles: true })
+      );
+    });
+
+  await releaseTab(menu().querySelector("a"));
+  expect(!!menu()).toBe(true);
+  await releaseTab(outside);
+  expect(!!menu()).toBe(false);
+  expect(document.activeElement === outside).toBe(true);
+  outside.remove();
+});
