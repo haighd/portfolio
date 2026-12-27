@@ -171,7 +171,8 @@ for (const mode of ["light", "dark"]) {
     const [site, theme] = await draw(mode, [
       filter('class="bg-blue-700 text-white"'),
       filter(
-        'style="background: Highlight !important; color: HighlightText !important"'
+        // Without forced-color-adjust, Chrome paints a box that hides the text
+        'style="forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important"'
       ),
     ]);
     expect(site === theme).toBe(true);
