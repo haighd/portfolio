@@ -10,7 +10,7 @@ mock.module("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
-const { act, createElement } = await import("react");
+const { act, createElement, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { SearchDialog } = await import("./search-dialog");
 
@@ -19,11 +19,16 @@ const answers = {};
 const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
   search: (query) =>
     new Promise((resolve) => {
-      answers[query] = (url, excerpt = "") =>
+      answers[query] = (url, excerpt = "", sections = []) =>
         resolve({
           results: [
             {
-              data: async () => ({ url, meta: { title: query }, excerpt }),
+              data: async () => ({
+                url,
+                meta: { title: query },
+                excerpt,
+                sub_results: sections,
+              }),
             },
           ],
         });
@@ -105,4 +110,61 @@ test.each([
   expect(preview.querySelectorAll("mark")).toHaveLength(
     excerpt.split("<mark>").length - 1
   );
+});
+
+test("a result opens at the section that matches best", async () => {
+  const section = (url, excerpt, ...scores) => ({
+    url,
+    excerpt,
+    weighted_locations: scores.map((balanced_score) => ({
+      balanced_score,
+    })),
+  });
+  await type("lehigh");
+  await act(async () => {
+    answers.lehigh("/experience.html", "whole page", [
+      section("/experience.html", "top of page", 1),
+      section("/experience.html#education", "best section", 2, 3),
+      section("/experience.html#merck", "later section", 4),
+    ]);
+    await Bun.sleep(20);
+  });
+  const [option] = document.querySelectorAll('[role="option"]');
+  expect(option.querySelector("p").textContent).toBe("best section");
+  // The browser itself must go there: router.push() leaves a closed list closed
+  const assign = spyOn(window.location, "assign").mockImplementation(() => {});
+  await act(async () => option.click());
+  const calls = [...assign.mock.calls];
+  assign.mockRestore();
+  expect(calls).toEqual([["/experience#education"]]);
+});
+
+test("closing the dialog doesn't pull focus back after a section opens", async () => {
+  const opener = document.body.appendChild(document.createElement("button"));
+  const Page = () => {
+    const [open, onOpenChange] = useState(true);
+    return createElement(SearchDialog, { open, onOpenChange });
+  };
+  await act(async () => root.render(null));
+  opener.focus();
+  await act(async () => root.render(createElement(Page)));
+  await type("sql");
+  await act(async () => {
+    answers.sql("/skills#platforms");
+    await Bun.sleep(20);
+  });
+
+  // Focus must be back on the opener before the browser moves to the section.
+  // Later, focusing the opener scrolls the page away from the section.
+  let atNavigation;
+  const assign = spyOn(window.location, "assign").mockImplementation(() => {
+    atNavigation = {
+      closed: !document.querySelector('[role="dialog"]'),
+      restored: document.activeElement === opener,
+    };
+  });
+  await act(async () => document.querySelector('[role="option"]').click());
+  assign.mockRestore();
+  opener.remove();
+  expect(atNavigation).toEqual({ closed: true, restored: true });
 });

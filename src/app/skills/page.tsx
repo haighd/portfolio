@@ -7,7 +7,7 @@ import {
   getCertifications,
   type Proficiency,
 } from "@/data/skills";
-import { pageMetadata } from "@/lib/utils";
+import { headingId, pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Skills & Certifications",
@@ -174,7 +174,10 @@ export default async function SkillsPage() {
         Analytics, process improvement, and team leadership.
       </p>
 
-      <h2 className="mt-10 text-2xl font-semibold tracking-tight">
+      <h2
+        id="certifications"
+        className="mt-10 text-2xl font-semibold tracking-tight"
+      >
         Certifications
       </h2>
       <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
@@ -191,7 +194,10 @@ export default async function SkillsPage() {
       <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
         {leadGroups.map((group) => (
           <section key={group.title}>
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2
+              id={headingId(group.title)}
+              className="text-2xl font-semibold tracking-tight"
+            >
               {group.title}
             </h2>
             <ul className="divide-border border-border mt-4 divide-y border-y">
@@ -238,7 +244,12 @@ export default async function SkillsPage() {
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           {sortedCategories.map((category) => (
             <div key={category.name}>
-              <h3 className="text-lg font-semibold">{category.name}</h3>
+              <h3
+                id={headingId(category.name)}
+                className="text-lg font-semibold"
+              >
+                {category.name}
+              </h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {category.skills.map((skill) => (
                   <Badge
