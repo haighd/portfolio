@@ -32,7 +32,6 @@ test.each([
 test.each(["PWDEBUG", "npm_config_pwdebug"])(
   "ignores Playwright's debug mode from %s, which opens a window",
   async (name) => {
-    const { PWDEBUG, ...env } = process.env;
     const run = Bun.spawn(
       [
         process.execPath,
@@ -42,7 +41,12 @@ test.each(["PWDEBUG", "npm_config_pwdebug"])(
       ],
       {
         cwd: `${import.meta.dir}/..`,
-        env: { ...env, [name]: "1", PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder" },
+        env: {
+          ...process.env,
+          PWDEBUG: undefined,
+          [name]: "1",
+          PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
+        },
       }
     );
     expect(await new Response(run.stdout).text()).toContain("headless_shell");
