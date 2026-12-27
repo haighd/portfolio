@@ -108,13 +108,11 @@ function bestSection(page: PagefindResult) {
       (sum, word) => sum + word.balanced_score,
       0
     );
-  return (
-    page.sub_results.reduce<PagefindSection | undefined>(
-      (best, section) =>
-        best && score(best) >= score(section) ? best : section,
-      undefined
-    ) ?? page
-  );
+  return page.sub_results.reduce<PagefindSection | undefined>(
+    (best, section) =>
+      best && score(best) >= score(section) ? best : section,
+    undefined
+  ) ?? page;
 }
 
 function getResultType(meta?: PagefindResult["meta"]): SearchResult["type"] {
@@ -277,8 +275,7 @@ function SearchDialogContent({
     if (results.length > 0) {
       status = `${results.length} result${results.length === 1 ? "" : "s"}`;
     } else if (loadFailed || searchFailed) {
-      status =
-        "Search isn't working right now. Close search and open it again, or reload the page.";
+      status = "Search isn't working right now. Close search and open it again, or reload the page.";
     } else {
       status = `No results found for "${query}"`;
     }
