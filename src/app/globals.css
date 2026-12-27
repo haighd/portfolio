@@ -143,6 +143,28 @@ html {
   transform: none;
 }
 
+/* Windows contrast themes replace background and text colors, which are all
+   that mark the selected search result, the open page, and a chosen filter. */
+@media (forced-colors: active) {
+  [role="option"][aria-selected="true"] {
+    outline: 2px solid Highlight;
+    /* The results list cuts off anything outside the result */
+    outline-offset: -2px;
+  }
+
+  [aria-current] {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+
+  [aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline-color: CanvasText;
+  }
+}
+
 @media print {
   /* next-themes sets an inline dark color scheme, which prints black margins. */
   :root {
