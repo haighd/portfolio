@@ -27,3 +27,14 @@ test("the resume file has a title, and links its contact details", async () => {
     "https://danalytics.info",
   ]);
 });
+
+test("the email card has a mail link, and a copy button beside it", () => {
+  const html = renderToStaticMarkup(createElement(ContactPage));
+  const card = html.match(/<a href="mailto:[^>]*>(.*?)<\/a>(.*?)<\/button>/);
+
+  expect(card[0]).toStartWith('<a href="mailto:dan@danalytics.info"');
+  // A button inside the link would open the mail program too
+  expect(card[1]).not.toContain("<button");
+  expect(card[2]).toMatch(/^<div[^>]*><button[^>]*>.*Copy.* email address/);
+  expect(card[2]).not.toContain("<a ");
+});
