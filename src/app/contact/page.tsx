@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
 import { pageMetadata } from "@/lib/utils";
@@ -102,11 +102,20 @@ export default function ContactPage() {
             <li>Collaboration on interesting data projects</li>
             <li>Speaking opportunities on analytics leadership</li>
           </ul>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg">
               <a href="mailto:dan@danalytics.info">
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 Send an Email
+              </a>
+            </Button>
+            <Button variant="outline" asChild size="lg">
+              <a
+                href="/static/dan-haight-resume.pdf"
+                download="Dan Haight - Resume.pdf"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download resume
               </a>
             </Button>
           </div>
