@@ -10,7 +10,7 @@ test("the Contact page offers the site's resume file", () => {
     /<a[^>]*href="([^"]*\.pdf)"[^>]*download="([^"]*)"[^>]*>(.*?)<\/a>/
   );
 
-  expect(existsSync(`public${href}`)).toBe(true);
+  expect(existsSync(`${import.meta.dir}/../../../public${href}`)).toBe(true);
   expect(download).toBe("Dan Haight - Resume.pdf");
   expect(content).toEndWith("Download resume");
 });
