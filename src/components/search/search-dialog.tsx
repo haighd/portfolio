@@ -277,11 +277,7 @@ function SearchDialogContent({
     } else if (loadFailed || searchFailed) {
       status = "Search isn't working right now. Close search and open it again, or reload the page.";
     } else {
-      // A long paste would push the end of the dialog off the screen
-      const letters = [...query];
-      const shown =
-        letters.length > 60 ? `${letters.slice(0, 60).join("")}…` : query;
-      status = `No results found for "${shown}"`;
+      status = `No results found for "${query}"`;
     }
   }
 
@@ -353,20 +349,21 @@ function SearchDialogContent({
             </button>
           </div>
 
-          {/* Always mounted, so screen readers announce each change */}
+          {/* Always mounted, so screen readers announce each change.
+              On a short screen, 80dvh is the space below the dialog's top,
+              and 7rem leaves room for the search box and the footer. */}
           <p
             role="status"
             className={
               status && results.length === 0
-                ? "text-muted-foreground px-4 py-8 text-center text-sm wrap-anywhere"
+                ? "text-muted-foreground max-h-[min(300px,calc(80dvh-7rem))] overflow-y-auto px-4 py-8 text-center text-sm wrap-anywhere"
                 : "sr-only"
             }
           >
             {status}
           </p>
 
-          {/* Results. On a short screen, 80dvh is the space below the dialog's top,
-              and 7rem leaves room for the search box and the footer. */}
+          {/* Results, with the same height limit */}
           <div
             ref={resultsContainerRef}
             id="search-results"

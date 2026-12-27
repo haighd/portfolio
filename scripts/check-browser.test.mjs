@@ -185,26 +185,26 @@ test.each([checkPrintedCards, checkLinkHover])(
 );
 
 test.each([
-  ["accepts", 60, "p { overflow-wrap: anywhere }"],
-  ["reports", 60, ""],
-  ["reports", 60, "p { width: max-content }"],
-  ["reports", 60, "body { width: max-content }"],
+  [
+    "accepts",
+    "p { max-height: 80px; overflow: auto; overflow-wrap: anywhere }",
+  ],
+  ["reports", "p { max-height: 80px; overflow: auto }"],
+  ["reports", "p { max-height: 80px; width: max-content }"],
+  ["reports", "p { max-height: 80px } body { width: max-content }"],
   // Wraps, but runs off the bottom of the screen
-  ["reports", 2000, "p { overflow-wrap: anywhere }"],
-])(
-  "%s a message with %i letters and the style '%s'",
-  async (verb, length, style) => {
-    // Like the site, the button does nothing at first
-    const page = `<style>${style}</style><button>Search</button>
+  ["reports", "p { overflow-wrap: anywhere }"],
+])("%s a search message with the style '%s'", async (verb, style) => {
+  // Like the site, the button does nothing at first
+  const page = `<style>${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
-    <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value.slice(0, ${length})">
+    <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value">
     <p id="message" role="status"></p>`;
-    expect(await problemsIn(checkLongSearch, page)).toEqual(
-      verb === "accepts"
-        ? []
-        : ["/: a long word is cut off in the search message"]
-    );
-  }
-);
+  expect(await problemsIn(checkLongSearch, page)).toEqual(
+    verb === "accepts"
+      ? []
+      : ["/: a long word is cut off in the search message"]
+  );
+});

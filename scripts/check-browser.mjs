@@ -145,8 +145,9 @@ export async function checkLinkHover(browser, baseUrl) {
 }
 
 // "No results found" repeats what was typed, and one long word has nowhere to break.
+// The screen is as small as a phone's at a high zoom level.
 export async function checkLongSearch(browser, baseUrl) {
-  const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
+  const page = await browser.newPage({ viewport: { width: 320, height: 240 } });
   try {
     await open(page, "/", baseUrl);
     const button = page.getByRole("button", { name: /search/i }).first();
