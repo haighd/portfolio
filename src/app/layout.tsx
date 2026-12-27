@@ -4,6 +4,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ClickCounts } from "@/components/click-counts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { sharedOpenGraph } from "@/lib/utils";
 
@@ -67,12 +68,15 @@ export default function RootLayout({
         </ThemeProvider>
         {process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL &&
           process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
-            <Script
-              defer
-              src={process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL}
-              data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-              strategy="afterInteractive"
-            />
+            <>
+              <Script
+                defer
+                src={process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL}
+                data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+                strategy="afterInteractive"
+              />
+              <ClickCounts />
+            </>
           )}
       </body>
     </html>
