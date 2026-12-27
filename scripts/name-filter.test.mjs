@@ -8,7 +8,7 @@ test("a name filter that skips whole files doesn't leave the fake browser on", a
     [process.execPath, "test", "--preload", preload, "-t", "smooth scrolling"],
     { cwd: `${import.meta.dir}/..`, stdout: "ignore", stderr: "pipe" }
   );
-  const output = await new Response(run.stderr).text();
+  const output = Bun.stripANSI(await new Response(run.stderr).text());
   expect(output).toMatch(/^ [1-9]\d* pass$/m);
   expect(output).not.toContain("Fake browser left on");
   expect(await run.exited).toBe(0);
