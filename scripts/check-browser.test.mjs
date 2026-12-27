@@ -112,6 +112,16 @@ test("reports a missing link when the title wraps", async () => {
   ]);
 });
 
+// The real page rebuilds its cards once React starts, which can be at any moment
+test("accepts cards that the page rebuilds before it prints", async () => {
+  const page = `${cards(whole)}<script>
+    const section = document.querySelector("section");
+    const html = section.innerHTML;
+    setInterval(() => (section.innerHTML = html));
+  </script>`;
+  expect(await problemsIn(checkPrintedCards, page)).toEqual([]);
+});
+
 test("reports a projects page without cards", async () => {
   expect(await problemsIn(checkPrintedCards, "")).toEqual([
     "/projects: no project cards found",
