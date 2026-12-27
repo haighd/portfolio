@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -28,13 +28,19 @@ export function CopyEmail({
     return () => clearTimeout(timer);
   }, [status, count]);
 
+  // A slow click can finish after a later one, and must not replace its message
+  const latestClick = useRef(0);
   const copy = async () => {
+    const click = ++latestClick.current;
+    const showLatest = (status: keyof typeof labels) => {
+      if (click === latestClick.current) show(status);
+    };
     try {
       // Missing or refused in some browsers, such as those inside other apps
       await navigator.clipboard.writeText(email);
-      show("copied");
+      showLatest("copied");
     } catch {
-      show("failed");
+      showLatest("failed");
     }
   };
 

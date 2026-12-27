@@ -118,6 +118,20 @@ test.each([
   }
 );
 
+test("a slow first click doesn't replace the second click's message", async () => {
+  let refuseFirst;
+  await clickCopy({
+    writeText: () => new Promise((_, refuse) => (refuseFirst = refuse)),
+  });
+  const button = document.querySelector("button");
+  navigator.clipboard.writeText = async () => {};
+  await act(async () => button.click());
+  expect(button.textContent).toBe("Copied");
+
+  await act(async () => refuseFirst(new Error("denied")));
+  expect(button.textContent).toBe("Copied");
+});
+
 test("the button still works on a page that the browser translated", async () => {
   await clickCopy(undefined);
   const button = document.querySelector("button");

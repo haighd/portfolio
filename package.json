@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "setup:browser": "playwright-core install chromium-headless-shell",
-    "test": "bun test",
+    "test": "velite build --strict && bun test",
     "check:pages": "bun scripts/check-pages.mjs",
     "format": "prettier --write .",
     "typecheck": "velite build --strict && tsc --noEmit",

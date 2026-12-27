@@ -20,6 +20,8 @@ for (const engine of [chromium, firefox, webkit]) {
         throw new Error(
           "Tests can start only Playwright's own Chromium, without a window"
         );
+      // Playwright would start an installed Chrome through Selenium
+      delete process.env.SELENIUM_REMOTE_URL;
       return start(...args);
     };
   }
