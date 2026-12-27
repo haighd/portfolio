@@ -13,7 +13,13 @@ test("links in long text keep their color under the mouse", () => {
   );
 
   expect(html).toContain('href="/x"');
-  expect(html).toMatch(/<a [^>]*class="text-accent [^"]*hover:decoration-2"/);
-  expect(html).toContain("[&amp;_a:hover]:decoration-2");
-  expect(html).not.toContain("text-accent/");
+  const [prose, link] = [...html.matchAll(/<(?:div|a) [^>]*class="([^"]*)"/g)].map(
+    (match) => match[1].replaceAll("&amp;", "&").split(" ")
+  );
+  expect(link).toContain("text-accent");
+  expect(prose).toContain("[&_a]:text-accent");
+  // Nothing else may change under the mouse, such as the opacity
+  const hover = (classes) => classes.filter((name) => name.includes("hover"));
+  expect(hover(link)).toEqual(["hover:decoration-2"]);
+  expect(hover(prose)).toEqual(["[&_a:hover]:decoration-2"]);
 });
