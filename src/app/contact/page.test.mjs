@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ContactPage from "./page";
@@ -13,4 +13,15 @@ test("the Contact page offers the site's resume file", () => {
   expect(link).toContain(' download="Dan Haight - Resume.pdf"');
   expect(link).toEndWith("Download resume</a>");
   expect(existsSync(`${import.meta.dir}/../../../public${href}`)).toBe(true);
+});
+
+test("the resume file has a title, and links its contact details", () => {
+  const file = `${import.meta.dir}/../../../public/static/dan-haight-resume.pdf`;
+  const pdf = readFileSync(file, "latin1");
+  expect(pdf).toMatch(/\/Title\s*\(Dan Haight - Resume\)/);
+  expect([...pdf.matchAll(/\/URI\s*\((.*?)\)/g)].map((m) => m[1])).toEqual([
+    "mailto:djhaight@gmail.com",
+    "https://linkedin.com/in/djhaight",
+    "https://danalytics.info",
+  ]);
 });

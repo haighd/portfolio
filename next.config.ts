@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
       destination: "/projects",
       permanent: true,
     },
+    // Not permanent, so these can become real pages later
+    {
+      source: "/resume",
+      destination: "/static/dan-haight-resume.pdf",
+      permanent: false,
+    },
+    { source: "/rss", destination: "/feed.xml", permanent: false },
   ],
   turbopack: {
     root: process.cwd(),

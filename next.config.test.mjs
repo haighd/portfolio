@@ -32,6 +32,15 @@ test("www sends visitors to the same page on danalytics.info", async () => {
 });
 
 test.each([
+  ["/resume", "/static/dan-haight-resume.pdf"],
+  ["/rss", "/feed.xml"],
+])("the short address %s goes to %s", async (path, target) => {
+  const response = await visit(`https://danalytics.info${path}`);
+  expect(response.status).toBe(307);
+  expect(new URL(response.headers.get("location")).pathname).toBe(target);
+});
+
+test.each([
   "https://danalytics.info/",
   "https://danalytics.info/blog/any-post",
   "https://danalytics.info/api/og",
