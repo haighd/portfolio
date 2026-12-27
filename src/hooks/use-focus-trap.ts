@@ -95,26 +95,17 @@ export function useFocusTrap<T extends HTMLElement>(
         return;
       }
 
-      const firstElement = focusableElements.at(0);
-      const lastElement = focusableElements.at(-1);
-      if (!firstElement || !lastElement) return;
-
-      const currentActive = getActiveHTMLElement();
-      const isInFocusableList = !!currentActive && focusableElements.includes(currentActive);
-
-      if (e.shiftKey) {
-        // Shift+Tab: wrap to last if on first, or go to last if not in list
-        if (currentActive === firstElement || !isInFocusableList) {
-          e.preventDefault();
-          lastElement.focus();
-        }
-      } else {
-        // Tab: wrap to first if on last, or go to first if not in list
-        if (currentActive === lastElement || !isInFocusableList) {
-          e.preventDefault();
-          firstElement.focus();
-        }
-      }
+      // Move focus here for every Tab, not only at the ends. Safari's own Tab skips
+      // buttons, so it would leave the container.
+      e.preventDefault();
+      const current = getActiveHTMLElement();
+      const index = current ? focusableElements.indexOf(current) : -1;
+      // From outside the list (-1), Tab goes to the first and Shift+Tab to the last.
+      // at() also wraps from the first to the last.
+      const next = e.shiftKey
+        ? focusableElements.at(Math.max(index, 0) - 1)
+        : focusableElements[(index + 1) % focusableElements.length];
+      next?.focus();
     }
 
     container.addEventListener("keydown", handleKeyDown);

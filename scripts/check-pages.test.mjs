@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
-import { crawl, showsHeading } from "./check-pages.mjs";
+import { crawl, showsNotFound } from "./check-pages.mjs";
 
 const html = (body) =>
   new Response(body, { headers: { "Content-Type": "text/html" } });
@@ -238,6 +238,15 @@ test.each([
   ["<main><div hidden><h1>Page not found</h1></div></main>", false],
   ["<main><template><h1>Page not found</h1></template></main>", false],
   ["<main></main><div hidden><h1>Page not found</h1></div>", false],
-])("knows if a page shows its heading without JavaScript: %s", (html, shown) => {
-  expect(showsHeading(html)).toBe(shown);
+  ["<main><h1>Page <b>not</b> found</h1></main>", true],
+  ["<main><h1>Projects</h1></main>", false],
+  ["<main><h1></h1><p>Page not found</p></main>", false],
+  ['<main><h1 style="display:none">Page not found</h1></main>', false],
+  [
+    '<main style="color:red; Visibility : hidden"><h1>Page not found</h1></main>',
+    false,
+  ],
+  ['<main style="color:red"><h1>Page not found</h1></main>', true],
+])("knows if a page shows the not-found heading without JavaScript: %s", (html, shown) => {
+  expect(showsNotFound(html)).toBe(shown);
 });

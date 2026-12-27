@@ -174,3 +174,52 @@ test("search opens in front of the header", async () => {
     level(document.querySelector("header"))
   );
 });
+
+// Going from /now#part back to /now keeps the same path
+test("Back within a page closes the phone menu and search", async () => {
+  const goBack = () =>
+    act(async () => window.dispatchEvent(new PopStateEvent("popstate")));
+
+  await openMenu();
+  await goBack();
+  expect(!!menu()).toBe(false);
+
+  await pressSearchKeys();
+  expect(!!search()).toBe(true);
+  await goBack();
+  expect(!!search()).toBe(false);
+});
+
+// Safari's own Tab skips buttons, so it would leave search for the page behind it
+test("Tab moves through every control in search and stays there", async () => {
+  await act(async () => root.render(null));
+  await visit("/now");
+  await pressSearchKeys();
+  const input = search().querySelector("input");
+  const close = search().querySelector('[aria-label="Close search"]');
+  const pressTab = (shiftKey = false) => {
+    const event = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.activeElement.dispatchEvent(event);
+    // Otherwise the browser would move focus too
+    expect(event.defaultPrevented).toBe(true);
+    return document.activeElement;
+  };
+
+  expect(document.activeElement === input).toBe(true);
+  expect(pressTab() === close).toBe(true);
+  expect(pressTab() === input).toBe(true);
+  expect(pressTab(true) === close).toBe(true);
+  expect(pressTab(true) === input).toBe(true);
+
+  // Clicking the dialog's text focuses the dialog itself
+  const dialog = search().querySelector('[tabindex="-1"]');
+  dialog.focus();
+  expect(pressTab() === input).toBe(true);
+  dialog.focus();
+  expect(pressTab(true) === close).toBe(true);
+});
