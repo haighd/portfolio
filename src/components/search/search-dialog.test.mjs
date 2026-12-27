@@ -154,6 +154,10 @@ test("opening search again retries a search index that didn't load", async () =>
     () => new Promise((resolve) => (finishRetry = resolve))
   );
   await show(true);
+  // Older Chrome and Firefox never load a failed address again
+  const [[first], [retry]] = loader.mock.calls.slice(-2);
+  expect(first).toBe('return import("/pagefind/pagefind.js")');
+  expect(retry).toBe('return import("/pagefind/pagefind.js?retry=1")');
   await type("python");
   // The retry is still running, so it's too early to say that search doesn't work
   expect(document.querySelector('[role="status"]').textContent).toBe("");
