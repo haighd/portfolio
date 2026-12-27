@@ -20,7 +20,7 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, priority }: ProjectCardProps) {
   return (
-    <Card className="flex break-inside-avoid flex-col overflow-hidden md:flex-row-reverse print:flex-row-reverse">
+    <Card className="flex break-inside-avoid flex-col overflow-hidden md:flex-row-reverse print:min-[30rem]:flex-row-reverse">
       {project.image && (
         <Image
           src={project.image}
@@ -30,7 +30,7 @@ export function ProjectCard({ project, priority }: ProjectCardProps) {
           priority={priority}
           fetchPriority={priority ? "high" : undefined}
           sizes="(min-width: 768px) 420px, 100vw"
-          className="border-border aspect-[16/10] w-full self-start border-b object-cover object-top md:m-6 md:w-2/5 md:shrink-0 md:rounded-md md:border print:m-6 print:w-2/5 print:shrink-0 print:rounded-md print:border"
+          className="border-border aspect-[16/10] w-full self-start border-b object-cover object-top md:m-6 md:w-2/5 md:shrink-0 md:rounded-md md:border print:min-[30rem]:m-6 print:min-[30rem]:w-2/5 print:min-[30rem]:shrink-0 print:min-[30rem]:rounded-md print:min-[30rem]:border"
         />
       )}
       <div className="flex flex-1 flex-col">
