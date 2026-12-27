@@ -354,9 +354,11 @@ function SearchDialogContent({
               and 7rem leaves room for the search box and the footer. */}
           <p
             role="status"
+            // So a keyboard can scroll it
+            tabIndex={status && results.length === 0 ? 0 : undefined}
             className={
               status && results.length === 0
-                ? "text-muted-foreground max-h-[min(300px,calc(80dvh-7rem))] overflow-y-auto px-4 py-8 text-center text-sm wrap-anywhere"
+                ? "text-muted-foreground max-h-[min(300px,calc(80dvh-7rem))] overflow-y-auto px-4 py-8 text-center text-sm -outline-offset-2! wrap-anywhere"
                 : "sr-only"
             }
           >

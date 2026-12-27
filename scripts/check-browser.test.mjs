@@ -184,27 +184,32 @@ test.each([checkPrintedCards, checkLinkHover])(
   }
 );
 
+const scrolls =
+  "p { max-height: 80px; overflow: auto; overflow-wrap: anywhere }";
 test.each([
-  [
-    "accepts",
-    "p { max-height: 80px; overflow: auto; overflow-wrap: anywhere }",
-  ],
-  ["reports", "p { max-height: 80px; overflow: auto }"],
-  ["reports", "p { max-height: 80px; width: max-content }"],
-  ["reports", "p { max-height: 80px } body { width: max-content }"],
-  // Wraps, but runs off the bottom of the screen
-  ["reports", "p { overflow-wrap: anywhere }"],
-])("%s a search message with the style '%s'", async (verb, style) => {
-  // Like the site, the button does nothing at first
-  const page = `<style>${style}</style><button>Search</button>
+  ["accepts", scrolls, 0],
+  ["reports", "p { max-height: 80px; overflow: auto }", 0],
+  ["reports", `${scrolls} p { width: max-content }`, 0],
+  ["reports", `${scrolls} body { width: max-content }`, 0],
+  // Runs off the bottom of the screen
+  ["reports", `${scrolls} p { max-height: none }`, 0],
+  // The rest can't be reached, at all or with a keyboard
+  ["reports", `${scrolls} p { overflow: hidden }`, 0],
+  ["reports", scrolls, -1],
+])(
+  "%s a search message with the style '%s' and tabindex %i",
+  async (verb, style, tabIndex) => {
+    // Like the site, the button does nothing at first
+    const page = `<style>${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
     <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value">
-    <p id="message" role="status"></p>`;
-  expect(await problemsIn(checkLongSearch, page)).toEqual(
-    verb === "accepts"
-      ? []
-      : ["/: a long word is cut off in the search message"]
-  );
-});
+    <p id="message" role="status" tabindex="${tabIndex}"></p>`;
+    expect(await problemsIn(checkLongSearch, page)).toEqual(
+      verb === "accepts"
+        ? []
+        : ["/: a long word is cut off in the search message"]
+    );
+  }
+);

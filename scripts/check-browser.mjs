@@ -168,7 +168,10 @@ export async function checkLongSearch(browser, baseUrl) {
       return (
         text.left >= Math.max(box.left, 0) &&
         text.right <= Math.min(box.right, window.innerWidth) &&
-        box.bottom <= window.innerHeight
+        box.bottom <= window.innerHeight &&
+        // The rest can be reached, also with a keyboard
+        /auto|scroll/.test(getComputedStyle(element).overflowY) &&
+        element.tabIndex === 0
       );
     });
     return fits ? [] : ["/: a long word is cut off in the search message"];
