@@ -29,11 +29,11 @@ const clickCopy = async (clipboard) => {
   await act(async () => root.render(createElement(CopyEmail, { email })));
   const button = container.querySelector("button");
   expect(button.textContent).toBe("Copy email address");
+  // Screen readers can miss a message that arrives together with its status box
+  const status = container.querySelector("[role=status]");
+  expect(status.textContent).toBe("");
   await act(async () => button.click());
-  return [
-    button.textContent,
-    container.querySelector("[role=status]").textContent,
-  ];
+  return [button.textContent, status.textContent];
 };
 
 test("the button copies the address and says so", async () => {
@@ -68,17 +68,23 @@ test.each([
     jest.useFakeTimers();
     await clickCopy(clipboard);
     const button = document.querySelector("button");
+    const status = document.querySelector("[role=status]");
     const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
 
     await wait(10);
     expect(button.textContent).toBe(message);
+    const announced = status.firstChild;
     await wait(1800);
     await act(async () => button.click());
     await wait(10);
+    // The same words again are only news to a screen reader in a new element
+    expect(status.firstElementChild).not.toBe(announced);
+    expect(status.firstElementChild?.textContent).toBe(message);
     await wait(1800);
     expect(button.textContent).toBe(message);
     await wait(300);
     expect(button.textContent).toBe("Copy email address");
+    expect(status.textContent).toBe("");
   }
 );
 

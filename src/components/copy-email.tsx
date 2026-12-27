@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -15,24 +14,27 @@ export function CopyEmail({
   email: string;
   className?: string;
 }) {
-  const [status, setStatus] = useState<keyof typeof labels>("idle");
+  // The count makes each click new, so the same message is timed and announced again
+  const [{ status, count }, setResult] = useState<{
+    status: keyof typeof labels;
+    count: number;
+  }>({ status: "idle", count: 0 });
+  const show = (status: keyof typeof labels) =>
+    setResult(({ count }) => ({ status, count: count + 1 }));
 
   useEffect(() => {
     if (status === "idle") return;
-    const timer = setTimeout(() => setStatus("idle"), 2000);
+    const timer = setTimeout(() => show("idle"), 2000);
     return () => clearTimeout(timer);
-  }, [status]);
+  }, [status, count]);
 
   const copy = async () => {
-    // So that a second click is announced and shown for its full time too.
-    // Right away, or React skips it when the browser answers at once
-    flushSync(() => setStatus("idle"));
     try {
       // Missing or refused in some browsers, such as those inside other apps
       await navigator.clipboard.writeText(email);
-      setStatus("copied");
+      show("copied");
     } catch {
-      setStatus("failed");
+      show("failed");
     }
   };
 
@@ -49,7 +51,7 @@ export function CopyEmail({
         {status === "idle" && <span className="sr-only"> email address</span>}
       </Button>
       <span role="status" className="sr-only">
-        {status !== "idle" && labels[status]}
+        {status !== "idle" && <span key={count}>{labels[status]}</span>}
       </span>
     </div>
   );
