@@ -27,9 +27,8 @@ function clickName(link: HTMLAnchorElement) {
 export function ClickCounts() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest<HTMLAnchorElement>(
-        "a[href]"
-      );
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
       const name = link && clickName(link);
       // Umami is missing until its script loads, and when a browser blocks it
       if (name) window.umami?.track(name);

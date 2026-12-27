@@ -40,9 +40,13 @@ const clickAll = (html) => {
   window.umami = { track: (...args) => sent.push(args) };
   page.innerHTML = html;
   for (const link of page.querySelectorAll("a")) {
-    (link.querySelector("svg, span, h2") ?? link).dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true })
-    );
+    const target = link.querySelector("svg, span, h2") ?? link;
+    // True means that nothing canceled the click, so the link still works
+    expect(
+      target.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true })
+      )
+    ).toBe(true);
   }
   return sent;
 };
@@ -81,5 +85,12 @@ test("links still work when Umami is blocked", () => {
   const errors = [];
   window.addEventListener("error", (event) => errors.push(event));
   page.querySelector("a").click();
+  expect(errors).toEqual([]);
+});
+
+test("a click outside any element causes no error", () => {
+  const errors = [];
+  window.addEventListener("error", (event) => errors.push(event));
+  document.dispatchEvent(new MouseEvent("click"));
   expect(errors).toEqual([]);
 });
