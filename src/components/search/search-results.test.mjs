@@ -1,41 +1,40 @@
-import { afterAll, expect, mock, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, mock, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register();
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const push = mock();
-const navigation = { ...(await import("next/navigation")) };
-mock.module("next/navigation", () => ({
-  ...navigation,
-  useRouter: () => ({ push }),
-}));
-
-const { act, createElement, useState } = await import("react");
-const { createRoot } = await import("react-dom/client");
-const { SearchDialog } = await import("./search-dialog");
-
 const answers = {};
-// The dialog loads Pagefind through Function(). Answer each search by hand.
-const loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
-  search: (query) =>
-    new Promise((resolve) => {
-      answers[query] = (url, excerpt = "", sections = []) =>
-        resolve({
-          results: [url].flat().map((url) => ({
-            data: async () => ({
-              url,
-              meta: { title: query },
-              excerpt,
-              sub_results: sections,
-            }),
-          })),
-        });
-    }),
-}));
-
-const root = createRoot(
-  document.body.appendChild(document.createElement("div"))
-);
+let act, createElement, useState, SearchDialog, loader, navigation, root;
+// Not at the top level: a name filter can skip every test here, and then afterAll too
+beforeAll(async () => {
+  GlobalRegistrator.register();
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  navigation = { ...(await import("next/navigation")) };
+  mock.module("next/navigation", () => ({
+    ...navigation,
+    useRouter: () => ({ push }),
+  }));
+  ({ act, createElement, useState } = await import("react"));
+  const { createRoot } = await import("react-dom/client");
+  ({ SearchDialog } = await import("./search-dialog"));
+  // The dialog loads Pagefind through Function(). Answer each search by hand.
+  loader = spyOn(globalThis, "Function").mockReturnValue(async () => ({
+    search: (query) =>
+      new Promise((resolve) => {
+        answers[query] = (url, excerpt = "", sections = []) =>
+          resolve({
+            results: [url].flat().map((url) => ({
+              data: async () => ({
+                url,
+                meta: { title: query },
+                excerpt,
+                sub_results: sections,
+              }),
+            })),
+          });
+      }),
+  }));
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+});
 afterAll(async () => {
   await act(async () => root.unmount());
   loader.mockRestore();

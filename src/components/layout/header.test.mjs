@@ -1,23 +1,23 @@
-import { afterAll, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register();
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let pathname = "/now";
-const navigation = { ...(await import("next/navigation")) };
-mock.module("next/navigation", () => ({
-  ...navigation,
-  usePathname: () => pathname,
-  useRouter: () => ({ push() {} }),
-}));
-
-const { act, createElement } = await import("react");
-const { createRoot } = await import("react-dom/client");
-const { Header } = await import("./header");
-
-const root = createRoot(
-  document.body.appendChild(document.createElement("div"))
-);
+let act, createElement, Header, navigation, root;
+// Not at the top level: a name filter can skip every test here, and then afterAll too
+beforeAll(async () => {
+  GlobalRegistrator.register();
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  navigation = { ...(await import("next/navigation")) };
+  mock.module("next/navigation", () => ({
+    ...navigation,
+    usePathname: () => pathname,
+    useRouter: () => ({ push() {} }),
+  }));
+  ({ act, createElement } = await import("react"));
+  const { createRoot } = await import("react-dom/client");
+  ({ Header } = await import("./header"));
+  root = createRoot(document.body.appendChild(document.createElement("div")));
+});
 afterAll(async () => {
   await act(async () => root.unmount());
   mock.module("next/navigation", () => navigation);

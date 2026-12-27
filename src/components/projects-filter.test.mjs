@@ -1,18 +1,21 @@
-import { afterAll, beforeEach, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register({ url: "https://example.com/projects" });
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const navigation = { ...(await import("next/navigation")) };
-mock.module("next/navigation", () => ({
-  ...navigation,
-  usePathname: () => "/projects",
-  useSearchParams: () => new URLSearchParams(window.location.search),
-}));
-
-const { act, createElement } = await import("react");
-const { createRoot } = await import("react-dom/client");
-const { ProjectsFilter } = await import("./projects-filter");
+let act, createElement, createRoot, navigation, ProjectsFilter;
+// Not at the top level: a name filter can skip every test here, and then afterAll too
+beforeAll(async () => {
+  GlobalRegistrator.register({ url: "https://example.com/projects" });
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  navigation = { ...(await import("next/navigation")) };
+  mock.module("next/navigation", () => ({
+    ...navigation,
+    usePathname: () => "/projects",
+    useSearchParams: () => new URLSearchParams(window.location.search),
+  }));
+  ({ act, createElement } = await import("react"));
+  ({ createRoot } = await import("react-dom/client"));
+  ({ ProjectsFilter } = await import("./projects-filter"));
+});
 
 const project = (slug, order, techStack) => ({
   slug,

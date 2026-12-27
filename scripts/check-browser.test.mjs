@@ -84,6 +84,34 @@ test.each([
   );
 });
 
+// Otherwise the first card's link would hide that the second card's is missing.
+test("reports a missing link when another card has the same address", async () => {
+  const page = (style) =>
+    cards(`${whole} .card > div { display: none } ${style}`).replaceAll(
+      /example.com\/\w+/g,
+      "example.com/shared"
+    );
+  expect(await problemsIn(checkPrintedCards, page(""))).toEqual([]);
+  const style = "@media print { .card + .card .code { display: none } }";
+  expect(await problemsIn(checkPrintedCards, page(style))).toEqual([
+    split("Two"),
+  ]);
+});
+
+// A title on two lines prints as two links, which can't stand in for a missing one
+test("reports a missing link when the title wraps", async () => {
+  const page = (style) =>
+    cards(`h3 { width: 40px } ${style}`, ["One two"]).replace(
+      "https://example.com/One two",
+      "/projects/One two"
+    );
+  expect(await problemsIn(checkPrintedCards, page(""))).toEqual([]);
+  const style = "@media print { .code { display: none } }";
+  expect(await problemsIn(checkPrintedCards, page(style))).toEqual([
+    split("One two"),
+  ]);
+});
+
 test("reports a projects page without cards", async () => {
   expect(await problemsIn(checkPrintedCards, "")).toEqual([
     "/projects: no project cards found",
@@ -109,6 +137,16 @@ test.each([
     faded("light"),
     faded("dark"),
   ]);
+});
+
+// The middle of this link's box is empty: "x" ends one line and "yyyy" starts the next
+test("reaches a link that wraps over two lines", async () => {
+  const wrapped = `<style>
+      p { width: 260px; font: 20px/3 monospace }
+      span { padding-left: 200px }
+      a:hover { color: red }
+    </style><p><span></span><a href="/x">x yyyy</a></p>`;
+  expect(await problemsIn(checkLinkHover, wrapped)).toHaveLength(2);
 });
 
 test("checks dark mode separately", async () => {

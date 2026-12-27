@@ -29,8 +29,6 @@ async function printSheets(page) {
   return sheets;
 }
 
-const count = (list, item) => list.filter((other) => other === item).length;
-
 // Each card's title, text, and links must print together on one sheet.
 export async function checkPrintedCards(browser, baseUrl) {
   const page = await browser.newPage();
@@ -41,6 +39,7 @@ export async function checkPrintedCards(browser, baseUrl) {
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
 
+      let linkNumber = 0;
       return [...document.querySelectorAll("main h3")].map((title) => {
         // The links under the text are the last part of a card
         let card = title;
@@ -60,7 +59,12 @@ export async function checkPrintedCards(browser, baseUrl) {
         return {
           title: title.textContent,
           text: text.replace(/\s/g, ""),
-          links: [...card.querySelectorAll("a")].map(({ href }) => href),
+          links: [...card.querySelectorAll("a")].map((link) => {
+            // Links can share an address, and one link can print as several,
+            // so number each one to find it on the printed page
+            link.hash = `card-link-${++linkNumber}`;
+            return link.href;
+          }),
         };
       });
     });
@@ -74,10 +78,7 @@ export async function checkPrintedCards(browser, baseUrl) {
           !sheets.some(
             (sheet) =>
               sheet.text.includes(text) &&
-              links.every(
-                // The title and "View details" share an address, so count them
-                (link) => count(sheet.links, link) >= count(links, link)
-              )
+              links.every((link) => sheet.links.includes(link))
           )
       )
       .map(
