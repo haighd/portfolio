@@ -421,6 +421,8 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   // Load Pagefind on mount. If that failed, try again when search opens or closes.
   React.useEffect(() => {
     if (pagefind) return;
+    // Set when a newer try starts, so this one's failure no longer counts
+    let replaced = false;
     async function loadPagefind() {
       if (typeof window === "undefined") return;
 
@@ -433,11 +435,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         )() as Promise<Pagefind>);
         setPagefind(pf);
       } catch {
+        if (replaced) return;
         console.warn("Pagefind not available - search will not work");
         setLoadFailed(true);
       }
     }
     loadPagefind();
+    return () => {
+      replaced = true;
+    };
   }, [open, pagefind]);
 
   // Global keyboard shortcuts

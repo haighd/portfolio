@@ -163,3 +163,22 @@ test("opening search again retries a search index that didn't load", async () =>
   await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
   expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
 });
+
+test("an old failed load doesn't hide a newer one that is still running", async () => {
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "stale", open, onOpenChange })
+      )
+    );
+  let failFirst;
+  loader.mockReturnValueOnce(
+    () => new Promise((_, reject) => (failFirst = reject))
+  );
+  await show(false);
+  await show(true);
+  await type("python");
+  await act(async () => failFirst(new Error("offline")));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(document.querySelector('[role="status"]').textContent).toBe("");
+});
