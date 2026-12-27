@@ -53,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="bg-background text-foreground flex min-h-screen flex-col antialiased">
         <ThemeProvider>
           <a href="#main-content" className="skip-link">
