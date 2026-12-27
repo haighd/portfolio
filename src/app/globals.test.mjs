@@ -154,13 +154,15 @@ for (const mode of ["light", "dark"]) {
   });
 
   test(`${mode} contrast theme shows focus on the selected search result`, async () => {
-    const result = (focus) =>
-      `<button role="option" aria-selected="true" ${focus} class="w-full px-4 py-3">A</button>`;
-    const [focused, other] = await draw(mode, [
-      result("autofocus"),
-      result(""),
+    const result = (selected, focus = "") =>
+      `<button role="option" aria-selected="${selected}" ${focus} class="w-full px-4 py-3">A</button>`;
+    const [focused, ...others] = await draw(mode, [
+      result(true, "autofocus"),
+      result(true),
+      // A focus ring that the list cuts off looks like this
+      result(false),
     ]);
-    expect(focused === other).toBe(false);
+    for (const other of others) expect(focused === other).toBe(false);
   });
 
   test(`${mode} contrast theme picks the colors of a chosen filter`, async () => {
