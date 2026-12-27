@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import type { Project } from "@/lib/content";
 import { Button } from "@/components/ui";
@@ -13,31 +14,56 @@ interface ProjectsFilterProps {
   allTech: string[];
 }
 
-type SortOption = "default" | "featured" | "alphabetical";
+const SORT_OPTIONS = {
+  default: "Default order",
+  featured: "Featured first",
+  alphabetical: "A-Z",
+};
 
-export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
-  const [selectedTech, setSelectedTech] = useState<Set<string>>(new Set());
-  const [sortBy, setSortBy] = useState<SortOption>("default");
+// The page is built ahead of time, before any filter is known, so it starts as the full list
+export function ProjectsFilter(props: ProjectsFilterProps) {
+  return (
+    <Suspense fallback={<FilteredProjects {...props} search="" />}>
+      <ProjectsFromAddress {...props} />
+    </Suspense>
+  );
+}
 
+function ProjectsFromAddress(props: ProjectsFilterProps) {
+  return <FilteredProjects {...props} search={useSearchParams().toString()} />;
+}
+
+// The filter lives in the page address, so Back and shared links keep it
+function FilteredProjects({
+  projects,
+  allTech,
+  search,
+}: ProjectsFilterProps & { search: string }) {
+  const pathname = usePathname();
   // A filter that matches one project is no use, so offer shared tech only
   const sharedTech = allTech.filter(
     (tech) => projects.filter((p) => p.techStack?.includes(tech)).length > 1,
   );
 
-  // Filter and sort logic - memoized to prevent recalculation on every render
-  const sorted = useMemo(() => {
-    const filtered = projects.filter((p) => {
-      if (selectedTech.size === 0) return true;
-      return p.techStack?.some((t) => selectedTech.has(t));
-    });
+  const params = new URLSearchParams(search);
+  const selectedTech = sharedTech.filter((tech) =>
+    params.getAll("tech").includes(tech),
+  );
+  const sort = params.get("sort") ?? "";
+  const sortBy = Object.hasOwn(SORT_OPTIONS, sort) ? sort : "default";
 
-    return [...filtered].sort((a, b) => {
+  const sorted = projects
+    .filter(
+      (p) =>
+        selectedTech.length === 0 ||
+        p.techStack?.some((tech) => selectedTech.includes(tech)),
+    )
+    .sort((a, b) => {
       switch (sortBy) {
         case "featured":
           // Sort featured projects first, then by order
           return (
-            (b.featured ? 1 : 0) - (a.featured ? 1 : 0) ||
-            a.order - b.order
+            (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.order - b.order
           );
         case "alphabetical":
           return a.title.localeCompare(b.title);
@@ -45,26 +71,41 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
           return a.order - b.order;
       }
     });
-  }, [projects, selectedTech, sortBy]);
 
-  const toggleTech = (tech: string) => {
-    setSelectedTech((currentTech) => {
-      const next = new Set(currentTech);
-      if (next.has(tech)) {
-        next.delete(tech);
-      } else {
-        next.add(tech);
-      }
-      return next;
+  // Replaces the address, so Back leaves the page instead of undoing each choice.
+  // Reads it fresh, so a second quick click doesn't lose the first.
+  const update = (edit: (params: URLSearchParams) => void) => {
+    const next = new URLSearchParams(window.location.search);
+    edit(next);
+    const query = next.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${pathname}${query && `?${query}`}${window.location.hash}`,
+    );
+  };
+
+  const toggleTech = (tech: string) =>
+    update((next) => {
+      const current = next.getAll("tech");
+      next.delete("tech");
+      for (const name of current) if (name !== tech) next.append("tech", name);
+      if (!current.includes(tech)) next.append("tech", tech);
     });
-  };
 
-  const clearFilters = () => {
-    setSelectedTech(new Set());
-    setSortBy("default");
-  };
+  const changeSort = (sort: string) =>
+    update((next) => {
+      if (sort === "default") next.delete("sort");
+      else next.set("sort", sort);
+    });
 
-  const hasFilters = selectedTech.size > 0 || sortBy !== "default";
+  const clearFilters = () =>
+    update((next) => {
+      next.delete("tech");
+      next.delete("sort");
+    });
+
+  const hasFilters = selectedTech.length > 0 || sortBy !== "default";
 
   return (
     <>
@@ -80,10 +121,10 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
               key={tech}
               type="button"
               onClick={() => toggleTech(tech)}
-              aria-pressed={selectedTech.has(tech)}
+              aria-pressed={selectedTech.includes(tech)}
               className={cn(
                 badgeVariants({
-                  variant: selectedTech.has(tech) ? "default" : "outline",
+                  variant: selectedTech.includes(tech) ? "default" : "outline",
                 }),
                 "cursor-pointer pointer-coarse:min-h-9 pointer-coarse:px-3",
               )}
@@ -96,13 +137,15 @@ export function ProjectsFilter({ projects, allTech }: ProjectsFilterProps) {
         <div className="flex items-center gap-4">
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            onChange={(e) => changeSort(e.target.value)}
             className="bg-background border-border pointer-coarse:min-h-11 rounded-md border px-3 py-1.5 text-sm"
             aria-label="Sort projects by"
           >
-            <option value="default">Default order</option>
-            <option value="featured">Featured first</option>
-            <option value="alphabetical">A-Z</option>
+            {Object.entries(SORT_OPTIONS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
 
           {hasFilters && (
