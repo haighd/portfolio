@@ -23,6 +23,8 @@ export function CopyEmail({
   }, [status]);
 
   const copy = async () => {
+    // So that a second click is announced and shown for its full time too
+    setStatus("idle");
     try {
       // Missing or refused in some browsers, such as those inside other apps
       await navigator.clipboard.writeText(email);

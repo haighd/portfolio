@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, jest, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 let act, createElement, root, CopyEmail;
@@ -10,6 +10,7 @@ beforeAll(async () => {
   ({ CopyEmail } = await import("./copy-email"));
 });
 afterEach(async () => {
+  jest.useRealTimers();
   await act(async () => root.unmount());
 });
 afterAll(() => GlobalRegistrator.unregister());
@@ -21,7 +22,8 @@ const clickCopy = async (clipboard) => {
     configurable: true,
   });
   const { createRoot } = await import("react-dom/client");
-  const container = document.body.appendChild(document.createElement("div"));
+  document.body.innerHTML = "<div></div>";
+  const container = document.body.firstChild;
   root = createRoot(container);
   const email = "dan@danalytics.info";
   await act(async () => root.render(createElement(CopyEmail, { email })));
@@ -49,4 +51,23 @@ test.each([
     "Couldn't copy",
     "Couldn't copy",
   ]);
+});
+
+test("a second click keeps the message for its full two seconds", async () => {
+  jest.useFakeTimers();
+  // A real clipboard takes a moment, and React draws the button meanwhile
+  const writeText = () => new Promise((done) => setTimeout(done, 10));
+  await clickCopy({ writeText });
+  const button = document.querySelector("button");
+  const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
+
+  await wait(10);
+  expect(button.textContent).toBe("Copied");
+  await wait(1800);
+  await act(async () => button.click());
+  await wait(10);
+  await wait(1800);
+  expect(button.textContent).toBe("Copied");
+  await wait(300);
+  expect(button.textContent).toBe("Copy email address");
 });
