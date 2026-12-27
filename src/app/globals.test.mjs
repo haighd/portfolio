@@ -164,12 +164,14 @@ for (const mode of ["light", "dark"]) {
   });
 
   test(`${mode} contrast theme picks the colors of a chosen filter`, async () => {
-    const filter = (colors) =>
-      `<button aria-pressed="true" class="px-2.5 ${colors}">A</button>`;
-    const [site, none] = await draw(mode, [
-      filter("bg-blue-700 text-white"),
-      filter(""),
+    const filter = (attributes) =>
+      `<button aria-pressed="true" ${attributes}>A</button>`;
+    const [site, theme] = await draw(mode, [
+      filter('class="bg-blue-700 text-white"'),
+      filter(
+        'style="background: Highlight !important; color: HighlightText !important"'
+      ),
     ]);
-    expect(site === none).toBe(true);
+    expect(site === theme).toBe(true);
   });
 }
