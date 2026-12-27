@@ -208,6 +208,9 @@ test.each([
   // The rest can't be reached, at all or with a keyboard
   ["reports", `${scrolls} p { overflow: hidden }`, 0],
   ["reports", scrolls, -1],
+  // Chrome lets a keyboard reach any scrolling text, but other browsers may not.
+  // "none" isn't a number, so it counts as no tabindex.
+  ["reports", scrolls, "none"],
   // Tab never leaves the search box
   [
     "reports",
@@ -216,7 +219,7 @@ test.each([
     `onkeydown="event.key === 'Tab' && event.preventDefault()"`,
   ],
 ])(
-  "%s a search message with the style '%s', tabindex %i, and input attributes %p",
+  "%s a search message with the style '%s', tabindex %p, and input attributes %p",
   async (verb, style, tabIndex, attributes = "") => {
     // Like the site, the button does nothing at first
     const page = `<style>${style}</style><button>Search</button>

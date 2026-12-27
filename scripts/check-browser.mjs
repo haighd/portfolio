@@ -189,6 +189,8 @@ export async function checkLongSearch(browser, baseUrl) {
       element.scrollTop += widest().top - element.getBoundingClientRect().top;
       return (
         element.textContent.includes(typed) &&
+        // Chrome says -1 for text that only Chrome lets a keyboard reach
+        element.tabIndex === 0 &&
         showsEnd &&
         isVisible(widest()) &&
         element.parentElement.getBoundingClientRect().bottom <=
