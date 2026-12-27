@@ -13,6 +13,7 @@ test("links in long text keep their color under the mouse", () => {
   );
 
   expect(html).toContain('href="/x"');
-  expect(html).toContain("text-accent");
+  expect(html).toMatch(/<a [^>]*class="text-accent [^"]*hover:decoration-2"/);
+  expect(html).toContain("[&amp;_a:hover]:decoration-2");
   expect(html).not.toContain("text-accent/");
 });

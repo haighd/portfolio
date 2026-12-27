@@ -61,4 +61,7 @@ test("a project card prints on one page", () => {
   );
 
   expect(card).toMatch(/^<div class="[^"]*\bbreak-inside-avoid\b/);
+  // Side by side, two cards fit on page 1. Stacked, page 1 is half blank.
+  expect(card).toMatch(/^<div class="[^"]*\bprint:flex-row-reverse\b/);
+  expect(card).toMatch(/<img [^>]*\bprint:w-2\/5\b/);
 });
