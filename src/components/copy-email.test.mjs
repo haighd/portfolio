@@ -71,3 +71,22 @@ test("a second click keeps the message for its full two seconds", async () => {
   await wait(300);
   expect(button.textContent).toBe("Copy email address");
 });
+
+test("the button still works on a page that the browser translated", async () => {
+  await clickCopy(undefined);
+  const button = document.querySelector("button");
+  // Chrome puts each piece of text in <font> tags
+  for (const node of document.querySelectorAll("button, button span"))
+    for (const text of [...node.childNodes].filter((n) => n.nodeType === 3)) {
+      const font = document.createElement("font");
+      text.replaceWith(font);
+      font.append("Traducido");
+    }
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async () => {} },
+    configurable: true,
+  });
+
+  await act(async () => button.click());
+  expect(button.textContent).toBe("Copied");
+});

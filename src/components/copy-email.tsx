@@ -42,7 +42,8 @@ export function CopyEmail({
     >
       <Button type="button" variant="outline" size="sm" onClick={copy}>
         <Icon className="h-4 w-4" aria-hidden="true" />
-        {labels[status]}
+        {/* In a tag, or the page crashes here when the browser has translated it */}
+        <span>{labels[status]}</span>
         {status === "idle" && <span className="sr-only"> email address</span>}
       </Button>
       <span role="status" className="sr-only">
