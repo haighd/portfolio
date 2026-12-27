@@ -7,6 +7,12 @@ import { getDocumentProxy } from "unpdf";
 
 export const launchBrowser = () => chromium.launch({ channel: "chrome" });
 
+async function open(page, path, baseUrl) {
+  const response = await page.goto(new URL(path, baseUrl).href);
+  // The 404 page has links too, so a moved page could pass by accident
+  if (!response.ok()) throw new Error(`${path}: got ${response.status()}`);
+}
+
 // Prints the page and returns each sheet's text, without spaces, and its link addresses.
 async function printSheets(page) {
   const pdf = await getDocumentProxy(
@@ -23,22 +29,22 @@ async function printSheets(page) {
   return sheets;
 }
 
+const count = (list, item) => list.filter((other) => other === item).length;
+
 // Each card's title, text, and links must print together on one sheet.
 export async function checkPrintedCards(browser, baseUrl) {
   const page = await browser.newPage();
   try {
-    await page.goto(new URL("/projects", baseUrl).href);
+    await open(page, "/projects", baseUrl);
     const cards = await page.evaluate(async () => {
       // Pictures below the screen load late, and a card without its picture is shorter
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
 
       return [...document.querySelectorAll("main h3")].map((title) => {
-        // The card is the largest element around this title and no other
+        // The links under the text are the last part of a card
         let card = title;
-        while (card.parentElement.querySelectorAll("h3").length === 1) {
-          card = card.parentElement;
-        }
+        while (!card.querySelector("a:not(h3 a)")) card = card.parentElement;
         const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         let text = "";
         while (walker.nextNode()) {
@@ -61,7 +67,10 @@ export async function checkPrintedCards(browser, baseUrl) {
           !sheets.some(
             (sheet) =>
               sheet.text.includes(text) &&
-              links.every((link) => sheet.links.includes(link))
+              links.every(
+                // The title and "View details" share an address, so count them
+                (link) => count(sheet.links, link) >= count(links, link)
+              )
           )
       )
       .map(
@@ -95,7 +104,7 @@ export async function checkLinkHover(browser, baseUrl) {
   for (const colorScheme of ["light", "dark"]) {
     const page = await browser.newPage({ colorScheme });
     try {
-      await page.goto(new URL(path, baseUrl).href);
+      await open(page, path, baseUrl);
       const links = await page.locator("main p a").all();
       if (links.length === 0)
         problems.push(`${path}: no links found in the text`);

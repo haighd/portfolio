@@ -1,20 +1,24 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import {
   checkLinkHover,
   checkPrintedCards,
   launchBrowser,
 } from "./check-browser.mjs";
 
+// Chrome can take longer than the default 5 seconds to start on a busy computer
+setDefaultTimeout(30_000);
+
 let browser;
 beforeAll(async () => void (browser = await launchBrowser()));
-afterAll(() => browser.close());
+afterAll(() => browser?.close());
 
 // Serves one page at every address and returns what `check` reports for it.
-const problemsIn = async (check, body) => {
+const problemsIn = async (check, body, status = 200) => {
   const server = Bun.serve({
     port: 0,
     fetch: () =>
       new Response(`<!doctype html><main>${body}</main>`, {
+        status,
         headers: { "Content-Type": "text/html" },
       }),
   });
@@ -26,9 +30,9 @@ const problemsIn = async (check, body) => {
 };
 
 // The second card starts near the end of the first sheet.
-const cards = (style) => `
+const cards = (style, names = ["One", "Two"]) => `
   <style>.sr-only { position: absolute; clip-path: inset(50%) } ${style}</style>
-  <section>${["One", "Two"]
+  <section>${names
     .map(
       (name) => `<div class="card">
         <h3><a href="/projects/${name}">${name}</a></h3><p>About ${name}</p>
@@ -44,6 +48,11 @@ const split = (name) =>
 
 test("accepts cards that print whole", async () => {
   expect(await problemsIn(checkPrintedCards, cards(whole))).toEqual([]);
+});
+
+test("tells a single card from the rest of the page", async () => {
+  const page = `<h1>Projects</h1><div style="break-after: page">All</div>${cards(whole, ["One"])}`;
+  expect(await problemsIn(checkPrintedCards, page)).toEqual([]);
 });
 
 test("reports a card that is split between two printed pages", async () => {
@@ -102,3 +111,11 @@ test("reports a post without links", async () => {
   const none = "/blog/building-my-portfolio: no links found in the text";
   expect(await problemsIn(checkLinkHover, "")).toEqual([none, none]);
 });
+
+test.each([checkPrintedCards, checkLinkHover])(
+  "%p doesn't accept an error page",
+  async (check) => {
+    const body = cards(whole) + link("");
+    await expect(problemsIn(check, body, 404)).rejects.toThrow("got 404");
+  }
+);
