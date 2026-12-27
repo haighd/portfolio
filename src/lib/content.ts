@@ -18,6 +18,7 @@ export type Project = {
   github?: string | null;
   private?: boolean;
   liveUrl?: string | null;
+  liveNote?: string | null;
   image?: string | null;
   challenge?: string | null;
   approach?: string | null;

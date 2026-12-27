@@ -16,6 +16,8 @@ const projects = defineCollection({
     github: s.string().optional(),
     private: s.boolean().default(false),
     liveUrl: s.string().optional(),
+    // Shown under the demo button
+    liveNote: s.string().optional(),
     image: s.string().optional(),
     // Case study fields (all optional for backward compatibility)
     challenge: s.string().optional(),
