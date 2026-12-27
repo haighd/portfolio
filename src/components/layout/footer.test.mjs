@@ -1,13 +1,16 @@
-import { afterAll, expect, setSystemTime, test } from "bun:test";
+import { afterAll, beforeAll, expect, setSystemTime, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
-GlobalRegistrator.register();
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
-const { act } = await import("react");
-const { hydrateRoot } = await import("react-dom/client");
-const { renderToString } = await import("react-dom/server");
-const { Footer } = await import("./footer");
+let act, hydrateRoot, renderToString, Footer;
+// Not at the top level: a name filter can skip every test here, and then afterAll too
+beforeAll(async () => {
+  GlobalRegistrator.register();
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  ({ act } = await import("react"));
+  ({ hydrateRoot } = await import("react-dom/client"));
+  ({ renderToString } = await import("react-dom/server"));
+  ({ Footer } = await import("./footer"));
+});
 
 afterAll(() => {
   setSystemTime();

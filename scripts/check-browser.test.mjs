@@ -84,6 +84,44 @@ test.each([
   );
 });
 
+// Otherwise the first card's link would hide that the second card's is missing.
+test("reports a missing link when another card has the same address", async () => {
+  const page = (style) =>
+    cards(`${whole} .card > div { display: none } ${style}`).replaceAll(
+      /https:\/\/example.com\/\w+/g,
+      "/projects"
+    );
+  expect(await problemsIn(checkPrintedCards, page(""))).toEqual([]);
+  const style = "@media print { .card + .card .code { display: none } }";
+  expect(await problemsIn(checkPrintedCards, page(style))).toEqual([
+    split("Two"),
+  ]);
+});
+
+// A title on two lines prints as two links, which can't stand in for a missing one
+test("reports a missing link when the title wraps", async () => {
+  const page = (style) =>
+    cards(`h3 { width: 40px } ${style}`, ["One two"]).replace(
+      "https://example.com/One two",
+      "/projects/One two"
+    );
+  expect(await problemsIn(checkPrintedCards, page(""))).toEqual([]);
+  const style = "@media print { .code { display: none } }";
+  expect(await problemsIn(checkPrintedCards, page(style))).toEqual([
+    split("One two"),
+  ]);
+});
+
+// The real page rebuilds its cards once React starts, which can be at any moment
+test("accepts cards that the page rebuilds before it prints", async () => {
+  const page = `${cards(whole)}<script>
+    const section = document.querySelector("section");
+    const html = section.innerHTML;
+    setInterval(() => (section.innerHTML = html));
+  </script>`;
+  expect(await problemsIn(checkPrintedCards, page)).toEqual([]);
+});
+
 test("reports a projects page without cards", async () => {
   expect(await problemsIn(checkPrintedCards, "")).toEqual([
     "/projects: no project cards found",
@@ -92,8 +130,8 @@ test("reports a projects page without cards", async () => {
 
 const link = (style) =>
   `<style>a { color: teal; transition: all 5s } ${style}</style><p><a href="/x">x</a></p>`;
-const faded = (mode) =>
-  `/blog/building-my-portfolio: "x" changes color under the mouse in ${mode} mode`;
+const faded = (mode, name = "x") =>
+  `/blog/building-my-portfolio: "${name}" changes color under the mouse in ${mode} mode`;
 
 test("accepts a link that only changes its underline", async () => {
   const style = "a:hover { text-decoration-thickness: 2px }";
@@ -108,6 +146,19 @@ test.each([
   expect(await problemsIn(checkLinkHover, link(style))).toEqual([
     faded("light"),
     faded("dark"),
+  ]);
+});
+
+// The middle of this link's box is empty: "x" ends one line and "yyyy" starts the next
+test("reaches a link that wraps over two lines", async () => {
+  const wrapped = `<style>
+      p { width: 260px; font: 20px/3 monospace }
+      span { padding-left: 200px }
+      a:hover { color: red }
+    </style><p><span></span><a href="/x">x yyyy</a></p>`;
+  expect(await problemsIn(checkLinkHover, wrapped)).toEqual([
+    faded("light", "x yyyy"),
+    faded("dark", "x yyyy"),
   ]);
 });
 

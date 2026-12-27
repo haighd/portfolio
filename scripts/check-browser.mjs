@@ -29,44 +29,58 @@ async function printSheets(page) {
   return sheets;
 }
 
-const count = (list, item) => list.filter((other) => other === item).length;
-
 // Each card's title, text, and links must print together on one sheet.
 export async function checkPrintedCards(browser, baseUrl) {
   const page = await browser.newPage();
   try {
     await open(page, "/projects", baseUrl);
-    const cards = await page.evaluate(async () => {
+    await page.evaluate(async () => {
       // Pictures below the screen load late, and a card without its picture is shorter
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
 
-      return [...document.querySelectorAll("main h3")].map((title) => {
-        // The links under the text are the last part of a card
-        let card = title;
-        while (card && !card.querySelector("a:not(h3 a)")) {
-          card = card.parentElement.closest("main *");
-        }
-        // Without its own links, a card has no end, or grows into the next one
-        if (!card || card.querySelectorAll("h3").length > 1) {
-          return { title: title.textContent };
-        }
-        const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-        let text = "";
-        while (walker.nextNode()) {
-          const { parentElement, data } = walker.currentNode;
-          if (!parentElement.closest(".sr-only")) text += data;
-        }
-        return {
-          title: title.textContent,
-          text: text.replace(/\s/g, ""),
-          links: [...card.querySelectorAll("a")].map(({ href }) => href),
-        };
+      // React can rebuild the cards at any moment, so read them as the print starts
+      window.addEventListener("beforeprint", () => {
+        let linkNumber = 0;
+        window.printedCards = [...document.querySelectorAll("main h3")].map(
+          (title) => {
+            // The links under the text are the last part of a card
+            let card = title;
+            while (card && !card.querySelector("a:not(h3 a)")) {
+              card = card.parentElement.closest("main *");
+            }
+            // Without its own links, a card has no end, or grows into the next one
+            if (!card || card.querySelectorAll("h3").length > 1) {
+              return { title: title.textContent };
+            }
+            const walker = document.createTreeWalker(
+              card,
+              NodeFilter.SHOW_TEXT
+            );
+            let text = "";
+            while (walker.nextNode()) {
+              const { parentElement, data } = walker.currentNode;
+              if (!parentElement.closest(".sr-only")) text += data;
+            }
+            return {
+              title: title.textContent,
+              text: text.replace(/\s/g, ""),
+              links: [...card.querySelectorAll("a")].map((link) => {
+                // Links can share an address, and one link can print as several,
+                // so number each one to find it on the printed page
+                link.search = `card-link=${++linkNumber}`;
+                return link.href;
+              }),
+            };
+          }
+        );
       });
     });
-    if (cards.length === 0) return ["/projects: no project cards found"];
 
     const sheets = await printSheets(page);
+    const cards = await page.evaluate(() => window.printedCards);
+    if (cards.length === 0) return ["/projects: no project cards found"];
+
     return cards
       .filter(
         ({ text, links }) =>
@@ -74,10 +88,7 @@ export async function checkPrintedCards(browser, baseUrl) {
           !sheets.some(
             (sheet) =>
               sheet.text.includes(text) &&
-              links.every(
-                // The title and "View details" share an address, so count them
-                (link) => count(sheet.links, link) >= count(links, link)
-              )
+              links.every((link) => sheet.links.includes(link))
           )
       )
       .map(
