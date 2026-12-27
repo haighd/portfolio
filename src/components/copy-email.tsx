@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,9 @@ export function CopyEmail({
   }, [status]);
 
   const copy = async () => {
-    // So that a second click is announced and shown for its full time too
-    setStatus("idle");
+    // So that a second click is announced and shown for its full time too.
+    // Right away, or React skips it when the browser answers at once
+    flushSync(() => setStatus("idle"));
     try {
       // Missing or refused in some browsers, such as those inside other apps
       await navigator.clipboard.writeText(email);

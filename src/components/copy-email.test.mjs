@@ -53,24 +53,34 @@ test.each([
   ]);
 });
 
-test("a second click keeps the message for its full two seconds", async () => {
-  jest.useFakeTimers();
+test.each([
   // A real clipboard takes a moment, and React draws the button meanwhile
-  const writeText = () => new Promise((done) => setTimeout(done, 10));
-  await clickCopy({ writeText });
-  const button = document.querySelector("button");
-  const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
+  [
+    "a slow clipboard",
+    { writeText: () => new Promise((done) => setTimeout(done, 10)) },
+    "Copied",
+  ],
+  ["an instant clipboard", { writeText: async () => {} }, "Copied"],
+  ["no clipboard", undefined, "Couldn't copy"],
+])(
+  "a second click with %s keeps the message for its full two seconds",
+  async (_, clipboard, message) => {
+    jest.useFakeTimers();
+    await clickCopy(clipboard);
+    const button = document.querySelector("button");
+    const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
 
-  await wait(10);
-  expect(button.textContent).toBe("Copied");
-  await wait(1800);
-  await act(async () => button.click());
-  await wait(10);
-  await wait(1800);
-  expect(button.textContent).toBe("Copied");
-  await wait(300);
-  expect(button.textContent).toBe("Copy email address");
-});
+    await wait(10);
+    expect(button.textContent).toBe(message);
+    await wait(1800);
+    await act(async () => button.click());
+    await wait(10);
+    await wait(1800);
+    expect(button.textContent).toBe(message);
+    await wait(300);
+    expect(button.textContent).toBe("Copy email address");
+  }
+);
 
 test("the button still works on a page that the browser translated", async () => {
   await clickCopy(undefined);
