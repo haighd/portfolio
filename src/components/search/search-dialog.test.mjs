@@ -98,7 +98,7 @@ test.each([
   ["1 result", async () => ({ results: [hit("/a")] }), 1],
   ['No results found for "python"', async () => ({ results: [] }), 0],
   [
-    "Search isn't working right now. Reload the page to try again.",
+    "Search isn't working right now. Close search and open it again, or reload the page.",
     async () => {
       throw new Error("offline");
     },
@@ -106,7 +106,7 @@ test.each([
   ],
 ])("tells screen readers: %s", async (message, search, count) => {
   consoleError = spyOn(console, "error").mockImplementation(() => {});
-  loader.mockReturnValueOnce(async () => ({ search }));
+  loader.mockReturnValueOnce(async () => ({ search, async destroy() {} }));
   await act(async () =>
     root.render(
       createElement(SearchDialog, { key: "loaded", open: true, onOpenChange })
@@ -133,3 +133,112 @@ test.each([
 function hit(url) {
   return { id: url, data: async () => ({ url, meta: {}, excerpt: "", sub_results: [] }) };
 }
+
+test("opening search again retries a search index that didn't load", async () => {
+  const consoleWarn = spyOn(console, "warn").mockImplementation(() => {});
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "retry", open, onOpenChange })
+      )
+    );
+  loader.mockReturnValueOnce(async () => {
+    throw new Error("offline");
+  });
+  await show(false);
+  expect(consoleWarn).toHaveBeenCalledTimes(1);
+  consoleWarn.mockRestore();
+
+  let finishRetry;
+  loader.mockReturnValueOnce(
+    () => new Promise((resolve) => (finishRetry = resolve))
+  );
+  await show(true);
+  await type("python");
+  // The retry is still running, so it's too early to say that search doesn't work
+  expect(document.querySelector('[role="status"]').textContent).toBe("");
+  await act(async () =>
+    finishRetry({ search: async () => ({ results: [hit("/a")] }) })
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
+});
+
+// Pagefind keeps a failed start, so every later search fails until it's reset
+test("search works again after the search index failed to start", async () => {
+  consoleError = spyOn(console, "error").mockImplementation(() => {});
+  let broken = true;
+  loader.mockReturnValueOnce(async () => ({
+    search: async () => {
+      if (broken) throw new Error("offline");
+      return { results: [hit("/a")] };
+    },
+    destroy: async () => {
+      broken = false;
+    },
+  }));
+  await act(async () =>
+    root.render(
+      createElement(SearchDialog, { key: "reset", open: true, onOpenChange })
+    )
+  );
+  for (const [text, message] of [
+    ["python", "Search isn't working right now. Close search and open it again, or reload the page."],
+    ["pythons", "1 result"],
+  ]) {
+    await type(text);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(document.querySelector('[role="status"]').textContent).toBe(message);
+  }
+});
+
+// Closing search ignores that search's answer, but Pagefind still keeps the failure
+test("search works after it was closed while the search index failed to start", async () => {
+  let failStart;
+  let broken = true;
+  loader.mockReturnValueOnce(async () => ({
+    search: () =>
+      broken
+        ? new Promise((_, reject) => (failStart = reject))
+        : Promise.resolve({ results: [hit("/a")] }),
+    destroy: async () => {
+      // The next search has to wait for this
+      await Bun.sleep(50);
+      broken = false;
+    },
+  }));
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "closed", open, onOpenChange })
+      )
+    );
+  await show(true);
+  await type("python");
+  await act(() => Bun.sleep(300));
+  await show(false);
+  await act(async () => failStart(new Error("offline")));
+  await show(true);
+  await type("python");
+  await act(() => Bun.sleep(400));
+  expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
+});
+
+test("an old failed load doesn't hide a newer one that is still running", async () => {
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "stale", open, onOpenChange })
+      )
+    );
+  let failFirst;
+  loader.mockReturnValueOnce(
+    () => new Promise((_, reject) => (failFirst = reject))
+  );
+  await show(false);
+  await show(true);
+  await type("python");
+  await act(async () => failFirst(new Error("offline")));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(document.querySelector('[role="status"]').textContent).toBe("");
+});

@@ -37,6 +37,36 @@ interface PagefindResponse {
   results: PagefindSearchResult[];
 }
 
+interface Pagefind {
+  search: (query: string) => Promise<PagefindResponse>;
+  destroy: () => Promise<void>;
+}
+
+type FindPages = (query: string) => Promise<PagefindResult[]>;
+
+// Pagefind keeps a failed start, so every later search would fail too.
+// After any failure, even in a search that was closed, reset it before the next search.
+function createFindPages(pagefind: Pagefind): FindPages {
+  let failed = false;
+  let ready = Promise.resolve();
+  return async (query) => {
+    if (failed) {
+      failed = false;
+      ready = pagefind.destroy();
+    }
+    try {
+      await ready;
+      const { results } = await pagefind.search(query);
+      return await Promise.all(
+        results.slice(0, MAX_SEARCH_RESULTS).map((result) => result.data())
+      );
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
+  };
+}
+
 interface SearchResult {
   url: string;
   title: string;
@@ -113,24 +143,20 @@ function getTypeLabel(type: SearchResult["type"]) {
   }
 }
 
-interface Pagefind {
-  search: (query: string) => Promise<PagefindResponse>;
-}
-
 interface SearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 interface SearchDialogContentProps {
-  pagefind: Pagefind | null;
+  findPages: FindPages | null;
   loadFailed: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 // Mounted only while the dialog is open, so each opening starts with fresh state
 function SearchDialogContent({
-  pagefind,
+  findPages,
   loadFailed,
   onOpenChange,
 }: SearchDialogContentProps) {
@@ -157,7 +183,7 @@ function SearchDialogContent({
     // Set when the query changes, so a slow earlier search can't replace newer results
     let cancelled = false;
     const search = async () => {
-      if (!pagefind || !query.trim()) {
+      if (!findPages || !query.trim()) {
         setResults([]);
         setSearchFailed(false);
         // Still loading if there's a query and the search index is on its way
@@ -168,20 +194,15 @@ function SearchDialogContent({
       setIsLoading(true);
       setSearchFailed(false);
       try {
-        const response = await pagefind.search(query);
-        const searchResults = await Promise.all(
-          response.results.slice(0, MAX_SEARCH_RESULTS).map(async (result) => {
-            const data = await result.data();
-            const section = bestSection(data);
-            const normalizedUrl = normalizePagefindUrl(section.url);
-            return {
-              url: normalizedUrl,
-              title: data.meta?.title || "Untitled",
-              excerpt: startNearMatch(section.excerpt),
-              type: getResultType(data.meta),
-            };
-          })
-        );
+        const searchResults = (await findPages(query)).map((page) => {
+          const section = bestSection(page);
+          return {
+            url: normalizePagefindUrl(section.url),
+            title: page.meta?.title || "Untitled",
+            excerpt: startNearMatch(section.excerpt),
+            type: getResultType(page.meta),
+          };
+        });
         if (cancelled) return;
         setResults(searchResults);
         setSelectedIndex(0);
@@ -200,7 +221,7 @@ function SearchDialogContent({
       cancelled = true;
       clearTimeout(debounce);
     };
-  }, [query, pagefind, loadFailed]);
+  }, [query, findPages, loadFailed]);
 
   // Scroll selected result into view
   React.useEffect(() => {
@@ -231,7 +252,8 @@ function SearchDialogContent({
         break;
       case "Enter":
         e.preventDefault();
-        if (results[selectedIndex]) {
+        // Until the search is done, the list still shows results for the old words
+        if (!isLoading && query.trim() && results[selectedIndex]) {
           navigateToResult(results[selectedIndex]);
         }
         break;
@@ -253,7 +275,7 @@ function SearchDialogContent({
     if (results.length > 0) {
       status = `${results.length} result${results.length === 1 ? "" : "s"}`;
     } else if (loadFailed || searchFailed) {
-      status = "Search isn't working right now. Reload the page to try again.";
+      status = "Search isn't working right now. Close search and open it again, or reload the page.";
     } else {
       status = `No results found for "${query}"`;
     }
@@ -261,7 +283,8 @@ function SearchDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50"
+      // In front of the header, which is z-50 and comes later in the page
+      className="fixed inset-0 z-60"
       role="dialog"
       aria-modal="true"
       aria-label="Search"
@@ -354,7 +377,8 @@ function SearchDialogContent({
                   key={result.url}
                   id={`search-result-${index}`}
                   onClick={() => navigateToResult(result)}
-                  onMouseEnter={() => setSelectedIndex(index)}
+                  // Not onMouseEnter: arrow keys scroll the list under a resting mouse
+                  onMouseMove={() => setSelectedIndex(index)}
                   role="option"
                   aria-selected={index === selectedIndex}
                   className={cn(
@@ -413,28 +437,37 @@ function SearchDialogContent({
 }
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
-  const [pagefind, setPagefind] = React.useState<Pagefind | null>(null);
+  const [findPages, setFindPages] = React.useState<FindPages | null>(null);
   const [loadFailed, setLoadFailed] = React.useState(false);
 
-  // Load Pagefind on mount
+  // Load Pagefind on mount. If that failed, try again when search opens or closes.
   React.useEffect(() => {
+    if (findPages) return;
+    // Set when a newer try starts, so this one's failure no longer counts
+    let replaced = false;
     async function loadPagefind() {
       if (typeof window === "undefined") return;
 
+      setLoadFailed(false);
       try {
         // Use dynamic import to bypass Next.js bundler
         const pagefindPath = "/pagefind/pagefind.js";
         const pf = await (Function(
           `return import("${pagefindPath}")`
         )() as Promise<Pagefind>);
-        setPagefind(pf);
+        // A function in a function, because React would call a plain one
+        setFindPages(() => createFindPages(pf));
       } catch {
+        if (replaced) return;
         console.warn("Pagefind not available - search will not work");
         setLoadFailed(true);
       }
     }
     loadPagefind();
-  }, []);
+    return () => {
+      replaced = true;
+    };
+  }, [open, findPages]);
 
   // Global keyboard shortcuts
   React.useEffect(() => {
@@ -456,8 +489,8 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
   return (
     <SearchDialogContent
-      pagefind={pagefind}
-      loadFailed={loadFailed}
+      findPages={findPages}
+      loadFailed={loadFailed && !findPages}
       onOpenChange={onOpenChange}
     />
   );

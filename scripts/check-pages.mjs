@@ -1,5 +1,6 @@
 // Crawls the built site and fails when an internal link, image, or asset is dead,
-// when the home page is missing a security header, or when `www` doesn't redirect.
+// when the home page is missing a security header, when `www` doesn't redirect, or
+// when an unknown address doesn't return the 404 page.
 // Run `bun run build` first. External links are never requested.
 
 const SITE_URL = "https://danalytics.info";
@@ -212,6 +213,37 @@ async function checkHosts(baseUrl) {
   return problems;
 }
 
+// Whether the main content shows a heading before any JavaScript runs.
+// Next.js can send content hidden and show it with a script.
+export function showsHeading(html) {
+  let shown = false;
+  let hidden = false;
+  new HTMLRewriter()
+    .on("main h1", { element: () => void (shown = true) })
+    .on("[hidden] h1, template h1, h1[hidden]", {
+      element: () => void (hidden = true),
+    })
+    .transform(html);
+  return shown && !hidden;
+}
+
+// An unknown address must return the 404 page itself, not a blank page that needs JavaScript.
+async function checkUnknownPages(baseUrl) {
+  const problems = [];
+  for (const path of ["/no-such", "/blog/no-such", "/projects/no-such"]) {
+    const response = await fetch(new URL(path, baseUrl), {
+      signal: AbortSignal.timeout(30_000),
+    });
+    const hasHeading = showsHeading(await response.text());
+    if (response.status !== 404 || !hasHeading) {
+      problems.push(
+        `${path}: expected 404 with a heading, got ${response.status} ${hasHeading ? "with" : "without"} one`
+      );
+    }
+  }
+  return problems;
+}
+
 async function getFreePort() {
   const probe = Bun.serve({ port: 0, fetch: () => new Response() });
   const { port } = probe;
@@ -242,10 +274,12 @@ if (import.meta.main) {
     if (missing.length > 0) {
       console.error(`Missing security headers: ${missing.join(", ")}`);
     }
-    const wrongHosts = await checkHosts(baseUrl);
-    for (const problem of wrongHosts) console.error(problem);
-    if (dead.length > 0 || missing.length > 0 || wrongHosts.length > 0) {
-      process.exitCode = 1;
+    if (dead.length > 0 || missing.length > 0) process.exitCode = 1;
+    for (const check of [checkHosts, checkUnknownPages]) {
+      for (const problem of await check(baseUrl)) {
+        console.error(problem);
+        process.exitCode = 1;
+      }
     }
   } finally {
     server.kill();

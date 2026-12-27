@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
-import { crawl } from "./check-pages.mjs";
+import { crawl, showsHeading } from "./check-pages.mjs";
 
 const html = (body) =>
   new Response(body, { headers: { "Content-Type": "text/html" } });
@@ -230,4 +230,14 @@ test("passes when every internal link works", async () => {
 
   expect(dead).toEqual([]);
   expect(checked).toBe(2);
+});
+
+test.each([
+  ["<main><h1>Page not found</h1></main>", true],
+  ["<main><p>Blank</p></main>", false],
+  ["<main><div hidden><h1>Page not found</h1></div></main>", false],
+  ["<main><template><h1>Page not found</h1></template></main>", false],
+  ["<main></main><div hidden><h1>Page not found</h1></div>", false],
+])("knows if a page shows its heading without JavaScript: %s", (html, shown) => {
+  expect(showsHeading(html)).toBe(shown);
 });

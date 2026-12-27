@@ -13,6 +13,9 @@ interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Unknown addresses get the finished 404 page, which works without JavaScript
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
   return posts.map((post) => ({ slug: post.slug }));

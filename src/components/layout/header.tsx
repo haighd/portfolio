@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -24,8 +25,30 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+  const headerRef = React.useRef<HTMLElement>(null);
 
-  // Close the mobile menu on Escape and return focus to its button
+  // The header stays in place between pages, so close what covers the new page.
+  const [shownPath, setShownPath] = React.useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+  }
+
+  const changeSearch = (open: boolean) => {
+    if (open) {
+      // The open menu would cover the search box
+      setMobileMenuOpen(false);
+      // Closing search returns focus here, because the menu's links are gone
+      if (document.activeElement?.closest("#mobile-menu")) {
+        menuButtonRef.current?.focus();
+      }
+    }
+    setSearchOpen(open);
+  };
+
+  // Close the mobile menu on Escape and return focus to its button.
+  // Also close it when Tab moves past it, because it covers the page's links.
   React.useEffect(() => {
     if (!mobileMenuOpen || searchOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -33,14 +56,35 @@ export function Header() {
       setMobileMenuOpen(false);
       menuButtonRef.current?.focus();
     };
+    // Not on blur: a click on the page would move the page before the click ends
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focused = document.activeElement;
+      if (!focused || focused === document.body) return;
+      if (headerRef.current?.contains(focused)) return;
+      flushSync(() => setMobileMenuOpen(false));
+      // The page moves up when the menu closes, but the browser is still scrolling
+      // to where the link was. "center" replaces that scroll; "nearest" may not.
+      focused.scrollIntoView({
+        block: "center",
+        behavior: "instant",
+      });
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keyup", onKeyUp);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keyup", onKeyUp);
+    };
   }, [mobileMenuOpen, searchOpen]);
 
   return (
     <>
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
-      <header className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm">
+      <SearchDialog open={searchOpen} onOpenChange={changeSearch} />
+      <header
+        ref={headerRef}
+        className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm"
+      >
       {/* At most as tall as the screen, so a long menu scrolls. 1px is the border. */}
       <Container className="flex max-h-[calc(100dvh-1px)] flex-col">
         {/* The buttons move to a second row when large text leaves no room for them */}
@@ -51,6 +95,7 @@ export function Header() {
           {/* Logo */}
           <Link
             href="/"
+            onClick={() => setMobileMenuOpen(false)}
             className="hover:text-muted-foreground flex items-center gap-2 py-2 text-lg font-semibold whitespace-nowrap tracking-tight transition-colors"
           >
             <Logo variant="d-bars" size={28} />
@@ -77,13 +122,13 @@ export function Header() {
                 </li>
               ))}
             </ul>
-            <SearchTrigger onClick={() => setSearchOpen(true)} />
+            <SearchTrigger onClick={() => changeSearch(true)} />
             <ThemeToggle />
           </div>
 
           {/* Mobile Controls */}
           <div className="ml-auto flex items-center lg:hidden print:hidden [&>button]:inline-flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center">
-            <SearchTrigger onClick={() => setSearchOpen(true)} />
+            <SearchTrigger onClick={() => changeSearch(true)} />
             <ThemeToggle />
             <button
               ref={menuButtonRef}
