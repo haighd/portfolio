@@ -12,6 +12,7 @@ afterAll(() => mock.module("next/navigation", () => navigation));
 
 const { default: HomePage } = await import("../../app/page");
 const { Header } = await import("./header");
+const { ProjectCard } = await import("../project-card");
 
 // Walks the markup and returns the classes of every element around `tag`.
 const ancestorClasses = async (html, tag) => {
@@ -49,4 +50,15 @@ test("the home photo prints beside the introduction", async () => {
   );
 
   expect(photo).toContain("print:grid-cols-[3fr_2fr]");
+});
+
+// A card split between two printed pages lost its title, text, and links.
+test("a project card prints on one page", () => {
+  const card = renderToStaticMarkup(
+    createElement(ProjectCard, {
+      project: { slug: "a", title: "A", description: "B", image: "/a.png" },
+    })
+  );
+
+  expect(card).toMatch(/^<div class="[^"]*\bbreak-inside-avoid\b/);
 });
