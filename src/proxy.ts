@@ -8,9 +8,9 @@ export function proxy({ nextUrl }: NextRequest) {
   let tag;
   try {
     // Decode first, because codes such as %2B contain capital letters
-    tag = decodeURIComponent(nextUrl.pathname.replace("/blog/tags/", ""));
+    tag = decodeURIComponent(nextUrl.pathname.split("/").at(-1)!);
   } catch {
-    return; // Next.js answers addresses with broken codes
+    return new NextResponse("Bad Request", { status: 400 });
   }
   const lowercase = tag.toLowerCase();
   if (tag === lowercase) return;
