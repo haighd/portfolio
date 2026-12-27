@@ -97,6 +97,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <Button variant="outline" asChild>
               <a
                 href={project.liveUrl}
+                aria-describedby={project.liveNote ? "live-note" : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -107,7 +108,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           )}
         </div>
         {project.liveUrl && project.liveNote && (
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p
+            id="live-note"
+            className="mt-3 text-sm text-muted-foreground"
+          >
             {project.liveNote}
           </p>
         )}

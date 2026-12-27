@@ -5,11 +5,12 @@ import ProjectPage from "./page";
 test("the Parcel page says that its demo has sample data", async () => {
   const params = Promise.resolve({ slug: "parcel" });
   const html = renderToStaticMarkup(await ProjectPage({ params }));
-  const demo = html.indexOf("Live Demo");
+  const link = html.match(/<a [^>]*href="https:\/\/parcel[^>]*>/)?.[0];
 
-  expect(demo).toBeGreaterThan(0);
-  // Right under the demo button, before the case study
-  expect(html.slice(demo, html.indexOf("Case Study"))).toContain(
-    "Load demo shipment data"
+  // Screen readers read the note with the link
+  expect(link).toContain(' aria-describedby="live-note"');
+  // Under the demo button, still in the page's header
+  expect(html).toMatch(
+    /Live Demo<\/a><\/div><p id="live-note"[^>]*>[^<]*Load demo shipment data[^<]*<\/p><\/header>/
   );
 });
