@@ -197,20 +197,33 @@ test.each([
   ["reports", `${scrolls} p { max-height: none }`, 0],
   // Runs off the bottom of the box around it
   ["reports", `${scrolls} main { height: 90px; overflow: clip }`, 0],
+  // The same, one level further out
+  [
+    "reports",
+    `${scrolls} html { overflow: auto } body { height: 90px; overflow: clip }`,
+    0,
+  ],
+  // Shortens what was typed
+  ["reports", scrolls, 0, 'maxlength="10"'],
   // The rest can't be reached, at all or with a keyboard
   ["reports", `${scrolls} p { overflow: hidden }`, 0],
   ["reports", scrolls, -1],
   // Tab never leaves the search box
-  ["reports", scrolls, 0, "event.key === 'Tab' && event.preventDefault()"],
+  [
+    "reports",
+    scrolls,
+    0,
+    `onkeydown="event.key === 'Tab' && event.preventDefault()"`,
+  ],
 ])(
-  "%s a search message with the style '%s', tabindex %i, and key handler %p",
-  async (verb, style, tabIndex, onKeyDown = "") => {
+  "%s a search message with the style '%s', tabindex %i, and input attributes %p",
+  async (verb, style, tabIndex, attributes = "") => {
     // Like the site, the button does nothing at first
     const page = `<style>${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
-    <input id="search" hidden role="combobox" onkeydown="${onKeyDown}" oninput="message.textContent = 'No results found for ' + value">
+    <input id="search" hidden role="combobox" ${attributes} oninput="message.textContent = 'No results found for ' + value">
     <p id="message" role="status" tabindex="${tabIndex}"></p>`;
     expect(await problemsIn(checkLongSearch, page)).toEqual(
       verb === "accepts"

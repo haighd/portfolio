@@ -159,48 +159,43 @@ export async function checkLongSearch(browser, baseUrl) {
       await button.click();
       await input.waitFor({ timeout: 500 }).catch(() => {});
     }
-    await input.fill("zq".repeat(1000));
+    const typed = "zq".repeat(1000);
+    await input.fill(typed);
     const message = page.getByRole("status").filter({ hasText: "zqzq" });
     await message.waitFor();
-    const fits = await message.evaluate((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      const text = range.getBoundingClientRect();
-      const own = element.getBoundingClientRect();
-      const box = element.parentElement.getBoundingClientRect();
-      return (
-        text.left >= Math.max(own.left, box.left, 0) &&
-        text.right <= Math.min(own.right, box.right, window.innerWidth) &&
-        box.bottom <= window.innerHeight
-      );
-    });
     // A keyboard must reach the message, then scroll to its last line
     const hasFocus = () =>
       message.evaluate((element) => element === document.activeElement);
     for (let tabs = 0; tabs < 5 && !(await hasFocus()); tabs++)
       await page.keyboard.press("Tab");
     await page.keyboard.press("End");
-    const showsEnd = await message.evaluate(async (element) => {
+    const fits = await message.evaluate(async (element, typed) => {
       const range = document.createRange();
       range.selectNodeContents(element);
+      const lines = () => [...range.getClientRects()];
+      // Asks the browser what is at the line's corners, so anything that hides them counts
+      const isVisible = ({ left, right, top, bottom }) =>
+        [left + 1, right - 1].every((x) =>
+          [top + 1, bottom - 1].every(
+            (y) => document.elementFromPoint(x, y) === element
+          )
+        );
       // Scrolling can take a moment
-      for (let tries = 0; tries < 20; tries++) {
-        const own = element.getBoundingClientRect();
-        const box = element.parentElement.getBoundingClientRect();
-        const lastLine = [...range.getClientRects()].at(-1);
-        if (
-          lastLine.top >= Math.max(own.top, box.top, 0) &&
-          lastLine.bottom <=
-            Math.min(own.bottom, box.bottom, window.innerHeight)
-        )
-          return true;
+      for (let tries = 0; tries < 20 && !isVisible(lines().at(-1)); tries++)
         await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-      return false;
-    });
-    return fits && showsEnd
-      ? []
-      : ["/: a long word is cut off in the search message"];
+      const showsEnd = isVisible(lines().at(-1));
+
+      const widest = () => lines().sort((a, b) => b.width - a.width)[0];
+      element.scrollTop += widest().top - element.getBoundingClientRect().top;
+      return (
+        element.textContent.includes(typed) &&
+        showsEnd &&
+        isVisible(widest()) &&
+        element.parentElement.getBoundingClientRect().bottom <=
+          window.innerHeight
+      );
+    }, typed);
+    return fits ? [] : ["/: a long word is cut off in the search message"];
   } finally {
     await page.close();
   }
