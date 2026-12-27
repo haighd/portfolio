@@ -1,4 +1,11 @@
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  setDefaultTimeout,
+  test,
+} from "bun:test";
 import { chromium, firefox, webkit } from "playwright-core";
 import {
   checkLinkHover,
@@ -56,37 +63,44 @@ const launchError = async (script, env) => {
   return new Response(run.stdout).text();
 };
 
-test.each([
-  // Debug mode opens a window
-  ["PWDEBUG", "1"],
-  ["npm_config_pwdebug", "1"],
-  // Selenium starts an installed Chrome
-  ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
-])(
-  "starts its own browser without a window, whatever %s says",
-  async (name, value) => {
-    const script = `import { launchBrowser } from "./scripts/check-browser.mjs";
-      await launchBrowser()`;
-    expect(await launchError(script, { [name]: value })).toContain(
-      "headless_shell"
-    );
-  }
-);
+// How the page check and the tests start a browser. Tests load Playwright last.
+const starts = {
+  "the page check": ["check-browser.mjs", "launchBrowser()"],
+  "a test": ["own-browser-only.mjs", "chromium.launch()"],
+};
+const startScript = (who, beforeLaunch = "") => {
+  const [file, launch] = starts[who];
+  return `const { launchBrowser } = await import("./scripts/${file}");
+    const { chromium } = await import("playwright-core");
+    ${beforeLaunch}
+    await ${launch}`;
+};
 
-// Playwright reads the address at each launch
-test.each([
-  ["the page check", "check-browser.mjs", "launchBrowser()"],
-  ["a test", "own-browser-only.mjs", "chromium.launch()"],
-])(
-  "%s ignores a Selenium address that is set later",
-  async (_, file, launch) => {
-    const script = `import { chromium } from "playwright-core";
-      const { launchBrowser } = await import("./scripts/${file}");
-      process.env.SELENIUM_REMOTE_URL = "http://127.0.0.1:9";
-      await ${launch}`;
+describe.each(Object.keys(starts))("%s", (who) => {
+  test.each([
+    // Debug mode opens a window
+    ["PWDEBUG", "1"],
+    ["npm_config_pwdebug", "1"],
+    // Selenium starts an installed Chrome
+    ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
+  ])(
+    "starts its own browser without a window, whatever %s says",
+    async (name, value) => {
+      expect(await launchError(startScript(who), { [name]: value })).toContain(
+        "headless_shell"
+      );
+    }
+  );
+
+  // Playwright reads the address at each launch
+  test("ignores a Selenium address that is set later", async () => {
+    const script = startScript(
+      who,
+      `process.env.SELENIUM_REMOTE_URL = "http://127.0.0.1:9";`
+    );
     expect(await launchError(script)).toContain("headless_shell");
-  }
-);
+  });
+});
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {
