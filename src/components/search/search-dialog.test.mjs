@@ -192,6 +192,38 @@ test("search works again after the search index failed to start", async () => {
   }
 });
 
+// Closing search ignores that search's answer, but Pagefind still keeps the failure
+test("search works after it was closed while the search index failed to start", async () => {
+  let failStart;
+  let broken = true;
+  loader.mockReturnValueOnce(async () => ({
+    search: () =>
+      broken
+        ? new Promise((_, reject) => (failStart = reject))
+        : Promise.resolve({ results: [hit("/a")] }),
+    destroy: async () => {
+      // The next search has to wait for this
+      await Bun.sleep(50);
+      broken = false;
+    },
+  }));
+  const show = (open) =>
+    act(async () =>
+      root.render(
+        createElement(SearchDialog, { key: "closed", open, onOpenChange })
+      )
+    );
+  await show(true);
+  await type("python");
+  await act(() => Bun.sleep(300));
+  await show(false);
+  await act(async () => failStart(new Error("offline")));
+  await show(true);
+  await type("python");
+  await act(() => Bun.sleep(400));
+  expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
+});
+
 test("an old failed load doesn't hide a newer one that is still running", async () => {
   const show = (open) =>
     act(async () =>

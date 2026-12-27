@@ -162,3 +162,15 @@ test("tabbing past the phone menu closes it", async () => {
   outside.remove();
   delete document.body.scrollIntoView;
 });
+
+// The header comes later in the page, so at the same level it would cover search
+// and take taps on the menu button.
+test("search opens in front of the header", async () => {
+  await act(async () => root.render(null));
+  await visit("/now");
+  await pressSearchKeys();
+  const level = (element) => Number(element.className.match(/\bz-(\d+)\b/)[1]);
+  expect(level(search())).toBeGreaterThan(
+    level(document.querySelector("header"))
+  );
+});
