@@ -112,6 +112,9 @@ const draw = async (colorScheme, pieces) => {
       await page.setContent(
         `<!doctype html><style>${css}</style><main style="width: 200px; overflow: hidden">${piece}</main>`
       );
+      // Pages set this way ignore autofocus
+      const focused = page.locator("[autofocus]");
+      if (await focused.count()) await focused.focus();
       const picture = await page.locator("main").screenshot();
       pictures.push(picture.toString("base64"));
     }
@@ -148,5 +151,25 @@ for (const mode of ["light", "dark"]) {
   ])(`${mode} contrast theme marks %s`, async (_, marked, ...others) => {
     const [picture, ...rest] = await draw(mode, [marked, ...others]);
     for (const other of rest) expect(picture === other).toBe(false);
+  });
+
+  test(`${mode} contrast theme shows focus on the selected search result`, async () => {
+    const result = (focus) =>
+      `<button role="option" aria-selected="true" ${focus} class="w-full px-4 py-3">A</button>`;
+    const [focused, other] = await draw(mode, [
+      result("autofocus"),
+      result(""),
+    ]);
+    expect(focused === other).toBe(false);
+  });
+
+  test(`${mode} contrast theme picks the colors of a chosen filter`, async () => {
+    const filter = (colors) =>
+      `<button aria-pressed="true" class="px-2.5 ${colors}">A</button>`;
+    const [site, none] = await draw(mode, [
+      filter("bg-blue-700 text-white"),
+      filter(""),
+    ]);
+    expect(site === none).toBe(true);
   });
 }

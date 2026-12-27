@@ -151,6 +151,11 @@ html {
     /* The results list cuts off anything outside the result */
     outline-offset: -2px;
   }
+  /* Tab can also reach the selected result, so focus needs its own look */
+  [role="option"][aria-selected="true"]:focus-visible {
+    outline-width: 4px;
+    outline-offset: -4px;
+  }
 
   [aria-current]:not([aria-current="false"]) {
     text-decoration: underline 2px;
