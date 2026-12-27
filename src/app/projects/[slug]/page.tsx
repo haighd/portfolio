@@ -106,6 +106,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </Button>
           )}
         </div>
+        {project.liveUrl && project.liveNote && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {project.liveNote}
+          </p>
+        )}
       </header>
 
       {(project.challenge ||
