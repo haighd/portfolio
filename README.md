@@ -22,8 +22,9 @@ Then open [http://localhost:3000](http://localhost:3000). No environment variabl
 | `bun run start` | Serves the production build |
 | `bun run typecheck` | Checks types |
 | `bun run lint` | Runs ESLint |
-| `bun run test` | Runs the tests (needs Google Chrome) |
-| `bun run check:pages` | Checks the site that `bun run build` made: dead links, printed project cards, and link colors (needs Google Chrome) |
+| `bun run setup:browser` | Downloads the headless Chromium that the tests use. Run it once, and again after a Playwright update. |
+| `bun run test` | Runs the tests (needs `bun run setup:browser`) |
+| `bun run check:pages` | Checks the site that `bun run build` made: dead links, printed project cards, and link colors (needs `bun run setup:browser`) |
 | `bun run format` | Formats files with Prettier |
 
 Search works only after `bun run build` creates the Pagefind index.

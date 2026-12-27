@@ -5,12 +5,32 @@ import {
   launchBrowser,
 } from "./check-browser.mjs";
 
-// Chrome can take longer than the default 5 seconds to start on a busy computer
+// The browser can take longer than the default 5 seconds to start on a busy computer
 setDefaultTimeout(30_000);
 
 let browser;
 beforeAll(async () => void (browser = await launchBrowser()));
 afterAll(() => browser?.close());
+
+// A crash of the installed Google Chrome would interrupt the person using it
+test("never starts the installed Google Chrome", async () => {
+  const start = Bun.spawn(
+    [
+      process.execPath,
+      "-e",
+      `import { launchBrowser } from "${import.meta.dir}/check-browser.mjs";
+      await (await launchBrowser()).close();`,
+    ],
+    {
+      // Playwright's own browser isn't here
+      env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "/nowhere" },
+      stderr: "pipe",
+    }
+  );
+  const errors = await new Response(start.stderr).text();
+  expect(await start.exited).not.toBe(0);
+  expect(errors).toContain("Executable doesn't exist");
+});
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {

@@ -14,12 +14,13 @@ Personal portfolio site built with Next.js 16, React 19, and Tailwind CSS v4.
 ## Commands
 
 ```bash
+bun run setup:browser # Download the headless Chromium that the tests use (once, and after a Playwright update)
 bun run dev        # Start dev server (Velite + Next.js Turbopack)
 bun run build      # Build: Velite → Next.js → Pagefind
 bun run typecheck  # TypeScript validation
 bun run lint       # ESLint
-bun run test       # Tests (needs Google Chrome)
-bun run check:pages # Dead links, printed cards, and link colors in the built site (run build first; needs Google Chrome)
+bun run test       # Tests (needs `bun run setup:browser`)
+bun run check:pages # Dead links, printed cards, and link colors in the built site (run build first; needs `bun run setup:browser`)
 bun run format     # Prettier
 ```
 
@@ -67,7 +68,7 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 After changes:
 1. `bun run typecheck` - no TS errors
 2. `bun run lint` - no lint errors
-3. `bun run test` - tests pass (needs Google Chrome)
+3. `bun run test` - tests pass (needs `bun run setup:browser`)
 4. `bun run build` - successful build with Pagefind indexing
-5. `bun run check:pages` - no dead internal links, and printed cards and link colors are right (needs Google Chrome)
+5. `bun run check:pages` - no dead internal links, and printed cards and link colors are right (needs `bun run setup:browser`)
 6. Manual test in browser if UI changes

@@ -7,6 +7,7 @@
     "build": "velite build --strict && next build && pagefind --site .next/server/app --output-path public/pagefind",
     "start": "next start",
     "lint": "eslint",
+    "setup:browser": "playwright-core install chromium-headless-shell",
     "test": "bun test",
     "check:pages": "bun scripts/check-pages.mjs",
     "format": "prettier --write .",

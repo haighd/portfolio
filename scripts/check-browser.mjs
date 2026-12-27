@@ -1,11 +1,11 @@
 // Checks in a real browser what class names can't prove: how project cards print,
 // and whether links in long text keep their color under the mouse.
-// Uses the installed Google Chrome, without a window. Nothing is downloaded.
+// Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
 import { chromium } from "playwright-core";
 import { getDocumentProxy } from "unpdf";
 
-export const launchBrowser = () => chromium.launch({ channel: "chrome" });
+export const launchBrowser = () => chromium.launch();
 
 async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);
