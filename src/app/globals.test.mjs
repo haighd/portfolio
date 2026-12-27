@@ -1,5 +1,7 @@
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { compile } from "tailwindcss";
+import { launchBrowser } from "../../scripts/check-browser.mjs";
+import { badgeVariants } from "../components/ui/badge";
 
 const buildStyles = async (classes) => {
   const css = await Bun.file(`${import.meta.dir}/globals.css`).text();
@@ -91,3 +93,88 @@ test("focused links don't hide under the sticky header", async () => {
   const output = await buildStyles([]);
   expect(output).toMatch(/^html \{\s*scroll-padding-top: 5rem;/m);
 });
+
+// Chrome can take longer than the default 5 seconds to start on a busy computer
+setDefaultTimeout(30_000);
+
+let browser;
+beforeAll(async () => void (browser = await launchBrowser()));
+afterAll(() => browser?.close());
+
+// Draws each piece of HTML the way a Windows contrast theme shows it
+const draw = async (colorScheme, pieces) => {
+  const page = await browser.newPage({ forcedColors: "active", colorScheme });
+  try {
+    const css = await buildStyles(pieces.join(" ").match(/[^\s"]+/g));
+    const pictures = [];
+    for (const piece of pieces) {
+      // Hidden overflow, because the search results list cuts off its results
+      await page.setContent(
+        `<!doctype html><style>${css}</style><main style="width: 200px; overflow: hidden">${piece}</main>`
+      );
+      // Pages set this way ignore autofocus
+      const focused = page.locator("[autofocus]");
+      if (await focused.count()) await focused.focus();
+      const picture = await page.locator("main").screenshot();
+      pictures.push(picture.toString("base64"));
+    }
+    return pictures;
+  } finally {
+    await page.close();
+  }
+};
+
+for (const mode of ["light", "dark"]) {
+  test.each([
+    [
+      "the selected search result",
+      `<button role="option" aria-selected="true" class="w-full px-4 py-3 bg-muted">A</button>`,
+      `<button role="option" aria-selected="false" class="w-full px-4 py-3">A</button>`,
+    ],
+    [
+      "the open page in the menu",
+      `<a href="/a" aria-current="page" class="text-sm bg-muted text-foreground">A</a>`,
+      `<a href="/a" class="text-sm text-muted-foreground">A</a>`,
+    ],
+    [
+      "the section of the open page in the menu",
+      `<a href="/a" aria-current="true" class="text-sm text-foreground">A</a>`,
+      `<a href="/a" class="text-sm text-muted-foreground">A</a>`,
+    ],
+    [
+      "a chosen project filter",
+      `<button aria-pressed="true" class="${badgeVariants({ variant: "default" })}">A</button>`,
+      `<button aria-pressed="false" class="${badgeVariants({ variant: "outline" })}">A</button>`,
+      // It also lost its shape, and looked like plain text
+      `<span class="inline-flex px-2.5 py-0.5 text-xs font-medium">A</span>`,
+    ],
+  ])(`${mode} contrast theme marks %s`, async (_, marked, ...others) => {
+    const [picture, ...rest] = await draw(mode, [marked, ...others]);
+    for (const other of rest) expect(picture === other).toBe(false);
+  });
+
+  test(`${mode} contrast theme shows focus on the selected search result`, async () => {
+    const result = (selected, focus = "") =>
+      `<button role="option" aria-selected="${selected}" ${focus} class="w-full px-4 py-3">A</button>`;
+    const [focused, ...others] = await draw(mode, [
+      result(true, "autofocus"),
+      result(true),
+      // A focus ring that the list cuts off looks like this
+      result(false),
+    ]);
+    for (const other of others) expect(focused === other).toBe(false);
+  });
+
+  test(`${mode} contrast theme picks the colors of a chosen filter`, async () => {
+    const filter = (attributes) =>
+      `<button aria-pressed="true" ${attributes}>A</button>`;
+    const [site, theme] = await draw(mode, [
+      filter('class="bg-blue-700 text-white"'),
+      filter(
+        // Without forced-color-adjust, Chrome paints a box that hides the text
+        'style="forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important"'
+      ),
+    ]);
+    expect(site === theme).toBe(true);
+  });
+}
