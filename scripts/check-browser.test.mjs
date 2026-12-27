@@ -1,11 +1,4 @@
-import {
-  afterAll,
-  beforeAll,
-  expect,
-  setDefaultTimeout,
-  spyOn,
-  test,
-} from "bun:test";
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { chromium } from "playwright-core";
 import {
   checkLinkHover,
@@ -20,14 +13,13 @@ let browser;
 beforeAll(async () => void (browser = await launchBrowser()));
 afterAll(() => browser?.close());
 
-// A crash of the installed Google Chrome would interrupt the person using it
-test("never starts the installed Google Chrome", async () => {
-  const launch = spyOn(chromium, "launch").mockResolvedValue(null);
-  await launchBrowser();
-  // Without options, Playwright uses only its own browser
-  expect(launch.mock.calls).toEqual([[]]);
-  launch.mockRestore();
-});
+// `own-browser-only.mjs` stops these before anything starts
+test.each([{ channel: "not-a-browser" }, { executablePath: "/not-a-browser" }])(
+  "tests can't start an installed browser with %p",
+  (options) => {
+    expect(() => chromium.launch(options)).toThrow("only Playwright's own");
+  }
+);
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {
