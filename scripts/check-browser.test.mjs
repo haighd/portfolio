@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import {
   checkLinkHover,
+  checkLongSearch,
   checkPrintedCards,
   launchBrowser,
 } from "./check-browser.mjs";
@@ -182,3 +183,13 @@ test.each([checkPrintedCards, checkLinkHover])(
     await expect(problemsIn(check, body, 404)).rejects.toThrow("got 404");
   }
 );
+
+test.each([
+  ["accepts", "overflow-wrap: anywhere", []],
+  ["reports", "", ["/: a long word is cut off in the search message"]],
+])("%s a search message with the style '%s'", async (_, style, problems) => {
+  const page = `<button>Search</button>
+    <input role="combobox" oninput="message.textContent = 'No results found for ' + value">
+    <p id="message" role="status" style="${style}"></p>`;
+  expect(await problemsIn(checkLongSearch, page)).toEqual(problems);
+});

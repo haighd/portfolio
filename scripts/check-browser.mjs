@@ -1,5 +1,6 @@
 // Checks in a real browser what class names can't prove: how project cards print,
-// and whether links in long text keep their color under the mouse.
+// whether links in long text keep their color under the mouse,
+// and whether a long search word fits in the search box.
 // Uses the installed Google Chrome, without a window. Nothing is downloaded.
 
 import { chromium } from "playwright-core";
@@ -143,12 +144,34 @@ export async function checkLinkHover(browser, baseUrl) {
   return problems;
 }
 
+// "No results found" repeats what was typed, and one long word has nowhere to break.
+export async function checkLongSearch(browser, baseUrl) {
+  const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
+  try {
+    await open(page, "/", baseUrl);
+    await page
+      .getByRole("button", { name: /search/i })
+      .first()
+      .click();
+    await page.getByRole("combobox").fill("zq".repeat(40));
+    const message = page.getByRole("status").filter({ hasText: "zqzq" });
+    await message.waitFor();
+    const fits = await message.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth
+    );
+    return fits ? [] : ["/: a long word is cut off in the search message"];
+  } finally {
+    await page.close();
+  }
+}
+
 export async function checkInBrowser(baseUrl) {
   const browser = await launchBrowser();
   try {
     return [
       ...(await checkPrintedCards(browser, baseUrl)),
       ...(await checkLinkHover(browser, baseUrl)),
+      ...(await checkLongSearch(browser, baseUrl)),
     ];
   } finally {
     await browser.close();
