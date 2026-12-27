@@ -19,14 +19,14 @@ const skills = getSkillsSummary();
 const fallbackBio = (
   <>
     <p className="text-lg">
-      I&apos;m an analytics leader who believes the best data work happens when
-      strategic thinking meets technical execution.
+      I worked as a paramedic in New Jersey from 2007 to 2019 while moving into
+      operations, process improvement, and then analytics.
     </p>
     <p>
-      With experience spanning analytics, process improvement, and team
-      leadership, I bring a unique perspective that combines hands-on technical
-      capability with the ability to translate complex insights into business
-      impact.
+      That path took me through Saint Clare&apos;s Health System, Quest
+      Diagnostics, UnitedHealth Group, and Becton, Dickinson before I joined
+      Merck in 2023. My specialty is analytics, process improvement, and team
+      leadership.
     </p>
     <p>
       Currently, I lead the analytics behind Clinical Trial Operations
