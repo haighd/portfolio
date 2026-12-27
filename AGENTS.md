@@ -18,8 +18,8 @@ bun run dev        # Start dev server (Velite + Next.js Turbopack)
 bun run build      # Build: Velite → Next.js → Pagefind
 bun run typecheck  # TypeScript validation
 bun run lint       # ESLint
-bun run test       # Tests
-bun run check:pages # Dead internal links in the built site (run build first)
+bun run test       # Tests (needs Google Chrome)
+bun run check:pages # Dead links, printed cards, and link colors in the built site (run build first; needs Google Chrome)
 bun run format     # Prettier
 ```
 
@@ -67,7 +67,7 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 After changes:
 1. `bun run typecheck` - no TS errors
 2. `bun run lint` - no lint errors
-3. `bun run test` - tests pass
+3. `bun run test` - tests pass (needs Google Chrome)
 4. `bun run build` - successful build with Pagefind indexing
-5. `bun run check:pages` - no dead internal links
+5. `bun run check:pages` - no dead internal links, and printed cards and link colors are right (needs Google Chrome)
 6. Manual test in browser if UI changes
