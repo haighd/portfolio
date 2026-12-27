@@ -211,12 +211,12 @@ test.each([
   // Chrome lets a keyboard reach any scrolling text, but other browsers may not.
   // "none" isn't a number, so it counts as no tabindex.
   ["reports", scrolls, "none"],
-  // Tab never leaves the search box
+  // Tab never leaves the search box, even if the last line shows without it
   [
     "reports",
     scrolls,
     0,
-    `onkeydown="event.key === 'Tab' && event.preventDefault()"`,
+    `onkeydown="if (event.key === 'Tab') { event.preventDefault(); message.scrollTop = 9999 }"`,
   ],
 ])(
   "%s a search message with the style '%s', tabindex %p, and input attributes %p",

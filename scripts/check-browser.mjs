@@ -168,6 +168,7 @@ export async function checkLongSearch(browser, baseUrl) {
       message.evaluate((element) => element === document.activeElement);
     for (let tabs = 0; tabs < 5 && !(await hasFocus()); tabs++)
       await page.keyboard.press("Tab");
+    const reached = await hasFocus();
     await page.keyboard.press("End");
     const fits = await message.evaluate(async (element, typed) => {
       const range = document.createRange();
@@ -197,7 +198,9 @@ export async function checkLongSearch(browser, baseUrl) {
           window.innerHeight
       );
     }, typed);
-    return fits ? [] : ["/: a long word is cut off in the search message"];
+    return reached && fits
+      ? []
+      : ["/: a long word is cut off in the search message"];
   } finally {
     await page.close();
   }
