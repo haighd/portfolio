@@ -213,18 +213,30 @@ async function checkHosts(baseUrl) {
   return problems;
 }
 
-// Whether the main content shows a heading before any JavaScript runs.
+// Whether the main content shows the 404 page's heading before any JavaScript runs.
 // Next.js can send content hidden and show it with a script.
-export function showsHeading(html) {
-  let shown = false;
+export function showsNotFound(html) {
+  // Mark what an inline style hides, so that one selector finds everything hidden
+  const marked = new HTMLRewriter()
+    .on("[style]", {
+      element: (element) => {
+        const style = element.getAttribute("style") ?? "";
+        if (/display\s*:\s*none|visibility\s*:\s*hidden/i.test(style)) {
+          element.setAttribute("hidden", "");
+        }
+      },
+    })
+    .transform(html);
+  let heading = "";
   let hidden = false;
   new HTMLRewriter()
-    .on("main h1", { element: () => void (shown = true) })
+    // The text can arrive in several pieces
+    .on("main h1", { text: ({ text }) => void (heading += text) })
     .on("[hidden] h1, template h1, h1[hidden]", {
       element: () => void (hidden = true),
     })
-    .transform(html);
-  return shown && !hidden;
+    .transform(marked);
+  return heading.trim() === "Page not found" && !hidden;
 }
 
 // An unknown address must return the 404 page itself, not a blank page that needs JavaScript.
@@ -234,10 +246,10 @@ async function checkUnknownPages(baseUrl) {
     const response = await fetch(new URL(path, baseUrl), {
       signal: AbortSignal.timeout(30_000),
     });
-    const hasHeading = showsHeading(await response.text());
+    const hasHeading = showsNotFound(await response.text());
     if (response.status !== 404 || !hasHeading) {
       problems.push(
-        `${path}: expected 404 with a heading, got ${response.status} ${hasHeading ? "with" : "without"} one`
+        `${path}: expected 404 with the heading "Page not found", got ${response.status} ${hasHeading ? "with" : "without"} it`
       );
     }
   }

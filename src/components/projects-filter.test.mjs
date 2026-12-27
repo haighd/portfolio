@@ -121,3 +121,11 @@ test("an unknown filter or order shows every project", async () => {
   expect(shown()).toEqual(["zebra", "mango", "apple"]);
   expect(document.querySelector("select").value).toBe("default");
 });
+
+// Clear disappears once it's used, and focus would go back to the top of the page
+test("Clear moves focus to the sort list", async () => {
+  await open("/projects?tech=React");
+  await click("Clear");
+  expect(query()).toBe("");
+  expect(document.activeElement === document.querySelector("select")).toBe(true);
+});

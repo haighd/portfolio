@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import type { Project } from "@/lib/content";
@@ -40,6 +40,7 @@ function FilteredProjects({
   search,
 }: ProjectsFilterProps & { search: string }) {
   const pathname = usePathname();
+  const sortRef = useRef<HTMLSelectElement>(null);
   // A filter that matches one project is no use, so offer shared tech only
   const sharedTech = allTech.filter(
     (tech) => projects.filter((p) => p.techStack?.includes(tech)).length > 1,
@@ -99,11 +100,14 @@ function FilteredProjects({
       else next.set("sort", sort);
     });
 
-  const clearFilters = () =>
+  const clearFilters = () => {
     update((next) => {
       next.delete("tech");
       next.delete("sort");
     });
+    // The Clear button is about to disappear, and focus would be lost with it
+    sortRef.current?.focus();
+  };
 
   const hasFilters = selectedTech.length > 0 || sortBy !== "default";
 
@@ -136,6 +140,7 @@ function FilteredProjects({
 
         <div className="flex items-center gap-4">
           <select
+            ref={sortRef}
             value={sortBy}
             onChange={(e) => changeSort(e.target.value)}
             className="bg-background border-border pointer-coarse:min-h-11 rounded-md border px-3 py-1.5 text-sm"

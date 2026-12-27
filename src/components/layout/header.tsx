@@ -35,6 +35,16 @@ export function Header() {
     setSearchOpen(false);
   }
 
+  // Going Back or Forward can also change only the "#" part, which pathname leaves out
+  React.useEffect(() => {
+    const onPopState = () => {
+      setMobileMenuOpen(false);
+      setSearchOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const changeSearch = (open: boolean) => {
     if (open) {
       // The open menu would cover the search box
