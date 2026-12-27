@@ -149,11 +149,17 @@ test("opening search again retries a search index that didn't load", async () =>
   expect(consoleWarn).toHaveBeenCalledTimes(1);
   consoleWarn.mockRestore();
 
-  loader.mockReturnValueOnce(async () => ({
-    search: async () => ({ results: [hit("/a")] }),
-  }));
+  let finishRetry;
+  loader.mockReturnValueOnce(
+    () => new Promise((resolve) => (finishRetry = resolve))
+  );
   await show(true);
   await type("python");
+  // The retry is still running, so it's too early to say that search doesn't work
+  expect(document.querySelector('[role="status"]').textContent).toBe("");
+  await act(async () =>
+    finishRetry({ search: async () => ({ results: [hit("/a")] }) })
+  );
   await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
   expect(document.querySelector('[role="status"]').textContent).toBe("1 result");
 });

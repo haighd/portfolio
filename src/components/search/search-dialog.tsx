@@ -424,6 +424,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     async function loadPagefind() {
       if (typeof window === "undefined") return;
 
+      setLoadFailed(false);
       try {
         // Use dynamic import to bypass Next.js bundler
         const pagefindPath = "/pagefind/pagefind.js";

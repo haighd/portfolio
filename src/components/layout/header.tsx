@@ -59,11 +59,13 @@ export function Header() {
     // Not on blur: a click on the page would move the page before the click ends
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      if (headerRef.current?.contains(document.activeElement)) return;
+      const focused = document.activeElement;
+      if (!focused || focused === document.body) return;
+      if (headerRef.current?.contains(focused)) return;
       flushSync(() => setMobileMenuOpen(false));
       // The page moves up when the menu closes, but the browser is still scrolling
       // to where the link was. "center" replaces that scroll; "nearest" may not.
-      document.activeElement?.scrollIntoView({
+      focused.scrollIntoView({
         block: "center",
         behavior: "instant",
       });

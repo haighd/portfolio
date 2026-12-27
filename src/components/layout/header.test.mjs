@@ -137,9 +137,13 @@ test("the name link closes the phone menu", async () => {
 test("tabbing past the phone menu closes it", async () => {
   await openMenu();
   const outside = document.body.appendChild(document.createElement("button"));
+  const scrolls = [];
+  outside.scrollIntoView = (options) => scrolls.push([!!menu(), options]);
+  document.body.scrollIntoView = () => scrolls.push("body");
   const releaseTab = (element) =>
     act(async () => {
-      element.focus();
+      if (element === document.body) document.activeElement.blur();
+      else element.focus();
       element.dispatchEvent(
         new KeyboardEvent("keyup", { key: "Tab", bubbles: true })
       );
@@ -147,8 +151,14 @@ test("tabbing past the phone menu closes it", async () => {
 
   await releaseTab(menu().querySelector("a"));
   expect(!!menu()).toBe(true);
+  // For example, Ctrl+Tab back to this browser tab, with no link focused
+  await releaseTab(document.body);
+  expect(!!menu()).toBe(true);
   await releaseTab(outside);
   expect(!!menu()).toBe(false);
+  // Scrolls once the menu is gone, because that moves the page
+  expect(scrolls).toEqual([[false, { block: "center", behavior: "instant" }]]);
   expect(document.activeElement === outside).toBe(true);
   outside.remove();
+  delete document.body.scrollIntoView;
 });
