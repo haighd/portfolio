@@ -5,7 +5,11 @@
 import { chromium } from "playwright-core";
 import { getDocumentProxy } from "unpdf";
 
-export const launchBrowser = () => chromium.launch();
+export function launchBrowser() {
+  // Playwright's debug mode opens a window, whatever the options say
+  if (process.env.PWDEBUG) throw new Error("Run this without PWDEBUG");
+  return chromium.launch();
+}
 
 async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);

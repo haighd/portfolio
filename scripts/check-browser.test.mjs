@@ -14,12 +14,25 @@ beforeAll(async () => void (browser = await launchBrowser()));
 afterAll(() => browser?.close());
 
 // `own-browser-only.mjs` stops these before anything starts
-test.each([{ channel: "not-a-browser" }, { executablePath: "/not-a-browser" }])(
-  "tests can't start an installed browser with %p",
-  (options) => {
-    expect(() => chromium.launch(options)).toThrow("only Playwright's own");
+test.each([
+  ["launch", { channel: "not-a-browser" }],
+  ["launch", { executablePath: "/not-a-browser" }],
+  ["launchServer", { channel: "not-a-browser" }],
+  ["launchPersistentContext", "", { channel: "not-a-browser" }],
+])("tests can't start an installed browser with %s", (method, ...args) => {
+  expect(() => chromium[method](...args)).toThrow("only Playwright's own");
+});
+
+test("doesn't open the window that Playwright's debug mode asks for", () => {
+  const before = process.env.PWDEBUG;
+  process.env.PWDEBUG = "1";
+  try {
+    expect(() => launchBrowser()).toThrow("without PWDEBUG");
+  } finally {
+    if (before === undefined) delete process.env.PWDEBUG;
+    else process.env.PWDEBUG = before;
   }
-);
+});
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {

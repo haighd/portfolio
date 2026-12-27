@@ -3,9 +3,12 @@
 
 import { chromium } from "playwright-core";
 
-const launch = chromium.launch.bind(chromium);
-chromium.launch = (options) => {
-  if (options?.channel || options?.executablePath)
-    throw new Error("Tests can start only Playwright's own Chromium");
-  return launch(options);
-};
+for (const method of ["launch", "launchServer", "launchPersistentContext"]) {
+  const start = chromium[method].bind(chromium);
+  chromium[method] = (...args) => {
+    const options = args.at(-1);
+    if (options?.channel || options?.executablePath)
+      throw new Error("Tests can start only Playwright's own Chromium");
+    return start(...args);
+  };
+}
