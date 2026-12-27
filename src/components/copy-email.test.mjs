@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeAll, expect, jest, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 let act, createElement, root, CopyEmail;
@@ -10,10 +18,32 @@ beforeAll(async () => {
   ({ CopyEmail } = await import("./copy-email"));
 });
 afterEach(async () => {
-  jest.useRealTimers();
+  mock.restore();
   await act(async () => root.unmount());
 });
 afterAll(() => GlobalRegistrator.unregister());
+
+/** Stops time, and returns a function that moves it on. CI's Bun has no such call. */
+const stopTime = () => {
+  let now = 0;
+  let nextId = 1;
+  const timers = new Map();
+  spyOn(globalThis, "setTimeout").mockImplementation((run, ms = 0) => {
+    timers.set(nextId, { run, at: now + ms });
+    return nextId++;
+  });
+  spyOn(globalThis, "clearTimeout").mockImplementation((id) => {
+    timers.delete(id);
+  });
+  return (ms) => {
+    now += ms;
+    for (const [id, { run, at }] of timers)
+      if (at <= now) {
+        timers.delete(id);
+        run();
+      }
+  };
+};
 
 /** Clicks the button with this clipboard, and returns what it and a screen reader say */
 const clickCopy = async (clipboard) => {
@@ -65,11 +95,11 @@ test.each([
 ])(
   "a second click with %s keeps the message for its full two seconds",
   async (_, clipboard, message) => {
-    jest.useFakeTimers();
+    const advance = stopTime();
     await clickCopy(clipboard);
     const button = document.querySelector("button");
     const status = document.querySelector("[role=status]");
-    const wait = (ms) => act(async () => jest.advanceTimersByTime(ms));
+    const wait = (ms) => act(async () => advance(ms));
 
     await wait(10);
     expect(button.textContent).toBe(message);
