@@ -156,7 +156,7 @@ export async function checkLongSearch(browser, baseUrl) {
       await button.click();
       await input.waitFor({ timeout: 500 }).catch(() => {});
     }
-    await input.fill("zq".repeat(40));
+    await input.fill("zq".repeat(1000));
     const message = page.getByRole("status").filter({ hasText: "zqzq" });
     await message.waitFor();
     const fits = await message.evaluate((element) => {
@@ -164,7 +164,11 @@ export async function checkLongSearch(browser, baseUrl) {
       range.selectNodeContents(element);
       const text = range.getBoundingClientRect();
       const box = element.parentElement.getBoundingClientRect();
-      return text.left >= box.left && text.right <= box.right;
+      return (
+        text.left >= box.left &&
+        text.right <= box.right &&
+        box.bottom <= window.innerHeight
+      );
     });
     return fits ? [] : ["/: a long word is cut off in the search message"];
   } finally {

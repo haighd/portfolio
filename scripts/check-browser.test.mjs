@@ -185,20 +185,25 @@ test.each([checkPrintedCards, checkLinkHover])(
 );
 
 test.each([
-  ["accepts", "overflow-wrap: anywhere", []],
-  ["reports", "", ["/: a long word is cut off in the search message"]],
-  [
-    "reports",
-    "width: max-content",
-    ["/: a long word is cut off in the search message"],
-  ],
-])("%s a search message with the style '%s'", async (_, style, problems) => {
-  // Like the site, the button does nothing at first
-  const page = `<button>Search</button>
+  ["accepts", 60, "overflow-wrap: anywhere"],
+  ["reports", 60, ""],
+  ["reports", 60, "width: max-content"],
+  // Wraps, but runs off the bottom of the screen
+  ["reports", 2000, "overflow-wrap: anywhere"],
+])(
+  "%s a message with %i letters and the style '%s'",
+  async (verb, length, style) => {
+    // Like the site, the button does nothing at first
+    const page = `<button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
-    <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value">
+    <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value.slice(0, ${length})">
     <p id="message" role="status" style="${style}"></p>`;
-  expect(await problemsIn(checkLongSearch, page)).toEqual(problems);
-});
+    expect(await problemsIn(checkLongSearch, page)).toEqual(
+      verb === "accepts"
+        ? []
+        : ["/: a long word is cut off in the search message"]
+    );
+  }
+);
