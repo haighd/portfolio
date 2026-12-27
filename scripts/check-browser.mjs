@@ -185,14 +185,22 @@ export async function checkLongSearch(browser, baseUrl) {
       range.selectNodeContents(element);
       // Scrolling can take a moment
       for (let tries = 0; tries < 20; tries++) {
-        const { top, bottom } = element.getBoundingClientRect();
-        const end = range.getBoundingClientRect().bottom;
-        if (end > top && end <= bottom) return true;
+        const own = element.getBoundingClientRect();
+        const box = element.parentElement.getBoundingClientRect();
+        const lastLine = [...range.getClientRects()].at(-1);
+        if (
+          lastLine.top >= Math.max(own.top, box.top, 0) &&
+          lastLine.bottom <=
+            Math.min(own.bottom, box.bottom, window.innerHeight)
+        )
+          return true;
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       return false;
     });
-    return fits && showsEnd ? [] : ["/: a long word is cut off in the search message"];
+    return fits && showsEnd
+      ? []
+      : ["/: a long word is cut off in the search message"];
   } finally {
     await page.close();
   }

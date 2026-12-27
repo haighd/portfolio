@@ -195,6 +195,8 @@ test.each([
   ["reports", `${scrolls} p { width: 5px }`, 0],
   // Runs off the bottom of the screen
   ["reports", `${scrolls} p { max-height: none }`, 0],
+  // Runs off the bottom of the box around it
+  ["reports", `${scrolls} main { height: 90px; overflow: clip }`, 0],
   // The rest can't be reached, at all or with a keyboard
   ["reports", `${scrolls} p { overflow: hidden }`, 0],
   ["reports", scrolls, -1],

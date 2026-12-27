@@ -357,7 +357,7 @@ function SearchDialogContent({
             tabIndex={status && results.length === 0 ? 0 : undefined}
             className={
               status && results.length === 0
-                ? "text-muted-foreground max-h-[300px] overflow-y-auto px-4 py-8 text-center text-sm -outline-offset-2! wrap-anywhere [@media(max-height:20rem)]:py-1"
+                ? "text-muted-foreground max-h-[300px] overflow-y-auto px-4 py-8 text-center text-sm -outline-offset-2! wrap-anywhere [@media(max-height:20rem)]:py-0"
                 : "sr-only"
             }
           >
