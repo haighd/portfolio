@@ -76,6 +76,9 @@ export default async function HomePage() {
               analytics behind Clinical Trial Operations Continuous Improvement,
               with a team of six Associate Directors.
             </p>
+            <p className="mt-4 font-medium">
+              Six Sigma Black Belt (ASQ) · MS in Analytics, Georgia Tech
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild className="h-12 px-6 text-base">
                 <a
