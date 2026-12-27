@@ -147,7 +147,7 @@ export async function checkLinkHover(browser, baseUrl) {
 // "No results found" repeats what was typed, and one long word has nowhere to break.
 // The screen is as small as a sideways phone's at a high zoom level, with large text.
 export async function checkLongSearch(browser, baseUrl) {
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
+  const page = await browser.newPage({ viewport: { width: 320, height: 140 } });
   try {
     const devTools = await page.context().newCDPSession(page);
     await devTools.send("Page.setFontSizes", { fontSizes: { standard: 32 } });

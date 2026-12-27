@@ -297,13 +297,13 @@ function SearchDialogContent({
       />
 
       {/* Dialog */}
-      <div className="fixed top-[20%] left-1/2 w-full max-w-lg -translate-x-1/2 px-4">
+      <div className="fixed top-[20%] left-1/2 w-full max-w-lg -translate-x-1/2 px-4 [@media(max-height:20rem)]:top-0">
         <div
           ref={dialogRef}
           // Keeps focus in the dialog when you click its text
           tabIndex={-1}
           // Stays on the screen: the message or the results shrink and scroll
-          className="border-border bg-background flex max-h-[78dvh] flex-col overflow-hidden rounded-lg border shadow-lg"
+          className="border-border bg-background flex max-h-[78dvh] flex-col overflow-hidden rounded-lg border shadow-lg [@media(max-height:20rem)]:max-h-dvh"
         >
           {/* Search input */}
           <div className="border-border flex shrink-0 items-center border-b px-4">
