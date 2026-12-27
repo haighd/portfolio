@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  expect,
+  setDefaultTimeout,
+  spyOn,
+  test,
+} from "bun:test";
+import { chromium } from "playwright-core";
 import {
   checkLinkHover,
   checkPrintedCards,
@@ -14,22 +22,11 @@ afterAll(() => browser?.close());
 
 // A crash of the installed Google Chrome would interrupt the person using it
 test("never starts the installed Google Chrome", async () => {
-  const start = Bun.spawn(
-    [
-      process.execPath,
-      "-e",
-      `import { launchBrowser } from "${import.meta.dir}/check-browser.mjs";
-      await (await launchBrowser()).close();`,
-    ],
-    {
-      // Playwright's own browser isn't here
-      env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "/nowhere" },
-      stderr: "pipe",
-    }
-  );
-  const errors = await new Response(start.stderr).text();
-  expect(await start.exited).not.toBe(0);
-  expect(errors).toContain("Executable doesn't exist");
+  const launch = spyOn(chromium, "launch").mockResolvedValue(null);
+  await launchBrowser();
+  // Without options, Playwright uses only its own browser
+  expect(launch.mock.calls).toEqual([[]]);
+  launch.mockRestore();
 });
 
 // Serves one page at every address and returns what `check` reports for it.
