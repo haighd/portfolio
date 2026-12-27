@@ -297,15 +297,16 @@ function SearchDialogContent({
       />
 
       {/* Dialog */}
-      <div className="fixed top-[20%] left-1/2 w-full max-w-lg -translate-x-1/2 px-4">
+      <div className="fixed top-[20%] left-1/2 w-full max-w-lg -translate-x-1/2 px-4 [@media(max-height:20rem)]:top-0">
         <div
           ref={dialogRef}
           // Keeps focus in the dialog when you click its text
           tabIndex={-1}
-          className="border-border bg-background overflow-hidden rounded-lg border shadow-lg"
+          // Stays on the screen: the message or the results shrink and scroll
+          className="border-border bg-background flex max-h-[78dvh] flex-col overflow-hidden rounded-lg border shadow-lg [@media(max-height:20rem)]:max-h-dvh"
         >
           {/* Search input */}
-          <div className="border-border flex items-center border-b px-4">
+          <div className="border-border flex shrink-0 items-center border-b px-4">
             <Search
               className="text-muted-foreground h-5 w-5 shrink-0"
               aria-hidden="true"
@@ -352,21 +353,22 @@ function SearchDialogContent({
           {/* Always mounted, so screen readers announce each change */}
           <p
             role="status"
+            // So a keyboard can scroll it
+            tabIndex={status && results.length === 0 ? 0 : undefined}
             className={
               status && results.length === 0
-                ? "text-muted-foreground px-4 py-8 text-center text-sm"
+                ? "text-muted-foreground max-h-[300px] overflow-y-auto px-4 py-8 text-center text-sm -outline-offset-2! wrap-anywhere [@media(max-height:20rem)]:py-0"
                 : "sr-only"
             }
           >
             {status}
           </p>
 
-          {/* Results. On a short screen, 80dvh is the space below the dialog's top,
-              and 7rem leaves room for the search box and the footer. */}
+          {/* Results, with the same height limit */}
           <div
             ref={resultsContainerRef}
             id="search-results"
-            className="max-h-[min(300px,calc(80dvh-7rem))] overflow-y-auto"
+            className="max-h-[300px] overflow-y-auto"
             role="listbox"
             aria-label="Search results"
           >
@@ -409,8 +411,8 @@ function SearchDialogContent({
             })}
           </div>
 
-          {/* Footer hint */}
-          <div className="border-border text-muted-foreground flex items-center justify-between border-t px-4 py-2 text-xs">
+          {/* Footer hint. A short screen needs the room. */}
+          <div className="border-border text-muted-foreground flex shrink-0 items-center justify-between border-t px-4 py-2 text-xs [@media(max-height:20rem)]:hidden">
             <span>
               <kbd className="border-border rounded border px-1.5 py-0.5 font-mono">
                 ↑↓

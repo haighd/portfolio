@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import {
   checkLinkHover,
+  checkLongSearch,
   checkPrintedCards,
   launchBrowser,
 } from "./check-browser.mjs";
@@ -180,5 +181,58 @@ test.each([checkPrintedCards, checkLinkHover])(
   async (check) => {
     const body = cards(whole) + link("");
     await expect(problemsIn(check, body, 404)).rejects.toThrow("got 404");
+  }
+);
+
+const scrolls =
+  "p { margin: 0; max-height: 80px; overflow: auto; overflow-wrap: anywhere }";
+test.each([
+  ["accepts", scrolls, 0],
+  ["reports", "p { max-height: 80px; overflow: auto }", 0],
+  ["reports", `${scrolls} p { width: max-content }`, 0],
+  ["reports", `${scrolls} body { width: max-content }`, 0],
+  // Narrower than one letter
+  ["reports", `${scrolls} p { width: 5px }`, 0],
+  // Runs off the bottom of the screen
+  ["reports", `${scrolls} p { max-height: none }`, 0],
+  // Runs off the bottom of the box around it
+  ["reports", `${scrolls} main { height: 90px; overflow: clip }`, 0],
+  // The same, one level further out
+  [
+    "reports",
+    `${scrolls} html { overflow: auto } body { height: 90px; overflow: clip }`,
+    0,
+  ],
+  // Shortens what was typed
+  ["reports", scrolls, 0, 'maxlength="10"'],
+  // The rest can't be reached, at all or with a keyboard
+  ["reports", `${scrolls} p { overflow: hidden }`, 0],
+  ["reports", scrolls, -1],
+  // Chrome lets a keyboard reach any scrolling text, but other browsers may not.
+  // "none" isn't a number, so it counts as no tabindex.
+  ["reports", scrolls, "none"],
+  // Tab never leaves the search box, even if the last line shows without it
+  [
+    "reports",
+    scrolls,
+    0,
+    `onkeydown="if (event.key === 'Tab') { event.preventDefault(); message.scrollTop = 9999 }"`,
+  ],
+])(
+  "%s a search message with the style '%s', tabindex %p, and input attributes %p",
+  async (verb, style, tabIndex, attributes = "") => {
+    // Like the site, the button does nothing at first, and the search box fits the
+    // screen. Linux's default box is wider, so the page would scroll sideways.
+    const page = `<style>input { width: 100px } ${style}</style><button>Search</button>
+    <script>setTimeout(() => {
+      document.querySelector("button").onclick = () => (search.hidden = false);
+    }, 300)</script>
+    <input id="search" hidden role="combobox" ${attributes} oninput="message.textContent = 'No results found for ' + value">
+    <p id="message" role="status" tabindex="${tabIndex}"></p>`;
+    expect(await problemsIn(checkLongSearch, page)).toEqual(
+      verb === "accepts"
+        ? []
+        : ["/: a long word is cut off in the search message"]
+    );
   }
 );

@@ -1,4 +1,5 @@
-// Checks in a real browser what class names can't prove: how project cards print,
+// Checks in a real browser what class names can't prove: whether a long search word
+// fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
 // Uses the installed Google Chrome, without a window. Nothing is downloaded.
 
@@ -143,12 +144,75 @@ export async function checkLinkHover(browser, baseUrl) {
   return problems;
 }
 
+// "No results found" repeats what was typed, and one long word has nowhere to break.
+// The screen is as small as a sideways phone's at a high zoom level, with large text.
+export async function checkLongSearch(browser, baseUrl) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 140 } });
+  try {
+    const devTools = await page.context().newCDPSession(page);
+    await devTools.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+    await open(page, "/", baseUrl);
+    const button = page.getByRole("button", { name: /search/i }).first();
+    const input = page.getByRole("combobox");
+    // A click does nothing until React has started, so try again
+    for (let tries = 0; tries < 20 && !(await input.isVisible()); tries++) {
+      await button.click();
+      await input.waitFor({ timeout: 500 }).catch(() => {});
+    }
+    const typed = "zq".repeat(1000);
+    await input.fill(typed);
+    const message = page.getByRole("status").filter({ hasText: "zqzq" });
+    await message.waitFor();
+    // A keyboard must reach the message, then scroll to its last line
+    const hasFocus = () =>
+      message.evaluate((element) => element === document.activeElement);
+    for (let tabs = 0; tabs < 5 && !(await hasFocus()); tabs++)
+      await page.keyboard.press("Tab");
+    const reached = await hasFocus();
+    await page.keyboard.press("End");
+    const fits = await message.evaluate(async (element, typed) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const lines = () => [...range.getClientRects()];
+      // Asks the browser what is at the line's corners, so anything that hides them counts
+      const isVisible = ({ left, right, top, bottom }) =>
+        [left + 1, right - 1].every((x) =>
+          [top + 1, bottom - 1].every(
+            (y) => document.elementFromPoint(x, y) === element
+          )
+        );
+      // Scrolling can take a moment
+      for (let tries = 0; tries < 20 && !isVisible(lines().at(-1)); tries++)
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      const showsEnd = isVisible(lines().at(-1));
+
+      const widest = () => lines().sort((a, b) => b.width - a.width)[0];
+      element.scrollTop += widest().top - element.getBoundingClientRect().top;
+      return (
+        element.textContent.includes(typed) &&
+        // Chrome says -1 for text that only Chrome lets a keyboard reach
+        element.tabIndex === 0 &&
+        showsEnd &&
+        isVisible(widest()) &&
+        element.parentElement.getBoundingClientRect().bottom <=
+          window.innerHeight
+      );
+    }, typed);
+    return reached && fits
+      ? []
+      : ["/: a long word is cut off in the search message"];
+  } finally {
+    await page.close();
+  }
+}
+
 export async function checkInBrowser(baseUrl) {
   const browser = await launchBrowser();
   try {
     return [
       ...(await checkPrintedCards(browser, baseUrl)),
       ...(await checkLinkHover(browser, baseUrl)),
+      ...(await checkLongSearch(browser, baseUrl)),
     ];
   } finally {
     await browser.close();
