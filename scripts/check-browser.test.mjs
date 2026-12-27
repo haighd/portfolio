@@ -221,8 +221,9 @@ test.each([
 ])(
   "%s a search message with the style '%s', tabindex %p, and input attributes %p",
   async (verb, style, tabIndex, attributes = "") => {
-    // Like the site, the button does nothing at first
-    const page = `<style>${style}</style><button>Search</button>
+    // Like the site, the button does nothing at first, and the search box fits the
+    // screen. Linux's default box is wider, so the page would scroll sideways.
+    const page = `<style>input { width: 100px } ${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
