@@ -439,6 +439,7 @@ function SearchDialogContent({
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [findPages, setFindPages] = React.useState<FindPages | null>(null);
   const [loadFailed, setLoadFailed] = React.useState(false);
+  const failedLoads = React.useRef(0);
 
   // Load Pagefind on mount. If that failed, try again when search opens or closes.
   React.useEffect(() => {
@@ -451,13 +452,16 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       setLoadFailed(false);
       try {
         // Use dynamic import to bypass Next.js bundler
-        const pagefindPath = "/pagefind/pagefind.js";
+        // Older Chrome and Firefox remember a failed address, so a retry needs a new one
+        const retry = failedLoads.current;
+        const pagefindPath = `/pagefind/pagefind.js${retry ? `?retry=${retry}` : ""}`;
         const pf = await (Function(
           `return import("${pagefindPath}")`
         )() as Promise<Pagefind>);
         // A function in a function, because React would call a plain one
         setFindPages(() => createFindPages(pf));
       } catch {
+        failedLoads.current++;
         if (replaced) return;
         console.warn("Pagefind not available - search will not work");
         setLoadFailed(true);
