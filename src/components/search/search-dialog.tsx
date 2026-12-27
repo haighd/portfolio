@@ -278,7 +278,9 @@ function SearchDialogContent({
       status = "Search isn't working right now. Close search and open it again, or reload the page.";
     } else {
       // A long paste would push the end of the dialog off the screen
-      const shown = query.length > 60 ? `${query.slice(0, 60)}…` : query;
+      const letters = [...query];
+      const shown =
+        letters.length > 60 ? `${letters.slice(0, 60).join("")}…` : query;
       status = `No results found for "${shown}"`;
     }
   }

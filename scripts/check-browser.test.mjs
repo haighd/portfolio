@@ -185,21 +185,22 @@ test.each([checkPrintedCards, checkLinkHover])(
 );
 
 test.each([
-  ["accepts", 60, "overflow-wrap: anywhere"],
+  ["accepts", 60, "p { overflow-wrap: anywhere }"],
   ["reports", 60, ""],
-  ["reports", 60, "width: max-content"],
+  ["reports", 60, "p { width: max-content }"],
+  ["reports", 60, "body { width: max-content }"],
   // Wraps, but runs off the bottom of the screen
-  ["reports", 2000, "overflow-wrap: anywhere"],
+  ["reports", 2000, "p { overflow-wrap: anywhere }"],
 ])(
   "%s a message with %i letters and the style '%s'",
   async (verb, length, style) => {
     // Like the site, the button does nothing at first
-    const page = `<button>Search</button>
+    const page = `<style>${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
     <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value.slice(0, ${length})">
-    <p id="message" role="status" style="${style}"></p>`;
+    <p id="message" role="status"></p>`;
     expect(await problemsIn(checkLongSearch, page)).toEqual(
       verb === "accepts"
         ? []

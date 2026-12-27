@@ -165,8 +165,8 @@ export async function checkLongSearch(browser, baseUrl) {
       const text = range.getBoundingClientRect();
       const box = element.parentElement.getBoundingClientRect();
       return (
-        text.left >= box.left &&
-        text.right <= box.right &&
+        text.left >= Math.max(box.left, 0) &&
+        text.right <= Math.min(box.right, window.innerWidth) &&
         box.bottom <= window.innerHeight
       );
     });

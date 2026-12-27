@@ -144,6 +144,23 @@ test.each([
   expect(list.contains(status)).toBe(false);
 });
 
+test("a long search is shortened in the message, without splitting an emoji", async () => {
+  loader.mockReturnValueOnce(async () => ({
+    search: async () => ({ results: [] }),
+    async destroy() {},
+  }));
+  await act(async () =>
+    root.render(
+      createElement(SearchDialog, { key: "long", open: true, onOpenChange })
+    )
+  );
+  await type(`${"a".repeat(59)}😀${"b".repeat(1000)}`);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  expect(document.querySelector('[role="status"]').textContent).toBe(
+    `No results found for "${"a".repeat(59)}😀…"`
+  );
+});
+
 function hit(url) {
   return { id: url, data: async () => ({ url, meta: {}, excerpt: "", sub_results: [] }) };
 }
