@@ -152,7 +152,7 @@ html {
     outline-offset: -2px;
   }
 
-  [aria-current] {
+  [aria-current]:not([aria-current="false"]) {
     text-decoration: underline 2px;
     text-underline-offset: 4px;
   }
