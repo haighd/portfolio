@@ -196,15 +196,17 @@ test.each([
   // The rest can't be reached, at all or with a keyboard
   ["reports", `${scrolls} p { overflow: hidden }`, 0],
   ["reports", scrolls, -1],
+  // Tab never leaves the search box
+  ["reports", scrolls, 0, "event.key === 'Tab' && event.preventDefault()"],
 ])(
-  "%s a search message with the style '%s' and tabindex %i",
-  async (verb, style, tabIndex) => {
+  "%s a search message with the style '%s', tabindex %i, and key handler %p",
+  async (verb, style, tabIndex, onKeyDown = "") => {
     // Like the site, the button does nothing at first
     const page = `<style>${style}</style><button>Search</button>
     <script>setTimeout(() => {
       document.querySelector("button").onclick = () => (search.hidden = false);
     }, 300)</script>
-    <input id="search" hidden role="combobox" oninput="message.textContent = 'No results found for ' + value">
+    <input id="search" hidden role="combobox" onkeydown="${onKeyDown}" oninput="message.textContent = 'No results found for ' + value">
     <p id="message" role="status" tabindex="${tabIndex}"></p>`;
     expect(await problemsIn(checkLongSearch, page)).toEqual(
       verb === "accepts"

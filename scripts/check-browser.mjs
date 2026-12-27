@@ -168,13 +168,27 @@ export async function checkLongSearch(browser, baseUrl) {
       return (
         text.left >= Math.max(box.left, 0) &&
         text.right <= Math.min(box.right, window.innerWidth) &&
-        box.bottom <= window.innerHeight &&
-        // The rest can be reached, also with a keyboard
-        /auto|scroll/.test(getComputedStyle(element).overflowY) &&
-        element.tabIndex === 0
+        box.bottom <= window.innerHeight
       );
     });
-    return fits ? [] : ["/: a long word is cut off in the search message"];
+    // A keyboard must reach the message, then scroll to its last line
+    const hasFocus = () =>
+      message.evaluate((element) => element === document.activeElement);
+    for (let tabs = 0; tabs < 5 && !(await hasFocus()); tabs++)
+      await page.keyboard.press("Tab");
+    await page.keyboard.press("End");
+    const showsEnd = await message.evaluate(async (element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      // Scrolling can take a moment
+      for (let tries = 0; tries < 20; tries++) {
+        const { bottom } = element.getBoundingClientRect();
+        if (range.getBoundingClientRect().bottom <= bottom) return true;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return false;
+    });
+    return fits && showsEnd ? [] : ["/: a long word is cut off in the search message"];
   } finally {
     await page.close();
   }
