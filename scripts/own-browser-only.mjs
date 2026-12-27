@@ -4,20 +4,23 @@
 
 // First, because it turns off Playwright's debug mode
 import "./check-browser.mjs";
-import { chromium } from "playwright-core";
+import { chromium, firefox, webkit } from "playwright-core";
 
-for (const method of ["launch", "launchServer", "launchPersistentContext"]) {
-  const start = chromium[method].bind(chromium);
-  chromium[method] = (...args) => {
-    const options = args.at(-1);
-    if (
-      options?.channel ||
-      options?.executablePath ||
-      options?.headless === false
-    )
-      throw new Error(
-        "Tests can start only Playwright's own Chromium, without a window"
-      );
-    return start(...args);
-  };
+for (const engine of [chromium, firefox, webkit]) {
+  for (const method of ["launch", "launchServer", "launchPersistentContext"]) {
+    const start = engine[method].bind(engine);
+    engine[method] = (...args) => {
+      const options = args.at(-1);
+      if (
+        engine !== chromium ||
+        options?.channel ||
+        options?.executablePath ||
+        options?.headless === false
+      )
+        throw new Error(
+          "Tests can start only Playwright's own Chromium, without a window"
+        );
+      return start(...args);
+    };
+  }
 }

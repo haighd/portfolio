@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
-import { chromium } from "playwright-core";
+import { chromium, firefox, webkit } from "playwright-core";
 import {
   checkLinkHover,
   checkPrintedCards,
@@ -28,6 +28,12 @@ test.each([
   }
 );
 
+test.each([firefox, webkit])("tests can't start other browsers", (engine) => {
+  expect(() => engine.launch({ args: "none" })).toThrow(
+    "only Playwright's own"
+  );
+});
+
 // In an empty folder no browser can start, and the error names the one it looked for
 test.each(["PWDEBUG", "npm_config_pwdebug"])(
   "ignores Playwright's debug mode from %s, which opens a window",
@@ -44,6 +50,7 @@ test.each(["PWDEBUG", "npm_config_pwdebug"])(
         env: {
           ...process.env,
           PWDEBUG: undefined,
+          SELENIUM_REMOTE_URL: undefined,
           [name]: "1",
           PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
         },
