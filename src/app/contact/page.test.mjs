@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getDocumentProxy } from "unpdf";
 import ContactPage from "./page";
 
 test("the Contact page offers the site's resume file", () => {
@@ -13,6 +14,18 @@ test("the Contact page offers the site's resume file", () => {
   expect(link).toContain(' download="Dan Haight - Resume.pdf"');
   expect(link).toEndWith("Download resume</a>");
   expect(existsSync(`${import.meta.dir}/../../../public${href}`)).toBe(true);
+});
+
+test("the resume file has a title, and links its contact details", async () => {
+  const file = `${import.meta.dir}/../../../public/static/dan-haight-resume.pdf`;
+  const pdf = await getDocumentProxy(new Uint8Array(readFileSync(file)));
+  expect((await pdf.getMetadata()).info.Title).toBe("Dan Haight - Resume");
+  const links = await (await pdf.getPage(1)).getAnnotations();
+  expect(links.map((link) => link.unsafeUrl)).toEqual([
+    "mailto:djhaight@gmail.com",
+    "https://linkedin.com/in/djhaight",
+    "https://danalytics.info",
+  ]);
 });
 
 test("the email card has a mail link, and a copy button beside it", () => {
