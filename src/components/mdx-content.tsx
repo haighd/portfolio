@@ -64,7 +64,7 @@ const components = {
   }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a
       href={href}
-      className="text-accent underline underline-offset-4 hover:text-accent/80"
+      className="text-accent underline underline-offset-4 hover:decoration-2"
       target={href?.startsWith("http") ? "_blank" : undefined}
       rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
       {...props}

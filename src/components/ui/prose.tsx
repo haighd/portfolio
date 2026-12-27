@@ -21,7 +21,7 @@ const Prose = React.forwardRef<HTMLDivElement, ProseProps>(
         "[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2",
         "[&_li]:text-muted-foreground [&_li]:leading-7",
         // Links
-        "[&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-accent/80",
+        "[&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:decoration-2",
         // Code
         "[&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm [&_code]:font-mono",
         "[&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-4 [&_pre]:overflow-x-auto",
