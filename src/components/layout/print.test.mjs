@@ -64,6 +64,7 @@ test("a project card prints on one page", () => {
   expect(classes).toContain("break-inside-avoid");
   // Side by side, two cards fit on page 1. Stacked, page 1 is half blank.
   // On small paper, such as A6, that cuts off the text, so those cards stay stacked.
+  expect(classes).toContain("flex-col");
   const wide = "print:min-[30rem]:";
   expect(classes).toContain(`${wide}flex-row-reverse`);
   const image = card.match(/<img [^>]*class="([^"]*)"/)[1].split(" ");
