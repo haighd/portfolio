@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import { chromium, firefox, webkit } from "playwright-core";
 import {
   checkLinkHover,
   checkLongSearch,
@@ -6,12 +7,64 @@ import {
   launchBrowser,
 } from "./check-browser.mjs";
 
-// Chrome can take longer than the default 5 seconds to start on a busy computer
+// The browser can take longer than the default 5 seconds to start on a busy computer
 setDefaultTimeout(30_000);
 
 let browser;
 beforeAll(async () => void (browser = await launchBrowser()));
 afterAll(() => browser?.close());
+
+// `own-browser-only.mjs` stops these before anything starts
+test.each([
+  ["launch", { channel: "not-a-browser" }],
+  ["launch", { executablePath: "/not-a-browser" }],
+  // The wrong type of `args` stops Playwright if the guard doesn't
+  ["launch", { headless: false, args: "none" }],
+  ["launchServer", { channel: "not-a-browser" }],
+  ["launchPersistentContext", "", { channel: "not-a-browser" }],
+])(
+  "tests can't start an installed or visible browser with %s",
+  (method, ...args) => {
+    expect(() => chromium[method](...args)).toThrow("only Playwright's own");
+  }
+);
+
+test.each([firefox, webkit])("tests can't start other browsers", (engine) => {
+  expect(() => engine.launch({ args: "none" })).toThrow(
+    "only Playwright's own"
+  );
+});
+
+// In an empty folder no browser can start, and the error names the one it looked for
+test.each([
+  // Debug mode opens a window
+  ["PWDEBUG", "1"],
+  ["npm_config_pwdebug", "1"],
+  // Selenium starts an installed Chrome
+  ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
+])(
+  "starts its own browser without a window, whatever %s says",
+  async (name, value) => {
+    const run = Bun.spawn(
+      [
+        process.execPath,
+        "-e",
+        `import { launchBrowser } from "./scripts/check-browser.mjs";
+        await launchBrowser().catch((error) => console.log(error.message));`,
+      ],
+      {
+        cwd: `${import.meta.dir}/..`,
+        env: {
+          ...process.env,
+          PWDEBUG: undefined,
+          [name]: value,
+          PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
+        },
+      }
+    );
+    expect(await new Response(run.stdout).text()).toContain("headless_shell");
+  }
+);
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {

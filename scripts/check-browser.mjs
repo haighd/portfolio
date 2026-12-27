@@ -1,12 +1,17 @@
 // Checks in a real browser what class names can't prove: whether a long search word
 // fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
-// Uses the installed Google Chrome, without a window. Nothing is downloaded.
+// Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
-import { chromium } from "playwright-core";
 import { getDocumentProxy } from "unpdf";
 
-export const launchBrowser = () => chromium.launch({ channel: "chrome" });
+// Debug mode opens windows. Playwright reads the setting once, while it loads.
+process.env.PWDEBUG = "0";
+// With this address, Playwright would start an installed Chrome through Selenium.
+delete process.env.SELENIUM_REMOTE_URL;
+const { chromium } = await import("playwright-core");
+
+export const launchBrowser = () => chromium.launch();
 
 async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);

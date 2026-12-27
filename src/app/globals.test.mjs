@@ -94,7 +94,7 @@ test("focused links don't hide under the sticky header", async () => {
   expect(output).toMatch(/^html \{\s*scroll-padding-top: 5rem;/m);
 });
 
-// Chrome can take longer than the default 5 seconds to start on a busy computer
+// The browser can take longer than the default 5 seconds to start on a busy computer
 setDefaultTimeout(30_000);
 
 let browser;

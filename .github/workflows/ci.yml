@@ -37,6 +37,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Install test browser
+        run: bun run setup:browser
+
       - name: Test
         run: bun run test
 
