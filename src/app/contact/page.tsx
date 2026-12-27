@@ -1,7 +1,8 @@
 import { Download, Github, Linkedin, Mail } from "lucide-react";
+import { CopyEmail } from "@/components/copy-email";
 import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
-import { pageMetadata } from "@/lib/utils";
+import { cn, pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Contact",
@@ -58,13 +59,18 @@ export default function ContactPage() {
           <div className="space-y-6">
             {contactMethods.map((method) => {
               const Icon = method.icon;
-              return (
+              const link = (
                 <a
                   key={method.name}
                   href={method.href}
                   target={method.external ? "_blank" : undefined}
                   rel={method.external ? "noopener noreferrer" : undefined}
-                  className="flex items-start gap-4 rounded-lg border border-border p-6 transition-colors hover:border-foreground/20 hover:bg-muted/50"
+                  className={cn(
+                    "flex items-start gap-4 rounded-lg border border-border p-6 transition-colors hover:border-foreground/20 hover:bg-muted/50",
+                    // Room for the copy button, under the address on phones
+                    method.name === "Email" &&
+                      "pb-20 sm:pb-6 sm:pr-36 noscript:pb-6 print:pb-6"
+                  )}
                 >
                   <div className="rounded-full bg-muted p-3">
                     <Icon
@@ -85,6 +91,17 @@ export default function ContactPage() {
                     <p className="mt-2 text-sm">{method.label}</p>
                   </div>
                 </a>
+              );
+              if (method.name !== "Email") return link;
+              // Beside the link, because a link can't contain a button
+              return (
+                <div key={method.name} className="relative">
+                  {link}
+                  <CopyEmail
+                    email={method.label}
+                    className="absolute bottom-6 left-21 sm:right-6 sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2"
+                  />
+                </div>
               );
             })}
           </div>
