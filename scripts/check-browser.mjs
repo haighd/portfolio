@@ -149,16 +149,23 @@ export async function checkLongSearch(browser, baseUrl) {
   const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
   try {
     await open(page, "/", baseUrl);
-    await page
-      .getByRole("button", { name: /search/i })
-      .first()
-      .click();
-    await page.getByRole("combobox").fill("zq".repeat(40));
+    const button = page.getByRole("button", { name: /search/i }).first();
+    const input = page.getByRole("combobox");
+    // A click does nothing until React has started, so try again
+    for (let tries = 0; tries < 20 && !(await input.isVisible()); tries++) {
+      await button.click();
+      await input.waitFor({ timeout: 500 }).catch(() => {});
+    }
+    await input.fill("zq".repeat(40));
     const message = page.getByRole("status").filter({ hasText: "zqzq" });
     await message.waitFor();
-    const fits = await message.evaluate(
-      (element) => element.scrollWidth <= element.clientWidth
-    );
+    const fits = await message.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const text = range.getBoundingClientRect();
+      const box = element.parentElement.getBoundingClientRect();
+      return text.left >= box.left && text.right <= box.right;
+    });
     return fits ? [] : ["/: a long word is cut off in the search message"];
   } finally {
     await page.close();
