@@ -56,6 +56,8 @@ const server = Bun.serve({
       html(`<meta property="og:image" content="/good?picture=1">`),
     "/picture-c": () =>
       html(`<meta property="og:image" content="/good?picture=2">`),
+    "/repeated-id": () =>
+      html(`<h2 id="a">1</h2><h3 id="a">2</h3><h2 id="b">3</h2><h2 id="">4</h2>`),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
   },
   fetch: () => new Response("Not found", { status: 404 }),
@@ -211,6 +213,15 @@ test("reports a page that reuses another page's preview picture", async () => {
       status: "same picture as /picture-a",
       foundOn: "/picture-b",
     },
+  ]);
+});
+
+test("reports sections that share an id or have an empty one", async () => {
+  const { dead } = await crawl(server.url, ["/repeated-id"]);
+
+  expect(dead).toEqual([
+    { path: "#a", status: "repeated id", foundOn: "/repeated-id" },
+    { path: "#", status: "empty id", foundOn: "/repeated-id" },
   ]);
 });
 

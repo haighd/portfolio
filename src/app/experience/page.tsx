@@ -4,7 +4,7 @@ import { Section } from "@/components/layout";
 import { Button } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { getExperiences } from "@/lib/content";
-import { pageMetadata } from "@/lib/utils";
+import { headingId, pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Experience",
@@ -68,7 +68,12 @@ export default async function ExperiencePage() {
                 {/* Content card */}
                 <div className="rounded-lg border border-border bg-background p-6">
                   <div className="mb-4">
-                    <h2 className="text-xl font-semibold">{experience.role}</h2>
+                    <h2
+                      id={headingId(`${experience.company} ${experience.role}`)}
+                      className="text-xl font-semibold"
+                    >
+                      {experience.role}
+                    </h2>
                     <p className="text-muted-foreground">
                       {experience.company} · {experience.location}
                     </p>
@@ -82,7 +87,13 @@ export default async function ExperiencePage() {
           </div>
         </div>
 
-        <h2 className="mt-16 text-3xl font-semibold tracking-tight">
+        {/* The page never says "degree", so add the word to the search index */}
+        <h2
+          id="education"
+          data-search-words="Degrees"
+          data-pagefind-index-attrs="data-search-words"
+          className="mt-16 text-3xl font-semibold tracking-tight"
+        >
           Education
         </h2>
         {/* Safari doesn't announce a list without bullets unless it has the role */}
@@ -107,7 +118,10 @@ export default async function ExperiencePage() {
 
       <Section className="border-t border-border bg-muted/30">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2
+            id="what-ive-built"
+            className="text-2xl font-semibold tracking-tight"
+          >
             See What I&apos;ve Built
           </h2>
           <p className="mt-4 text-muted-foreground">

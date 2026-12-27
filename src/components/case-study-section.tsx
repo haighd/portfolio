@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { headingId } from "@/lib/utils";
 
 interface CaseStudySectionProps {
   title: string;
@@ -9,7 +10,10 @@ interface CaseStudySectionProps {
 export function CaseStudySection({ title, content, icon }: CaseStudySectionProps) {
   return (
     <div>
-      <h3 className="flex items-center gap-2 text-lg font-semibold mb-2">
+      <h3
+        id={headingId(title)}
+        className="flex items-center gap-2 text-lg font-semibold mb-2"
+      >
         {icon && <span aria-hidden="true">{icon}</span>}
         {title}
       </h3>
