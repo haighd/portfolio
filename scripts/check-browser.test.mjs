@@ -17,22 +17,37 @@ afterAll(() => browser?.close());
 test.each([
   ["launch", { channel: "not-a-browser" }],
   ["launch", { executablePath: "/not-a-browser" }],
+  // The wrong type of `args` stops Playwright if the guard doesn't
+  ["launch", { headless: false, args: "none" }],
   ["launchServer", { channel: "not-a-browser" }],
   ["launchPersistentContext", "", { channel: "not-a-browser" }],
-])("tests can't start an installed browser with %s", (method, ...args) => {
-  expect(() => chromium[method](...args)).toThrow("only Playwright's own");
-});
-
-test("doesn't open the window that Playwright's debug mode asks for", () => {
-  const before = process.env.PWDEBUG;
-  process.env.PWDEBUG = "1";
-  try {
-    expect(() => launchBrowser()).toThrow("without PWDEBUG");
-  } finally {
-    if (before === undefined) delete process.env.PWDEBUG;
-    else process.env.PWDEBUG = before;
+])(
+  "tests can't start an installed or visible browser with %s",
+  (method, ...args) => {
+    expect(() => chromium[method](...args)).toThrow("only Playwright's own");
   }
-});
+);
+
+// In an empty folder no browser can start, and the error names the one it looked for
+test.each(["PWDEBUG", "npm_config_pwdebug"])(
+  "ignores Playwright's debug mode from %s, which opens a window",
+  async (name) => {
+    const { PWDEBUG, ...env } = process.env;
+    const run = Bun.spawn(
+      [
+        process.execPath,
+        "-e",
+        `import { launchBrowser } from "./scripts/check-browser.mjs";
+        await launchBrowser().catch((error) => console.log(error.message));`,
+      ],
+      {
+        cwd: `${import.meta.dir}/..`,
+        env: { ...env, [name]: "1", PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder" },
+      }
+    );
+    expect(await new Response(run.stdout).text()).toContain("headless_shell");
+  }
+);
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {

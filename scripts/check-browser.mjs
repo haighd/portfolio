@@ -2,14 +2,13 @@
 // and whether links in long text keep their color under the mouse.
 // Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
-import { chromium } from "playwright-core";
 import { getDocumentProxy } from "unpdf";
 
-export function launchBrowser() {
-  // Playwright's debug mode opens a window, whatever the options say
-  if (process.env.PWDEBUG) throw new Error("Run this without PWDEBUG");
-  return chromium.launch();
-}
+// Debug mode opens windows. Playwright reads the setting once, while it loads.
+process.env.PWDEBUG = "0";
+const { chromium } = await import("playwright-core");
+
+export const launchBrowser = () => chromium.launch();
 
 async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);
