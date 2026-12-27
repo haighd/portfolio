@@ -26,16 +26,17 @@ export function pictureUrl(title: string): string {
 }
 
 // Names that a capital first letter doesn't get right
-const tagNames: Record<string, string> = {
-  mdx: "MDX",
-  nextjs: "Next.js",
-  tailwindcss: "Tailwind CSS",
-  typescript: "TypeScript",
-};
+const tagNames = new Map([
+  ["mdx", "MDX"],
+  ["nextjs", "Next.js"],
+  ["tailwindcss", "Tailwind CSS"],
+  ["typescript", "TypeScript"],
+]);
 
 export function capitalizeTag(tag: string): string {
   return (
-    tagNames[tag.toLowerCase()] ?? tag.charAt(0).toUpperCase() + tag.slice(1)
+    tagNames.get(tag.toLowerCase()) ??
+    tag.charAt(0).toUpperCase() + tag.slice(1)
   );
 }
 

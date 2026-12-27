@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
       destination: "/projects",
       permanent: true,
     },
+    // Saved link previews still ask for these pictures under their old names
+    {
+      source: "/api/og/posts-tagged-nextjs.png",
+      destination: "/api/og/posts-tagged-next-js.png",
+      permanent: true,
+    },
+    {
+      source: "/api/og/posts-tagged-tailwindcss.png",
+      destination: "/api/og/posts-tagged-tailwind-css.png",
+      permanent: true,
+    },
     // Not permanent, so these can become real pages later
     {
       source: "/resume",
