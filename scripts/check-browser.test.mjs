@@ -185,12 +185,14 @@ test.each([checkPrintedCards, checkLinkHover])(
 );
 
 const scrolls =
-  "p { max-height: 80px; overflow: auto; overflow-wrap: anywhere }";
+  "p { margin: 0; max-height: 80px; overflow: auto; overflow-wrap: anywhere }";
 test.each([
   ["accepts", scrolls, 0],
   ["reports", "p { max-height: 80px; overflow: auto }", 0],
   ["reports", `${scrolls} p { width: max-content }`, 0],
   ["reports", `${scrolls} body { width: max-content }`, 0],
+  // Narrower than one letter
+  ["reports", `${scrolls} p { width: 5px }`, 0],
   // Runs off the bottom of the screen
   ["reports", `${scrolls} p { max-height: none }`, 0],
   // The rest can't be reached, at all or with a keyboard

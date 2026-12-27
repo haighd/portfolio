@@ -145,10 +145,12 @@ export async function checkLinkHover(browser, baseUrl) {
 }
 
 // "No results found" repeats what was typed, and one long word has nowhere to break.
-// The screen is as small as a phone's at a high zoom level.
+// The screen is as small as a sideways phone's at a high zoom level, with large text.
 export async function checkLongSearch(browser, baseUrl) {
-  const page = await browser.newPage({ viewport: { width: 320, height: 240 } });
+  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   try {
+    const devTools = await page.context().newCDPSession(page);
+    await devTools.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
     await open(page, "/", baseUrl);
     const button = page.getByRole("button", { name: /search/i }).first();
     const input = page.getByRole("combobox");
@@ -164,10 +166,11 @@ export async function checkLongSearch(browser, baseUrl) {
       const range = document.createRange();
       range.selectNodeContents(element);
       const text = range.getBoundingClientRect();
+      const own = element.getBoundingClientRect();
       const box = element.parentElement.getBoundingClientRect();
       return (
-        text.left >= Math.max(box.left, 0) &&
-        text.right <= Math.min(box.right, window.innerWidth) &&
+        text.left >= Math.max(own.left, box.left, 0) &&
+        text.right <= Math.min(own.right, box.right, window.innerWidth) &&
         box.bottom <= window.innerHeight
       );
     });
@@ -182,8 +185,9 @@ export async function checkLongSearch(browser, baseUrl) {
       range.selectNodeContents(element);
       // Scrolling can take a moment
       for (let tries = 0; tries < 20; tries++) {
-        const { bottom } = element.getBoundingClientRect();
-        if (range.getBoundingClientRect().bottom <= bottom) return true;
+        const { top, bottom } = element.getBoundingClientRect();
+        const end = range.getBoundingClientRect().bottom;
+        if (end > top && end <= bottom) return true;
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       return false;
