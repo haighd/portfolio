@@ -6,6 +6,8 @@ import { getDocumentProxy } from "unpdf";
 
 // Debug mode opens windows. Playwright reads the setting once, while it loads.
 process.env.PWDEBUG = "0";
+// With this address, Playwright would start an installed Chrome through Selenium.
+delete process.env.SELENIUM_REMOTE_URL;
 const { chromium } = await import("playwright-core");
 
 export const launchBrowser = () => chromium.launch();

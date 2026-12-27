@@ -35,9 +35,15 @@ test.each([firefox, webkit])("tests can't start other browsers", (engine) => {
 });
 
 // In an empty folder no browser can start, and the error names the one it looked for
-test.each(["PWDEBUG", "npm_config_pwdebug"])(
-  "ignores Playwright's debug mode from %s, which opens a window",
-  async (name) => {
+test.each([
+  // Debug mode opens a window
+  ["PWDEBUG", "1"],
+  ["npm_config_pwdebug", "1"],
+  // Selenium starts an installed Chrome
+  ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
+])(
+  "starts its own browser without a window, whatever %s says",
+  async (name, value) => {
     const run = Bun.spawn(
       [
         process.execPath,
@@ -50,8 +56,7 @@ test.each(["PWDEBUG", "npm_config_pwdebug"])(
         env: {
           ...process.env,
           PWDEBUG: undefined,
-          SELENIUM_REMOTE_URL: undefined,
-          [name]: "1",
+          [name]: value,
           PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
         },
       }
