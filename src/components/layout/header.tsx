@@ -20,6 +20,12 @@ const navigation = [
   { name: "Contact", href: "/contact" },
 ];
 
+/** "page" for the open page, "true" for the section that a post or project is in */
+function currentMark(pathname: string, href: string) {
+  if (pathname === href) return "page";
+  return pathname?.startsWith(`${href}/`) ? "true" : undefined;
+}
+
 export function Header() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -119,10 +125,10 @@ export function Header() {
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    aria-current={pathname === item.href ? "page" : undefined}
+                    aria-current={currentMark(pathname, item.href)}
                     className={cn(
                       "hover:text-foreground text-sm transition-colors",
-                      pathname === item.href
+                      currentMark(pathname, item.href)
                         ? "text-foreground"
                         : "text-muted-foreground"
                     )}
@@ -170,10 +176,10 @@ export function Header() {
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    aria-current={pathname === item.href ? "page" : undefined}
+                    aria-current={currentMark(pathname, item.href)}
                     className={cn(
                       "hover:bg-muted block rounded-md px-3 py-2.5 text-base transition-colors",
-                      pathname === item.href
+                      currentMark(pathname, item.href)
                         ? "bg-muted text-foreground"
                         : "text-muted-foreground"
                     )}

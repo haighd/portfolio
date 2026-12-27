@@ -223,3 +223,32 @@ test("Tab moves through every control in search and stays there", async () => {
   dialog.focus();
   expect(pressTab(true) === close).toBe(true);
 });
+
+test.each([
+  ["/blog", "/blog", "page"],
+  ["/blog/building-my-portfolio", "/blog", "true"],
+  ["/blog/tags/nextjs", "/blog", "true"],
+  ["/projects/parcel", "/projects", "true"],
+  ["/blogging", undefined, undefined],
+])("on %s, both menus mark %s", async (path, href, mark) => {
+  await act(async () => root.render(null));
+  await visit(path);
+  await act(async () => menuButton().click());
+
+  const lists = document.querySelectorAll("header ul");
+  expect(lists.length).toBe(2);
+  for (const list of lists) {
+    const marked = [...list.querySelectorAll("a")].filter(
+      (link) =>
+        link.hasAttribute("aria-current") ||
+        link.classList.contains("text-foreground")
+    );
+    expect(
+      marked.map((link) => [
+        link.getAttribute("href"),
+        link.getAttribute("aria-current"),
+        link.classList.contains("text-foreground"),
+      ])
+    ).toEqual(href ? [[href, mark, true]] : []);
+  }
+});
