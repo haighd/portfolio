@@ -1,6 +1,6 @@
-// Checks in a real browser what class names can't prove: how project cards print,
-// whether links in long text keep their color under the mouse,
-// and whether a long search word fits in the search box.
+// Checks in a real browser what class names can't prove: whether a long search word
+// fits in the search box, how project cards print,
+// and whether links in long text keep their color under the mouse.
 // Uses the installed Google Chrome, without a window. Nothing is downloaded.
 
 import { chromium } from "playwright-core";
