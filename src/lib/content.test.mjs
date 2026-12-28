@@ -1,8 +1,14 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
-import { blog } from "#site/content";
+import { afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
 import { getRelatedPosts } from "./content";
 
-const published = [...blog];
+let blog;
+let published;
+// Loaded here, so that a name filter can skip this file before Velite has run
+beforeAll(async () => {
+  ({ blog } = await import("#site/content"));
+  published = [...blog];
+});
+
 const usePosts = (...posts) => blog.splice(0, blog.length, ...posts);
 const post = (slug, publishedDate, tags) => ({ slug, publishedDate, tags });
 const related = async (...args) =>
