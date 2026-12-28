@@ -78,7 +78,7 @@ export default function ContactPage() {
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 wrap-anywhere">
                     <h2 className="font-semibold">
                       {method.name}
                       {method.external && (
