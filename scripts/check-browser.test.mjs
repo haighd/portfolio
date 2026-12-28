@@ -355,6 +355,13 @@ test("reports a result link that stops too far down", async () => {
   ]);
 });
 
+test("reports a result link without a matching role", async () => {
+  const body = '<a href="/experience#gone">Result</a>';
+  expect(await problemsIn(checkResultLinks, body)).toEqual([
+    "/: /experience#gone has no matching role",
+  ]);
+});
+
 test("reports a result link that the Tab key can't reach", async () => {
   const body = '<a href="/experience#role" tabindex="-1">Result</a>';
   expect(await problemsIn(checkResultLinks, body)).toEqual([

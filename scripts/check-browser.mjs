@@ -264,12 +264,14 @@ export async function checkResultLinks(browser, baseUrl) {
           await wait();
         } while (scrollY !== before);
         const role = document.getElementById(location.hash.slice(1));
+        if (!role) return null;
         const { scrollPaddingTop } = getComputedStyle(document.documentElement);
         return Math.round(
           role.getBoundingClientRect().top - (parseFloat(scrollPaddingTop) || 0)
         );
       });
-      if (Math.abs(off) > 1)
+      if (off === null) problems.push(`/: ${href} has no matching role`);
+      else if (Math.abs(off) > 1)
         problems.push(`/: ${href} stops ${off}px away from its role`);
     } finally {
       await page.close();
