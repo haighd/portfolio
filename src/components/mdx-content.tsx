@@ -127,7 +127,8 @@ const components = {
       className="border-b border-border py-2 pr-4 align-bottom font-semibold last:pr-0"
       {...props}
     >
-      {children}
+      {/* Without the space, the search index joins neighboring headings */}
+      {children}{" "}
     </th>
   ),
   td: ({

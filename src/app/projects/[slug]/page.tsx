@@ -93,7 +93,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 View on GitHub
               </a>
             </Button>
-          ) : null}
+          ) : null}{" "}
           {project.liveUrl && (
             <Button variant="outline" asChild>
               <a

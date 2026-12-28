@@ -1,7 +1,7 @@
 // Checks in a real browser what class names can't prove: whether a long search word
 // fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
-// It also checks where the home page's result links land, and that box sizes in tables stay on one line.
+// It also checks where the home page's result links land, and that box sizes stay on one line.
 // Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
 import { getDocumentProxy } from "unpdf";
@@ -299,7 +299,7 @@ export async function checkResultLinks(browser, baseUrl) {
   return problems;
 }
 
-// A size such as "14 x 12 x 8" in a table is hard to read when it's split over two lines.
+// A size such as "14 x 12 x 8" is hard to read when it's split over two lines.
 export async function checkBoxSizes(browser, baseUrl) {
   const path = "/blog/fewest-box-sizes";
   const problems = [];
@@ -311,16 +311,21 @@ export async function checkBoxSizes(browser, baseUrl) {
       const { sizes, split, scrolls } = await page.evaluate(() => {
         const sizes = [];
         const split = [];
-        for (const cell of document.querySelectorAll("main :is(td, th)")) {
-          // A cell with bold text or a link has more than one text node
+        for (const block of document.querySelectorAll(
+          "main :is(td, th, p, li)"
+        )) {
+          // A block with bold text or a link has more than one text node
           const find = (offset) => {
-            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            const texts = document.createTreeWalker(
+              block,
+              NodeFilter.SHOW_TEXT
+            );
             let text = texts.nextNode();
             for (; offset >= text.length; text = texts.nextNode())
               offset -= text.length;
             return [text, offset];
           };
-          for (const { 0: size, index } of cell.textContent.matchAll(
+          for (const { 0: size, index } of block.textContent.matchAll(
             /\d+\sx\s\d+\sx\s\d+/g
           )) {
             const range = document.createRange();

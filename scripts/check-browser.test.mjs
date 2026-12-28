@@ -430,6 +430,17 @@ test("reports a box size that is split", async () => {
   ]);
 });
 
+test.each(["p", "li"])(
+  "reports a split box size in running text: %s",
+  async (tag) => {
+    const text = `<${tag} style="width: 90px">An 18 x 16 x 8 inch box</${tag}>`;
+    expect(await problemsIn(checkBoxSizes, text)).toEqual([
+      `${post}: "18 x 16 x 8" is split at 320px`,
+      `${post}: "18 x 16 x 8" is split at 390px`,
+    ]);
+  }
+);
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);

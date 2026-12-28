@@ -125,7 +125,7 @@ export default function ContactPage() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 Send an Email
               </a>
-            </Button>
+            </Button>{" "}
             <Button variant="outline" asChild size="lg">
               <a
                 href="/static/dan-haight-resume.pdf"
