@@ -23,7 +23,7 @@ const results = [
   },
   {
     result: "32 improvement projects worth $50.2 million",
-    context: "Led 10+ Black Belts and project managers at UnitedHealth Group",
+    context: "Led 10+ Black Belts, project managers, and program managers at UnitedHealth Group",
     years: "2018 to 2019",
     role: "unitedhealth-group-associate-director-business-transformation-and-process-optimization",
   },

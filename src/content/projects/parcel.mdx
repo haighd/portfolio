@@ -10,7 +10,7 @@ liveUrl: "https://parcel.danalytics.info"
 liveNote: "No shipment data? In the demo, select “Load demo shipment data.”"
 image: "/static/images/projects/parcel.webp"
 challenge: "Distribution centers stock dozens of overpack box sizes. To choose the set that keeps waste, cost, and inventory complexity lowest, you have to test thousands of past shipments against the boxes you're considering. That's too much for a spreadsheet."
-approach: "Built an interactive simulation tool using R Shiny and the golem framework. Users upload shipment data from any ERP system, map columns via drag-and-drop, define candidate overpack boxes with real corrugated flute thickness options, and run 3D bin-packing simulations to evaluate fit rates across their shipment history."
+approach: "Built an interactive simulation tool using R Shiny and the golem framework. Users upload shipment data from any ERP system, map columns via drag-and-drop, define candidate overpack boxes with real corrugated flute thickness options, and run 3D bin-packing simulations to see which items fit across their shipment history."
 impact: "Enabled CI analysts to run what-if scenarios in minutes instead of weeks, comparing box configurations against actual shipment data. The simulator shows which items won't fit (candidates for free-case shipping) and helps teams find the smallest set of box SKUs that covers an acceptable volume of shipments."
 learnings: "Every ERP exports different column names. Letting people drag and drop to match their columns meant they didn't need a fixed file template. Building with golem's module system kept the reactive logic manageable across file upload, column mapping, box configuration, and simulation stages."
 ---
@@ -24,7 +24,7 @@ A simulator for continuous improvement analysts at distribution centers. Parcel 
 - **ERP-Agnostic Upload**: Accepts CSV, TSV, XLSX, and XLS files from any warehouse management system
 - **Drag-and-Drop Column Mapping**: Flexible field assignment for order ID, dimensions, weight, and quantity
 - **Box Configuration**: Define candidate overpack sizes with corrugated flute thickness options (A, B, C, E, F, or none)
-- **Bin-Packing Simulation**: 3D packing algorithm evaluates fit rates across all shipments
+- **Bin-Packing Simulation**: 3D packing algorithm shows which items fit, and in which box, across all shipments
 - **Results Analysis**: Identifies unfitted items for free-case shipping decisions
 
 ## Technical Highlights
