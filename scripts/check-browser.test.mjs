@@ -430,6 +430,47 @@ test("reports a box size that is split", async () => {
   ]);
 });
 
+test.each(["p", "li"])(
+  "reports a split box size in running text: %s",
+  async (tag) => {
+    const text = `<${tag} style="width: 90px">An 18 x 16 x 8 inch box</${tag}>`;
+    expect(await problemsIn(checkBoxSizes, text)).toEqual([
+      `${post}: "18 x 16 x 8" is split at 320px`,
+      `${post}: "18 x 16 x 8" is split at 390px`,
+    ]);
+  }
+);
+
+test("doesn't join numbers from separate paragraphs into a box size", async () => {
+  const kept = "<p>8&nbsp;x&nbsp;6&nbsp;x&nbsp;4</p>";
+  const text = `<ul><li><p>Choose 18 x 16 x </p><p>8 orders</p>${kept}</li></ul>`;
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([]);
+});
+
+test("reports a split box size once when its list item has paragraphs", async () => {
+  const text = `<ul><li><p style="width: 90px">An 18 x 16 x 8 inch box</p></li></ul>`;
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([
+    `${post}: "18 x 16 x 8" is split at 320px`,
+    `${post}: "18 x 16 x 8" is split at 390px`,
+  ]);
+});
+
+test("reports a box size with a line break in it", async () => {
+  const text = "<p>18 x 16 x<br />8</p>";
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([
+    `${post}: "18 x 16 x8" is split at 320px`,
+    `${post}: "18 x 16 x8" is split at 390px`,
+  ]);
+});
+
+test("reports a split box size that has an inline block in it", async () => {
+  const cell = '18 x 16 x <span style="display: inline-block">8</span>';
+  expect(await problemsIn(checkBoxSizes, sizes(cell))).toEqual([
+    `${post}: "18 x 16 x 8" is split at 320px`,
+    `${post}: "18 x 16 x 8" is split at 390px`,
+  ]);
+});
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);

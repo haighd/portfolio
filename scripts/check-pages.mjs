@@ -1,9 +1,11 @@
 // Crawls the built site and fails when an internal link, image, or asset is dead,
+// when words run together in the search index,
 // when the home page is missing a security header, when `www` doesn't redirect,
 // when an unknown address doesn't return the 404 page, or when a check in
 // check-browser.mjs fails.
 // Run `bun run build` first. External links are never requested.
 
+import { decodeHTML } from "entities";
 import { checkInBrowser } from "./check-browser.mjs";
 
 const SITE_URL = "https://danalytics.info";
@@ -15,6 +17,61 @@ const SECURITY_HEADERS = [
   "Referrer-Policy",
 ];
 
+// How Pagefind reads a page: it separates words at these tags,
+const SEPARATORS = /^(h[1-6]|p|td|div|ul|li|article|section|br)$/;
+// leaves these and what pagefind.yml excludes out,
+const NOT_INDEXED =
+  /^(svg|script|style|noscript|template|form|label|iframe|nav|footer)$/;
+// and joins the text around every other tag. Inside a word, these are fine.
+const FORMATTING = /^(em|strong|b|i|code|sup|sub)$/;
+
+// Finds words that only a tag separates, such as "Group<span>2018", because
+// search results show them as one word.
+export function joinedWords(html) {
+  const joined = [];
+  let text = "";
+  let atTag = false;
+  let skipping = false;
+  const passTag = (name) => {
+    if (SEPARATORS.test(name)) text = "";
+    else if (!FORMATTING.test(name)) atTag = true;
+  };
+  new HTMLRewriter()
+    .on("main *", {
+      element: (element) => {
+        if (skipping) return;
+        const name = element.tagName;
+        const excluded =
+          NOT_INDEXED.test(name) ||
+          element.hasAttribute("data-pagefind-ignore") ||
+          /(^|\s)sr-only(\s|$)/.test(element.getAttribute("class") ?? "");
+        // Pagefind joins the text around an excluded tag, even a <div>
+        if (excluded) atTag = true;
+        else passTag(name);
+        if (!element.canHaveContent) return;
+        skipping = excluded;
+        element.onEndTag(() => {
+          skipping = false;
+          if (!excluded) passTag(name);
+        });
+      },
+    })
+    .on("main", {
+      text: (chunk) => {
+        // Pagefind reads "&eacute;" as the letter it stands for
+        const next = decodeHTML(chunk.text);
+        if (skipping || !next) return;
+        const before = text.match(/[\p{L}\p{N}]+$/u);
+        const after = next.match(/^[\p{L}\p{N}]+/u);
+        if (atTag && before && after) joined.push(`${before[0]}|${after[0]}`);
+        text = next;
+        atTag = false;
+      },
+    })
+    .transform(html);
+  return joined;
+}
+
 async function extractUrls(response) {
   const type = response.headers.get("content-type") ?? "";
   const urls = [];
@@ -22,6 +79,7 @@ async function extractUrls(response) {
   let canonicalUrl;
   let sharedImage;
   const ids = [];
+  let joined = [];
 
   if (type.includes("xml") && !type.includes("svg")) {
     const body = await response.text();
@@ -29,6 +87,8 @@ async function extractUrls(response) {
       urls.push(match[1]);
     }
   } else if (type.includes("html")) {
+    const html = await response.text();
+    joined = joinedWords(html);
     const collect = (attribute) => ({
       element: (element) => {
         const value = element.getAttribute(attribute);
@@ -61,7 +121,7 @@ async function extractUrls(response) {
           sharedUrl = element.getAttribute("content");
         },
       })
-      .transform(await response.text());
+      .transform(html);
   } else {
     await response.body?.cancel();
   }
@@ -71,6 +131,7 @@ async function extractUrls(response) {
     sharedUrl,
     canonicalUrl,
     sharedImage: sharedImage?.replaceAll("&amp;", "&"),
+    joined,
     repeatedIds: new Set(ids.filter((id, i) => !id || ids.indexOf(id) !== i)),
   };
 }
@@ -128,9 +189,18 @@ export async function crawl(baseUrl, startPaths = START_PATHS) {
       } else if (response.status !== 200) {
         dead.push({ path, status: response.status, foundOn: page });
       } else {
-        const { urls, sharedUrl, canonicalUrl, sharedImage, repeatedIds } =
-          await extractUrls(response);
+        const {
+          urls,
+          sharedUrl,
+          canonicalUrl,
+          sharedImage,
+          joined,
+          repeatedIds,
+        } = await extractUrls(response);
         for (const link of urls) enqueue(link, path);
+        for (const words of joined) {
+          dead.push({ path: words, status: "joined words", foundOn: path });
+        }
         // Search results open a section by its id, so each id needs one owner.
         for (const id of repeatedIds) {
           dead.push({

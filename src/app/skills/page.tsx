@@ -218,7 +218,7 @@ export default async function SkillsPage() {
       <div className="mt-6 flex flex-wrap gap-x-6">
         <Link href="/experience" className={textLink}>
           See my full experience
-        </Link>
+        </Link>{" "}
         <a
           href="/static/dan-haight-resume.pdf"
           download="Dan Haight - Resume.pdf"

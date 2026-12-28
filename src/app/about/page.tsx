@@ -85,7 +85,7 @@ export default async function AboutPage() {
                   View Experience
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-              </Button>
+              </Button>{" "}
               <Button variant="outline" asChild>
                 <Link href="/projects">See Projects</Link>
               </Button>

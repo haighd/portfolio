@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
-import { crawl, showsNotFound } from "./check-pages.mjs";
+import { crawl, joinedWords, showsNotFound } from "./check-pages.mjs";
 
 const html = (body) =>
   new Response(body, { headers: { "Content-Type": "text/html" } });
@@ -58,6 +58,7 @@ const server = Bun.serve({
       html(`<meta property="og:image" content="/good?picture=2">`),
     "/repeated-id": () =>
       html(`<h2 id="a">1</h2><h3 id="a">2</h3><h2 id="b">3</h2><h2 id="">4</h2>`),
+    "/joined": () => html(`<main><p>Group<span>2018</span></p></main>`),
     "/good": () => html(`<a href="#top">top</a><a href="/good?x=1">self</a>`),
   },
   fetch: () => new Response("Not found", { status: 404 }),
@@ -223,6 +224,37 @@ test("reports sections that share an id or have an empty one", async () => {
     { path: "#a", status: "repeated id", foundOn: "/repeated-id" },
     { path: "#", status: "empty id", foundOn: "/repeated-id" },
   ]);
+});
+
+test("reports words that run together in the search index", async () => {
+  const { dead } = await crawl(server.url, ["/joined"]);
+
+  expect(dead).toEqual([
+    { path: "Group|2018", status: "joined words", foundOn: "/joined" },
+  ]);
+});
+
+test.each([
+  ["<a>Download resume</a><a>Get in touch</a>", ["resume|Get"]],
+  ["<a>Download resume</a> <a>Get in touch</a>", []],
+  ["<span><time>28, 2026</time></span><span><svg><path /></svg><span>5<!-- --> min</span></span>", ["2026|5"]],
+  ["<table><tr><th>Pair</th><th>Orders</th></tr></table>", ["Pair|Orders"]],
+  ["<table><tr><th>Pair </th><th>Orders </th></tr></table>", []],
+  ["<table><tr><td>Pair</td><td>Orders</td></tr></table>", []],
+  ["<p>One</p><p>Two</p><a><div>Three</div></a><a><div>Four</div></a>", []],
+  ["One<br>Two", []],
+  ["<a>One</a><source><hr>Two", ["One|Two"]],
+  ["<strong>Type</strong>Script and <code>box</code>es", []],
+  ['<a>GitHub<span class="sr-only">opens</span></a><a>Demo</a>', ["GitHub|Demo"]],
+  ["<div data-pagefind-ignore><a>One</a><a>Two</a></div>", []],
+  ["<span>One</span><div data-pagefind-ignore>Hidden</div><span>Two</span>", ["One|Two"]],
+  ["One<strong data-pagefind-ignore>Hidden</strong>Two", ["One|Two"]],
+  ["<span>One </span><nav><p>Hidden</p></nav><span>Two</span>", []],
+  ["Caf&eacute;<span>Menu</span>", ["Café|Menu"]],
+  ["<span>One</span><span>&#201;t&eacute;</span>", ["One|Été"]],
+  ["<span>One&nbsp;</span><span>Two</span><span>&amp;</span>", []],
+])("knows which words the search index joins: %s", (content, joined) => {
+  expect(joinedWords(`<main>${content}</main>`)).toEqual(joined);
 });
 
 test("passes when every internal link works", async () => {

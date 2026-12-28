@@ -89,7 +89,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <time dateTime={post.publishedDate}>
               {formatDate(post.publishedDate)}
             </time>
-          </span>
+          </span>{" "}
           {post.updatedDate && (
             <span>
               Updated{" "}
@@ -97,7 +97,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 {formatDate(post.updatedDate)}
               </time>
             </span>
-          )}
+          )}{" "}
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" aria-hidden="true" />
             <span>{post.readingTime} min read</span>

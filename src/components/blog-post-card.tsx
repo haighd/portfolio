@@ -26,7 +26,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
             <time dateTime={post.publishedDate}>
               {formatDate(post.publishedDate)}
             </time>
-          </span>
+          </span>{" "}
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" aria-hidden="true" />
             <span>{post.readingTime} min read</span>

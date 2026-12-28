@@ -92,7 +92,7 @@ export default async function HomePage() {
                   <Download className="h-4 w-4" aria-hidden="true" />
                   Download resume
                 </a>
-              </Button>
+              </Button>{" "}
               <Button variant="outline" asChild className="h-12 px-6 text-base">
                 <Link href="/contact">Get in touch</Link>
               </Button>
@@ -129,7 +129,7 @@ export default async function HomePage() {
                 </Link>
               </p>
               <p className="text-muted-foreground">
-                {item.context}
+                {item.context}{" "}
                 <span className="block">{item.years}</span>
               </p>
             </li>
@@ -166,7 +166,7 @@ export default async function HomePage() {
                 >
                   Project details
                   <span className="sr-only">: {project.title}</span>
-                </Link>
+                </Link>{" "}
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}

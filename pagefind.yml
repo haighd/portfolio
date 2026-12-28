@@ -4,7 +4,7 @@
 # Only index the main content area
 root_selector: "main"
 
-# Exclude non-content elements
+# Exclude non-content elements. joinedWords in scripts/check-pages.mjs repeats this list.
 exclude_selectors:
   - "nav"
   - "footer"

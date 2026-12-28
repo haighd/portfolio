@@ -1,7 +1,7 @@
 // Checks in a real browser what class names can't prove: whether a long search word
 // fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
-// It also checks where the home page's result links land, and that box sizes in tables stay on one line.
+// It also checks where the home page's result links land, and that box sizes stay on one line.
 // Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
 import { getDocumentProxy } from "unpdf";
@@ -299,7 +299,7 @@ export async function checkResultLinks(browser, baseUrl) {
   return problems;
 }
 
-// A size such as "14 x 12 x 8" in a table is hard to read when it's split over two lines.
+// A size such as "14 x 12 x 8" is hard to read when it's split over two lines.
 export async function checkBoxSizes(browser, baseUrl) {
   const path = "/blog/fewest-box-sizes";
   const problems = [];
@@ -311,24 +311,39 @@ export async function checkBoxSizes(browser, baseUrl) {
       const { sizes, split, scrolls } = await page.evaluate(() => {
         const sizes = [];
         const split = [];
-        for (const cell of document.querySelectorAll("main :is(td, th)")) {
-          // A cell with bold text or a link has more than one text node
+        // Text in the same block, such as a paragraph, reads as one line of text,
+        // even when bold text or a link divides it into more than one text node.
+        const blocks = [];
+        const walker = document.createTreeWalker(
+          document.querySelector("main"),
+          NodeFilter.SHOW_TEXT
+        );
+        let lastBlock;
+        while (walker.nextNode()) {
+          let block = walker.currentNode.parentElement;
+          while (getComputedStyle(block).display.startsWith("inline"))
+            block = block.parentElement;
+          if (block !== lastBlock) blocks.push([]);
+          blocks.at(-1).push(walker.currentNode);
+          lastBlock = block;
+        }
+        for (const texts of blocks) {
           const find = (offset) => {
-            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-            let text = texts.nextNode();
-            for (; offset >= text.length; text = texts.nextNode())
-              offset -= text.length;
-            return [text, offset];
+            let i = 0;
+            for (; offset >= texts[i].length; i++) offset -= texts[i].length;
+            return [texts[i], offset];
           };
-          for (const { 0: size, index } of cell.textContent.matchAll(
-            /\d+\sx\s\d+\sx\s\d+/g
+          const blockText = texts.map((text) => text.data).join("");
+          for (const { 0: size, index } of blockText.matchAll(
+            /\d+\s*x\s*\d+\s*x\s*\d+/g
           )) {
             const range = document.createRange();
             const [last, offset] = find(index + size.length - 1);
             range.setStart(...find(index));
             range.setEnd(last, offset + 1);
-            sizes.push(size);
             const [first, ...others] = range.getClientRects();
+            if (!first) continue; // Hidden text
+            sizes.push(size);
             const middle = (first.top + first.bottom) / 2;
             if (others.some(({ top }) => top > middle))
               split.push(size.replace(/\s/g, " "));
