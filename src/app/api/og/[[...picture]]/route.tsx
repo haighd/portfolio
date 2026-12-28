@@ -20,6 +20,7 @@ const PAGE_TITLES = [
   "Blog",
   "Contact",
   "Experience",
+  "Leading a $50.2 Million Improvement Portfolio",
   "Now",
   "Projects",
   "Skills & Certifications",
