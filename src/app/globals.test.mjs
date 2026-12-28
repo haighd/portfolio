@@ -1,7 +1,9 @@
+import { createElement } from "react";
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { compile } from "tailwindcss";
 import { launchBrowser } from "../../scripts/check-browser.mjs";
+import { CardTitle } from "../components/ui/card";
 import { badgeVariants } from "../components/ui/badge";
 import ProjectsPage from "./projects/page";
 import SkillsPage from "./skills/page";
@@ -103,6 +105,26 @@ setDefaultTimeout(30_000);
 let browser;
 beforeAll(async () => void (browser = await launchBrowser()));
 afterAll(() => browser?.close());
+
+test("a card title that wraps has room between its lines", async () => {
+  const html = renderToStaticMarkup(
+    createElement(CardTitle, null, "Two lines")
+  );
+  const css = await buildStyles(html.match(/[^\s"]+/g));
+  const page = await browser.newPage();
+  try {
+    await page.setContent(
+      `<!doctype html><style>${css}</style><main style="width: 1px">${html}</main>`
+    );
+    const lineHeight = await page.locator("h3").evaluate((title) => {
+      const fontSize = parseFloat(getComputedStyle(title).fontSize);
+      return title.getBoundingClientRect().height / 2 / fontSize;
+    });
+    expect(lineHeight).toBeGreaterThanOrEqual(1.2);
+  } finally {
+    await page.close();
+  }
+});
 
 // Draws each piece of HTML the way a Windows contrast theme shows it
 const draw = async (colorScheme, pieces) => {
