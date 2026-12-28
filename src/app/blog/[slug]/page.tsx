@@ -5,6 +5,7 @@ import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { Section } from "@/components/layout";
 import { Badge } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
+import { GetInTouch } from "@/components/get-in-touch";
 import { getBlogPostBySlug, getBlogPosts, getRelatedPosts } from "@/lib/content";
 import { RelatedPosts } from "@/components/related-posts";
 import { capitalizeTag, formatDate, pictureUrl, sharedOpenGraph } from "@/lib/utils";
@@ -126,6 +127,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <article data-pagefind-meta="type:blog">
         <MDXContent code={post.body} />
       </article>
+
+      <GetInTouch />
 
       {relatedPosts.length > 0 && (
         <div className="border-border mt-16 border-t pt-12">

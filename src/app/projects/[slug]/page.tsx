@@ -16,6 +16,7 @@ import { Section } from "@/components/layout";
 import { Badge, Button } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { CaseStudySection } from "@/components/case-study-section";
+import { GetInTouch } from "@/components/get-in-touch";
 import { getProjectBySlug, getProjects } from "@/lib/content";
 import { pageMetadata } from "@/lib/utils";
 
@@ -179,6 +180,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <article data-pagefind-meta="type:project">
         <MDXContent code={project.body} />
       </article>
+
+      <GetInTouch />
     </Section>
   );
 }
