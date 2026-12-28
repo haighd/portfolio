@@ -31,10 +31,15 @@ export function joinedWords(html) {
   const joined = [];
   let text = "";
   let atTag = false;
+  let atFormattingEnd = false;
   let skipping = false;
-  const passTag = (name) => {
+  const passTag = (name, isEnd) => {
     if (SEPARATORS.test(name)) text = "";
-    else if (!FORMATTING.test(name)) atTag = true;
+    // Two formatted words side by side, such as "<code>bun</code><code>install",
+    // aren't one word
+    else if (!FORMATTING.test(name) || (atFormattingEnd && !isEnd))
+      atTag = true;
+    atFormattingEnd = isEnd && FORMATTING.test(name);
   };
   new HTMLRewriter()
     .on("main *", {
@@ -47,12 +52,12 @@ export function joinedWords(html) {
           /(^|\s)sr-only(\s|$)/.test(element.getAttribute("class") ?? "");
         // Pagefind joins the text around an excluded tag, even a <div>
         if (excluded) atTag = true;
-        else passTag(name);
+        else passTag(name, false);
         if (!element.canHaveContent) return;
         skipping = excluded;
         element.onEndTag(() => {
           skipping = false;
-          if (!excluded) passTag(name);
+          if (!excluded) passTag(name, true);
         });
       },
     })
@@ -66,6 +71,7 @@ export function joinedWords(html) {
         if (atTag && before && after) joined.push(`${before[0]}|${after[0]}`);
         text = next;
         atTag = false;
+        atFormattingEnd = false;
       },
     })
     .transform(html);

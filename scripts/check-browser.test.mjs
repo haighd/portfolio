@@ -472,6 +472,14 @@ test("reports a split box size that has an inline block in it", async () => {
   ]);
 });
 
+test("reports a split box size that has display: contents in it", async () => {
+  const cell = '18 x 16 x <span style="display: contents">8</span>';
+  expect(await problemsIn(checkBoxSizes, sizes(cell))).toEqual([
+    `${post}: "18 x 16 x 8" is split at 320px`,
+    `${post}: "18 x 16 x 8" is split at 390px`,
+  ]);
+});
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);
@@ -517,10 +525,20 @@ test("reports header text that a picture can make hard to read", async () => {
   const problems = await problemsIn(checkHeaderContrast, header("80%"));
   expect(problems.map((problem) => problem.replace(/[\d.]+:1/, "N"))).toEqual([
     '/: "About" in the header can drop to N over a picture in light mode',
+    '/: "About" in the phone header can drop to N over a picture in light mode',
     '/: "Blog" in the phone menu can drop to N over a picture in light mode',
     '/: "About" in the header can drop to N over a picture in dark mode',
+    '/: "About" in the phone header can drop to N over a picture in dark mode',
     '/: "Blog" in the phone menu can drop to N over a picture in dark mode',
   ]);
+});
+
+test("reports header text that only a gray picture hides", async () => {
+  const page = header("0%").replaceAll(/color: #\w+/g, "color: #757575");
+  const problems = await problemsIn(checkHeaderContrast, page);
+  expect(problems[0]).toBe(
+    '/: "About" in the header can drop to 1.00:1 over a picture in light mode'
+  );
 });
 
 test("counts a menu link's own background", async () => {
@@ -542,6 +560,7 @@ test("reports a header without text and a menu that doesn't open", async () => {
   const page = `<header><button aria-controls="mobile-menu"><svg width="16" height="16"></svg></button></header>`;
   expect(await problemsIn(checkHeaderContrast, page)).toEqual([
     "/: no text found in the header",
+    "/: no text found in the phone header",
     "/: the phone menu doesn't open",
   ]);
 });
