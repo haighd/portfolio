@@ -254,8 +254,13 @@ export async function checkResultLinks(browser, baseUrl) {
       }
       // The middle of a smooth scroll, where it moves fastest
       await page.waitForTimeout(100);
+      await page.evaluate(() => (window.isHomeDocument = true));
       await page.keyboard.press("Enter");
       await page.waitForURL(`**${href}`);
+      if (!(await page.evaluate(() => window.isHomeDocument))) {
+        problems.push(`/: ${href} loads a whole new page`);
+        continue;
+      }
       const off = await page.evaluate(async () => {
         const wait = () => new Promise((resolve) => setTimeout(resolve, 500));
         let before;
@@ -293,18 +298,26 @@ export async function checkBoxSizes(browser, baseUrl) {
         const sizes = [];
         const split = [];
         for (const cell of document.querySelectorAll("main :is(td, th)")) {
-          const text = cell.firstChild;
+          // A cell with bold text or a link has more than one text node
+          const find = (offset) => {
+            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            let text = texts.nextNode();
+            for (; offset >= text.length; text = texts.nextNode())
+              offset -= text.length;
+            return [text, offset];
+          };
           for (const { 0: size, index } of cell.textContent.matchAll(
             /\d+\sx\s\d+\sx\s\d+/g
           )) {
             const range = document.createRange();
-            range.setStart(text, index);
-            range.setEnd(text, index + size.length);
+            const [last, offset] = find(index + size.length - 1);
+            range.setStart(...find(index));
+            range.setEnd(last, offset + 1);
             sizes.push(size);
-            const lines = new Set(
-              [...range.getClientRects()].map(({ top }) => top)
-            );
-            if (lines.size > 1) split.push(size.replace(/\s/g, " "));
+            const [first, ...others] = range.getClientRects();
+            const middle = (first.top + first.bottom) / 2;
+            if (others.some(({ top }) => top > middle))
+              split.push(size.replace(/\s/g, " "));
           }
         }
         const { scrollWidth, clientWidth } = document.documentElement;

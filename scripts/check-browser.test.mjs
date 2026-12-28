@@ -338,27 +338,40 @@ test("reports a search message that never appears", async () => {
   ]);
 });
 
-const role = (script = "") => `<style>html { scroll-padding-top: 80px }</style>
+// Like Next.js, the script opens the link without loading a new page.
+const role = (script = "", id = "role") => `
+  <style>html { scroll-padding-top: 80px }</style>
   <a href="/experience#role">Result</a>
-  <div style="height: 2000px"></div><h2 id="role">Role</h2>
-  <div style="height: 2000px"></div><script>${script}</script>`;
+  <div style="height: 2000px"></div><h2 id="${id}">Role</h2>
+  <div style="height: 2000px"></div>
+  <script>onclick = (event) => {
+    event.preventDefault();
+    history.pushState(null, "", event.target.href);
+    document.getElementById("role")?.scrollIntoView();
+    ${script}
+  }</script>`;
 
 test("accepts a result link that stops at its role", async () => {
   expect(await problemsIn(checkResultLinks, role())).toEqual([]);
 });
 
 test("reports a result link that stops too far down", async () => {
-  const late = `if (location.hash) onload = () =>
-    setTimeout(() => scrollBy(0, 40), 100);`;
+  const late = "setTimeout(() => scrollBy(0, 40), 100);";
   expect(await problemsIn(checkResultLinks, role(late))).toEqual([
     "/: /experience#role stops -40px away from its role",
   ]);
 });
 
 test("reports a result link without a matching role", async () => {
-  const body = '<a href="/experience#gone">Result</a>';
+  expect(await problemsIn(checkResultLinks, role("", "other"))).toEqual([
+    "/: /experience#role has no matching role",
+  ]);
+});
+
+test("reports a result link that loads a whole new page", async () => {
+  const body = '<a href="/experience#role">Result</a><h2 id="role">Role</h2>';
   expect(await problemsIn(checkResultLinks, body)).toEqual([
-    "/: /experience#gone has no matching role",
+    "/: /experience#role loads a whole new page",
   ]);
 });
 
@@ -387,6 +400,16 @@ test("accepts box sizes that stay on one line", async () => {
 
 test("reports a box size that is split", async () => {
   expect(await problemsIn(checkBoxSizes, sizes("14 x 12 x 8"))).toEqual([
+    `${post}: "14 x 12 x 8" is split at 320px`,
+    `${post}: "14 x 12 x 8" is split at 390px`,
+  ]);
+});
+
+test("measures box sizes in cells with bold text", async () => {
+  const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
+  expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);
+  const split = "<b>Best:</b> <b>14</b> x 12 x <b>8</b>";
+  expect(await problemsIn(checkBoxSizes, sizes(split))).toEqual([
     `${post}: "14 x 12 x 8" is split at 320px`,
     `${post}: "14 x 12 x 8" is split at 390px`,
   ]);
