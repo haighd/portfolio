@@ -58,6 +58,7 @@ No manual deployment steps required - merging a PR triggers automatic deployment
 ## Key Conventions
 
 - **No AI attribution** in code, commits, or files
+- **Drafts**: Run every draft page or post through `/remove-ai-writing-signs` before Dan sees it.
 - **Pagefind meta**: Use `data-pagefind-meta="type:blog|project|page"` on content articles
 - **Components**: Prefer composition with Radix primitives
 - **Styling**: Tailwind classes, use `cn()` utility for conditional classes
