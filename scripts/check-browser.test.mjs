@@ -339,14 +339,15 @@ test("reports a search message that never appears", async () => {
 });
 
 // Like Next.js, the script opens the link without loading a new page.
-const role = (script = "", id = "role") => `
-  <style>html { scroll-padding-top: 80px }</style>
-  <a href="/experience#role">Result</a>
+const role = (script = "", id = "role", style = "") => `
+  <style>html { scroll-padding-top: 80px } ${style}</style>
+  <div style="height: 2000px"></div><a href="/experience#role">Result</a>
   <div style="height: 2000px"></div><h2 id="${id}">Role</h2>
   <div style="height: 2000px"></div>
   <script>onclick = (event) => {
     event.preventDefault();
     history.pushState(null, "", event.target.href);
+    document.documentElement.style.scrollBehavior = "auto";
     document.getElementById("role")?.scrollIntoView();
     ${script}
   }</script>`;
@@ -362,6 +363,28 @@ test("reports a result link that stops too far down", async () => {
   ]);
 });
 
+test("reports a result link opened while the page still scrolls", async () => {
+  const smooth = "html { scroll-behavior: smooth }";
+  const problems = await problemsIn(checkResultLinks, role("", "role", smooth));
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toMatch(/^\/: \/experience#role stops -?\d+px away/);
+});
+
+test("reports a result link that Enter doesn't open", async () => {
+  const body = `<div style="height: 2000px"></div>
+    <a href="/experience#role" onclick="return false">Result</a>`;
+  expect(await problemsIn(checkResultLinks, body)).toEqual([
+    "/: Enter doesn't open /experience#role",
+  ]);
+});
+
+test("reports result links that Tab reaches without scrolling", async () => {
+  const body = role().replace("height: 2000px", "height: 0");
+  expect(await problemsIn(checkResultLinks, body)).toEqual([
+    "/: Tab never scrolls to a result link",
+  ]);
+});
+
 test("reports a result link without a matching role", async () => {
   expect(await problemsIn(checkResultLinks, role("", "other"))).toEqual([
     "/: /experience#role has no matching role",
@@ -369,7 +392,8 @@ test("reports a result link without a matching role", async () => {
 });
 
 test("reports a result link that loads a whole new page", async () => {
-  const body = '<a href="/experience#role">Result</a><h2 id="role">Role</h2>';
+  const body = `<div style="height: 2000px"></div>
+    <a href="/experience#role">Result</a><h2 id="role">Role</h2>`;
   expect(await problemsIn(checkResultLinks, body)).toEqual([
     "/: /experience#role loads a whole new page",
   ]);
@@ -379,6 +403,7 @@ test("reports a result link that the Tab key can't reach", async () => {
   const body = '<a href="/experience#role" tabindex="-1">Result</a>';
   expect(await problemsIn(checkResultLinks, body)).toEqual([
     "/: the Tab key doesn't reach /experience#role",
+    "/: Tab never scrolls to a result link",
   ]);
 });
 

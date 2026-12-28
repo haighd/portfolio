@@ -234,6 +234,7 @@ export async function checkResultLinks(browser, baseUrl) {
   const problems = [];
   // Each link needs a fresh page, and the first page gives the real count
   let count = 1;
+  let scrolled = false;
   for (let index = 0; index < count; index++) {
     const page = await browser.newPage({
       viewport,
@@ -254,9 +255,20 @@ export async function checkResultLinks(browser, baseUrl) {
       }
       // The middle of a smooth scroll, where it moves fastest
       await page.waitForTimeout(100);
-      await page.evaluate(() => (window.isHomeDocument = true));
+      const scrollY = await page.evaluate(() => {
+        window.isHomeDocument = true;
+        return window.scrollY;
+      });
+      if (scrollY > 0) scrolled = true;
       await page.keyboard.press("Enter");
-      await page.waitForURL(`**${href}`);
+      const opens = await page.waitForURL(`**${href}`, { timeout: 5000 }).then(
+        () => true,
+        () => false
+      );
+      if (!opens) {
+        problems.push(`/: Enter doesn't open ${href}`);
+        continue;
+      }
       if (!(await page.evaluate(() => window.isHomeDocument))) {
         problems.push(`/: ${href} loads a whole new page`);
         continue;
@@ -282,6 +294,8 @@ export async function checkResultLinks(browser, baseUrl) {
       await page.close();
     }
   }
+  // Without a scroll to interrupt, the check above proves nothing
+  if (!scrolled) problems.push("/: Tab never scrolls to a result link");
   return problems;
 }
 
