@@ -9,7 +9,9 @@ import BlogPage from "./page";
 
 const allTags = await getAllBlogTags();
 const post = (await getBlogPosts()).find(({ tags }) => tags?.length);
-const params = Promise.resolve({ slug: post.slug });
+const params = Promise.resolve({ slug: post?.slug });
+// With no tagged post published, there is no page to check
+const testPost = test.skipIf(!post);
 
 // The address and text of each tag link, as they look in HTML
 const tagLinks = (html) =>
@@ -28,7 +30,9 @@ const expected = (tags) =>
 
 test("tag labels on a post card use the tag pages' names", () => {
   const tags = ["nextjs", "tailwindcss", "Data Science", "R&D's"];
-  const card = createElement(BlogPostCard, { post: { ...post, tags } });
+  const card = createElement(BlogPostCard, {
+    post: { slug: "one", publishedDate: "2026-01-02", tags },
+  });
   const links = tagLinks(renderToStaticMarkup(card));
   expect(links[0]).toEqual(["/blog/tags/nextjs", "Next.js"]);
   expect(links).toEqual(expected(tags));
@@ -40,14 +44,14 @@ test("tag labels at the top of the blog page use the tag pages' names", async ()
   expect(links.slice(0, allTags.length)).toEqual(expected(allTags));
 });
 
-test("tag labels on a post use the tag pages' names", async () => {
+testPost("tag labels on a post use the tag pages' names", async () => {
   const html = renderToStaticMarkup(await PostPage({ params }));
   // The post's own text can link to tag pages too
   const header = html.slice(0, html.indexOf("</header>"));
   expect(tagLinks(header)).toEqual(expected(post.tags));
 });
 
-test("a shared post's tags use the tag pages' names", async () => {
+testPost("a shared post's tags use the tag pages' names", async () => {
   const { openGraph } = await generateMetadata({ params });
   expect(openGraph.tags).toEqual(post.tags.map(capitalizeTag));
 });
