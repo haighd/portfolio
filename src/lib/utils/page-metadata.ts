@@ -34,7 +34,7 @@ const tagNames = new Map([
 ]);
 
 export function capitalizeTag(tag: string): string {
-  const name = tag.toLowerCase();
+  const name = tag.toLowerCase().replaceAll("-", " ");
   return tagNames.get(name) ?? name.charAt(0).toUpperCase() + name.slice(1);
 }
 
