@@ -77,10 +77,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
         <div className="mt-6 flex flex-wrap gap-4">
           {project.private ? (
-            <Button variant="outline" disabled className="cursor-not-allowed">
-              <Lock className="h-4 w-4" />
-              Private Repository
-            </Button>
+            <p className="text-muted-foreground inline-flex min-h-10 items-center gap-2 text-sm">
+              <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+              The code for this project is private.
+            </p>
           ) : project.github ? (
             <Button variant="outline" asChild>
               <a
