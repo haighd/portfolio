@@ -2,9 +2,11 @@
 // fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
 // It also checks where the home page's result links land, and that box sizes stay on one line.
+// It checks that the header's text is readable over any picture that scrolls under it.
 // Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
 import { getDocumentProxy } from "unpdf";
+import { contrast } from "./contrast.mjs";
 
 // Debug mode opens windows. Playwright reads the setting once, while it loads.
 process.env.PWDEBUG = "0";
@@ -30,6 +32,15 @@ async function tabTo(page, target, limit) {
   for (let tabs = 0; tabs < limit && !(await hasFocus()); tabs++)
     await page.keyboard.press("Tab");
   return hasFocus();
+}
+
+// Clicks the button until the element shows. A click does nothing until React has started.
+async function clickToOpen(button, element) {
+  for (let tries = 0; tries < 20 && !(await element.isVisible()); tries++) {
+    await button.click();
+    await element.waitFor({ timeout: 500 }).catch(() => {});
+  }
+  return element.isVisible();
 }
 
 // Prints the page and returns each sheet's text, without spaces, and its link addresses.
@@ -172,11 +183,7 @@ export async function checkLongSearch(browser, baseUrl) {
     await open(page, "/", baseUrl);
     const button = page.getByRole("button", { name: /search/i }).first();
     const input = page.getByRole("combobox");
-    // A click does nothing until React has started, so try again
-    for (let tries = 0; tries < 20 && !(await input.isVisible()); tries++) {
-      await button.click();
-      await input.waitFor({ timeout: 500 }).catch(() => {});
-    }
+    await clickToOpen(button, input);
     const typed = "zq".repeat(1000);
     await input.fill(typed);
     const message = page.getByRole("status").filter({ hasText: "zqzq" });
@@ -363,6 +370,75 @@ export async function checkBoxSizes(browser, baseUrl) {
   return problems;
 }
 
+// Pictures show through the header while they scroll under it. The worst one is black
+// under a light header and white under a dark one, so this tries both.
+export async function checkHeaderContrast(browser, baseUrl) {
+  const problems = [];
+  for (const colorScheme of ["light", "dark"]) {
+    const page = await browser.newPage({ colorScheme });
+    try {
+      await open(page, "/", baseUrl);
+      const check = async (place, root) => {
+        const texts = await page.evaluate((root) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 1;
+          const context = canvas.getContext("2d", { willReadFrequently: true });
+          // Paints the colors over each other, as the screen does
+          const paint = (...colors) => {
+            for (const color of colors) {
+              context.fillStyle = color;
+              context.fillRect(0, 0, 1, 1);
+            }
+            return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+          };
+          return [...document.querySelectorAll(`${root}, ${root} *`)]
+            .filter(
+              (element) =>
+                element.checkVisibility() &&
+                [...element.childNodes].some(
+                  (node) => node.nodeType === Node.TEXT_NODE && node.data.trim()
+                )
+            )
+            .map((element) => {
+              const backgrounds = [];
+              for (let node = element; ; node = node.parentElement) {
+                backgrounds.unshift(getComputedStyle(node).backgroundColor);
+                if (node.matches("header")) break;
+              }
+              const { color } = getComputedStyle(element);
+              return {
+                text: element.textContent.trim(),
+                pairs: ["black", "white"].map((picture) => [
+                  paint(picture, ...backgrounds),
+                  paint(picture, ...backgrounds, color),
+                ]),
+              };
+            });
+        }, root);
+        if (texts.length === 0) problems.push(`/: no text found in ${place}`);
+        for (const { text, pairs } of texts) {
+          const ratio = Math.min(...pairs.map((pair) => contrast(...pair)));
+          // WCAG 2.2 AA asks for 4.5 to 1
+          if (ratio < 4.5)
+            problems.push(
+              `/: "${text}" in ${place} can drop to ${ratio.toFixed(2)}:1 over a picture in ${colorScheme} mode`
+            );
+        }
+      };
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await check("the header", "header");
+      await page.setViewportSize({ width: 390, height: 844 });
+      const button = page.locator('header [aria-controls="mobile-menu"]');
+      if (!(await clickToOpen(button, page.locator("#mobile-menu"))))
+        return [...problems, "/: the phone menu doesn't open"];
+      await check("the phone menu", "#mobile-menu");
+    } finally {
+      await page.close();
+    }
+  }
+  return problems;
+}
+
 export async function checkInBrowser(baseUrl) {
   const browser = await launchBrowser();
   try {
@@ -372,6 +448,7 @@ export async function checkInBrowser(baseUrl) {
       ...(await checkLongSearch(browser, baseUrl)),
       ...(await checkResultLinks(browser, baseUrl)),
       ...(await checkBoxSizes(browser, baseUrl)),
+      ...(await checkHeaderContrast(browser, baseUrl)),
     ];
   } finally {
     await browser.close();

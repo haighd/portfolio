@@ -99,7 +99,7 @@ export function Header() {
       <SearchDialog open={searchOpen} onOpenChange={changeSearch} />
       <header
         ref={headerRef}
-        className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-sm"
+        className="border-border bg-background/90 sticky top-0 z-50 border-b backdrop-blur-sm"
       >
       {/* At most as tall as the screen, so a long menu scrolls. 1px is the border. */}
       <Container className="flex max-h-[calc(100dvh-1px)] flex-col">

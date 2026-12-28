@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { compile } from "tailwindcss";
 import { launchBrowser } from "../../scripts/check-browser.mjs";
+import { contrast as rgbContrast } from "../../scripts/contrast.mjs";
 import { CardTitle } from "../components/ui/card";
 import { badgeVariants } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -32,21 +33,12 @@ test("dark: styles follow the .dark class", async () => {
   expect(output).not.toContain("prefers-color-scheme");
 });
 
-// Contrast ratio from the Web Content Accessibility Guidelines (WCAG)
-const contrast = (...colors) => {
-  const [dark, light] = colors
-    .map((color) => {
-      const [r, g, b] = color.match(/[0-9a-f]{2}/gi).map((hex) => {
-        const value = parseInt(hex, 16) / 255;
-        return value <= 0.04045
-          ? value / 12.92
-          : ((value + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    })
-    .sort((a, b) => a - b);
-  return (light + 0.05) / (dark + 0.05);
-};
+const contrast = (...colors) =>
+  rgbContrast(
+    ...colors.map((color) =>
+      color.match(/[0-9a-f]{2}/gi).map((hex) => parseInt(hex, 16))
+    )
+  );
 
 test.each([":root", ".dark"])("gray text is readable in %s", async (theme) => {
   const output = await buildStyles([]);
