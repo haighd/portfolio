@@ -1,10 +1,10 @@
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { createElement } from "react";
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { compile } from "tailwindcss";
 import { launchBrowser } from "../../scripts/check-browser.mjs";
-import { badgeVariants } from "../components/ui/badge";
 import { CardTitle } from "../components/ui/card";
+import { badgeVariants } from "../components/ui/badge";
 
 const buildStyles = async (classes) => {
   const css = await Bun.file(`${import.meta.dir}/globals.css`).text();
