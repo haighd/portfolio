@@ -106,6 +106,41 @@ const components = {
       {children}
     </strong>
   ),
+  // Focusable so keyboard users can scroll wide tables
+  table: ({ children, ...props }: React.HTMLAttributes<HTMLTableElement>) => (
+    <div
+      role="group"
+      aria-label="Scrollable table"
+      tabIndex={0}
+      className="mb-6 overflow-x-auto"
+    >
+      <table className="w-full text-left text-sm" {...props}>
+        {children}
+      </table>
+    </div>
+  ),
+  th: ({
+    children,
+    ...props
+  }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
+    <th
+      className="border-b border-border py-2 pr-4 align-bottom font-semibold last:pr-0"
+      {...props}
+    >
+      {children}
+    </th>
+  ),
+  td: ({
+    children,
+    ...props
+  }: React.TdHTMLAttributes<HTMLTableCellElement>) => (
+    <td
+      className="border-b border-border py-2 pr-4 align-top text-muted-foreground last:pr-0"
+      {...props}
+    >
+      {children}
+    </td>
+  ),
   hr: (props: React.HTMLAttributes<HTMLHRElement>) => (
     <hr className="my-8 border-border" {...props} />
   ),
