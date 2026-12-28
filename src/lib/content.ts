@@ -191,7 +191,8 @@ export async function getRelatedPosts(
   const currentPost = blog.find((post) => post.slug === currentSlug);
   if (!currentPost) return [];
 
-  const currentTags = new Set(currentPost.tags || []);
+  // Ignore capital letters, as the tag pages do
+  const currentTags = new Set(currentPost.tags?.map((t) => t.toLowerCase()));
   if (currentTags.size === 0) {
     // No tags, return most recent posts excluding current
     return blog
@@ -205,7 +206,9 @@ export async function getRelatedPosts(
     .filter((post) => post.slug !== currentSlug)
     .map((post) => {
       const postTags = post.tags || [];
-      const sharedTags = postTags.filter((tag) => currentTags.has(tag)).length;
+      const sharedTags = postTags.filter((tag) =>
+        currentTags.has(tag.toLowerCase())
+      ).length;
       return { post, score: sharedTags };
     })
     .filter(({ score }) => score > 0)
