@@ -114,7 +114,7 @@ const leadGroups = [
       {
         skills: "Six Sigma",
         proof:
-          "Led 10+ Black Belts and project managers through 32 projects worth $50.2 million",
+          "Led 10+ Black Belts, project managers, and program managers through 32 projects worth $50.2 million",
         source: "UnitedHealth Group, 2018 to 2019",
       },
       {
