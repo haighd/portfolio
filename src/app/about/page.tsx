@@ -31,14 +31,12 @@ const fallbackBio = (
     <p>
       Currently, I lead the analytics behind Clinical Trial Operations
       Continuous Improvement at Merck, where I develop data models, dashboards,
-      and an application for business process optimization and partner with
-      cross-functional teams to drive data-informed decision making.
+      and an application for business process optimization. I also work with
+      teams in other functions to help them make decisions based on data.
     </p>
     <p>
-      Outside of work, I build side projects that let me explore new
-      technologies and stay sharp on the technical side. From algorithmic
-      trading systems to full-stack web applications, these projects keep me
-      connected to the craft of building software.
+      Outside of work, I build side projects, including a trading system and
+      full-stack web applications.
     </p>
   </>
 );
