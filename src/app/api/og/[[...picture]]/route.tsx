@@ -219,7 +219,7 @@ export async function GET(
         {description && (
           <span
             style={{
-              backgroundColor: "#3b82f6",
+              backgroundColor: "#2563eb",
               color: "#ffffff",
               padding: "8px 16px",
               borderRadius: "6px",
@@ -303,7 +303,7 @@ export async function GET(
               width: "48px",
               height: "48px",
               borderRadius: "50%",
-              backgroundColor: "#3b82f6",
+              backgroundColor: "#2563eb",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -327,7 +327,7 @@ export async function GET(
         <span
           style={{
             fontSize: "22px",
-            color: "#71717a",
+            color: "#a1a1aa",
           }}
         >
           danalytics.info

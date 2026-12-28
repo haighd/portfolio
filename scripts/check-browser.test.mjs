@@ -9,6 +9,7 @@ import {
 import { chromium, firefox, webkit } from "playwright-core";
 import {
   checkBoxSizes,
+  checkHeaderContrast,
   checkLinkHover,
   checkLongSearch,
   checkPrintedCards,
@@ -487,5 +488,54 @@ test("reports a post that scrolls sideways or has no box sizes", async () => {
     `${post}: no box sizes found`,
     `${post}: scrolls sideways at 320px`,
     `${post}: no box sizes found`,
+  ]);
+});
+
+// Like the site, the header follows the color scheme, and the menu button does
+// nothing at first.
+const header = (opacity, menu = "<a>Blog</a>") => `
+  <style>
+    header { background: rgb(255 255 255 / ${opacity}); color: #666 }
+    @media (prefers-color-scheme: dark) {
+      header { background: rgb(10 10 10 / ${opacity}); color: #a3a3a3 }
+    }
+  </style>
+  <header>
+    <button aria-controls="mobile-menu" style="color: inherit; background: none"><svg width="16" height="16"></svg></button>
+    <a>About</a><div id="mobile-menu" hidden>${menu}</div>
+  </header>
+  <script>setTimeout(() => {
+    document.querySelector("button").onclick = () =>
+      (document.getElementById("mobile-menu").hidden = false);
+  }, 300)</script>`;
+
+test("accepts a header that is readable over any picture", async () => {
+  expect(await problemsIn(checkHeaderContrast, header("90%"))).toEqual([]);
+});
+
+test("reports header text that a picture can make hard to read", async () => {
+  const problems = await problemsIn(checkHeaderContrast, header("80%"));
+  expect(problems.map((problem) => problem.replace(/[\d.]+:1/, "N"))).toEqual([
+    '/: "About" in the header can drop to N over a picture in light mode',
+    '/: "About" in the phone menu can drop to N over a picture in light mode',
+    '/: "Blog" in the phone menu can drop to N over a picture in light mode',
+    '/: "About" in the header can drop to N over a picture in dark mode',
+    '/: "About" in the phone menu can drop to N over a picture in dark mode',
+    '/: "Blog" in the phone menu can drop to N over a picture in dark mode',
+  ]);
+});
+
+test("counts a menu link's own background", async () => {
+  const menu = '<a style="background: #777; color: #666">Blog</a>';
+  const problems = await problemsIn(checkHeaderContrast, header("90%", menu));
+  expect(problems).toHaveLength(2);
+  expect(problems[0]).toContain('"Blog" in the phone menu');
+});
+
+test("reports a header without text and a menu that doesn't open", async () => {
+  const page = `<header><button aria-controls="mobile-menu"><svg width="16" height="16"></svg></button></header>`;
+  expect(await problemsIn(checkHeaderContrast, page)).toEqual([
+    "/: no text found in the header",
+    "/: the phone menu doesn't open",
   ]);
 });

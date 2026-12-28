@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import sharp from "sharp";
 import { getProjects } from "@/lib/content";
 import { pictureName } from "@/lib/utils";
+import { contrast } from "../../../../../scripts/contrast.mjs";
 import { GET, generateStaticParams } from "./route";
 
 const draw = (picture, query = "") =>
@@ -61,4 +62,31 @@ test("shows a project's screenshot beside its name when it has one", async () =>
     // The screenshot stops before the edge
     expect([title, await isPlain(picture, rightEdge)]).toEqual([title, true]);
   }
+});
+
+// The contrast between the lightest and darkest color in part of a picture
+const contrastIn = async (picture, area) => {
+  const pixels = await sharp(picture)
+    .extract(area)
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const colors = [];
+  for (let i = 0; i < pixels.length; i += 3)
+    colors.push([...pixels.subarray(i, i + 3)]);
+  const black = [0, 0, 0];
+  colors.sort((a, b) => contrast(a, black) - contrast(b, black));
+  return contrast(colors[0], colors.at(-1));
+};
+
+test("keeps the small text on a post's picture readable", async () => {
+  const title = "How Few Box Sizes Can You Get Away With?";
+  const picture = await bytes(await draw([pictureName(title)]));
+  // Inside the label, away from its round corners
+  const label = { left: 70, top: 66, width: 100, height: 28 };
+  const address = { left: 980, top: 525, width: 160, height: 45 };
+
+  // WCAG 2.2 AA asks for 4.5 to 1
+  expect(await contrastIn(picture, label)).toBeGreaterThanOrEqual(4.5);
+  expect(await contrastIn(picture, address)).toBeGreaterThanOrEqual(4.5);
 });
