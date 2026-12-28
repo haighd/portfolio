@@ -250,6 +250,9 @@ test.each([
   ["<span>One</span><div data-pagefind-ignore>Hidden</div><span>Two</span>", ["One|Two"]],
   ["One<strong data-pagefind-ignore>Hidden</strong>Two", ["One|Two"]],
   ["<span>One </span><nav><p>Hidden</p></nav><span>Two</span>", []],
+  ["Caf&eacute;<span>Menu</span>", ["Café|Menu"]],
+  ["<span>One</span><span>&#201;t&eacute;</span>", ["One|Été"]],
+  ["<span>One&nbsp;</span><span>Two</span><span>&amp;</span>", []],
 ])("knows which words the search index joins: %s", (content, joined) => {
   expect(joinedWords(`<main>${content}</main>`)).toEqual(joined);
 });

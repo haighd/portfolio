@@ -311,29 +311,39 @@ export async function checkBoxSizes(browser, baseUrl) {
       const { sizes, split, scrolls } = await page.evaluate(() => {
         const sizes = [];
         const split = [];
-        for (const block of document.querySelectorAll(
-          "main :is(td, th, p, li)"
-        )) {
-          // A block with bold text or a link has more than one text node
+        // Text in the same block, such as a paragraph, reads as one line of text,
+        // even when bold text or a link divides it into more than one text node.
+        const blocks = [];
+        const walker = document.createTreeWalker(
+          document.querySelector("main"),
+          NodeFilter.SHOW_TEXT
+        );
+        let lastBlock;
+        while (walker.nextNode()) {
+          let block = walker.currentNode.parentElement;
+          while (getComputedStyle(block).display === "inline")
+            block = block.parentElement;
+          if (block !== lastBlock) blocks.push([]);
+          blocks.at(-1).push(walker.currentNode);
+          lastBlock = block;
+        }
+        for (const texts of blocks) {
           const find = (offset) => {
-            const texts = document.createTreeWalker(
-              block,
-              NodeFilter.SHOW_TEXT
-            );
-            let text = texts.nextNode();
-            for (; offset >= text.length; text = texts.nextNode())
-              offset -= text.length;
-            return [text, offset];
+            let i = 0;
+            for (; offset >= texts[i].length; i++) offset -= texts[i].length;
+            return [texts[i], offset];
           };
-          for (const { 0: size, index } of block.textContent.matchAll(
+          const blockText = texts.map((text) => text.data).join("");
+          for (const { 0: size, index } of blockText.matchAll(
             /\d+\sx\s\d+\sx\s\d+/g
           )) {
             const range = document.createRange();
             const [last, offset] = find(index + size.length - 1);
             range.setStart(...find(index));
             range.setEnd(last, offset + 1);
-            sizes.push(size);
             const [first, ...others] = range.getClientRects();
+            if (!first) continue; // Hidden text
+            sizes.push(size);
             const middle = (first.top + first.bottom) / 2;
             if (others.some(({ top }) => top > middle))
               split.push(size.replace(/\s/g, " "));

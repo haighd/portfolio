@@ -5,6 +5,7 @@
 // check-browser.mjs fails.
 // Run `bun run build` first. External links are never requested.
 
+import { decodeHTML } from "entities";
 import { checkInBrowser } from "./check-browser.mjs";
 
 const SITE_URL = "https://danalytics.info";
@@ -56,7 +57,9 @@ export function joinedWords(html) {
       },
     })
     .on("main", {
-      text: ({ text: next }) => {
+      text: (chunk) => {
+        // Pagefind reads "&eacute;" as the letter it stands for
+        const next = decodeHTML(chunk.text);
         if (skipping || !next) return;
         const before = text.match(/[\p{L}\p{N}]+$/u);
         const after = next.match(/^[\p{L}\p{N}]+/u);

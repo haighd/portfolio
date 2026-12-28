@@ -441,6 +441,20 @@ test.each(["p", "li"])(
   }
 );
 
+test("doesn't join numbers from separate paragraphs into a box size", async () => {
+  const kept = "<p>8&nbsp;x&nbsp;6&nbsp;x&nbsp;4</p>";
+  const text = `<ul><li><p>Choose 18 x 16 x </p><p>8 orders</p>${kept}</li></ul>`;
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([]);
+});
+
+test("reports a split box size once when its list item has paragraphs", async () => {
+  const text = `<ul><li><p style="width: 90px">An 18 x 16 x 8 inch box</p></li></ul>`;
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([
+    `${post}: "18 x 16 x 8" is split at 320px`,
+    `${post}: "18 x 16 x 8" is split at 390px`,
+  ]);
+});
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);
