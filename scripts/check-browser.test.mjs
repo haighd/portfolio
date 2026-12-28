@@ -455,6 +455,14 @@ test("reports a split box size once when its list item has paragraphs", async ()
   ]);
 });
 
+test("reports a box size with a line break in it", async () => {
+  const text = "<p>18 x 16 x<br />8</p>";
+  expect(await problemsIn(checkBoxSizes, text)).toEqual([
+    `${post}: "18 x 16 x8" is split at 320px`,
+    `${post}: "18 x 16 x8" is split at 390px`,
+  ]);
+});
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);

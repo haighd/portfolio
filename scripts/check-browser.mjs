@@ -335,7 +335,7 @@ export async function checkBoxSizes(browser, baseUrl) {
           };
           const blockText = texts.map((text) => text.data).join("");
           for (const { 0: size, index } of blockText.matchAll(
-            /\d+\sx\s\d+\sx\s\d+/g
+            /\d+\s*x\s*\d+\s*x\s*\d+/g
           )) {
             const range = document.createRange();
             const [last, offset] = find(index + size.length - 1);
