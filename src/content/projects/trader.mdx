@@ -9,7 +9,7 @@ github: "https://github.com/predictive-trader/trader"
 private: true
 challenge: "Build a trading system that finds intraday trades, applies strict risk controls, and runs without manual intervention."
 approach: "Developed an intraday momentum strategy that trades a small set of exchange-traded funds, long or short, and is designed to close its positions before the end of each trading day. Exits are based on the day's average price, and the system runs checks before every trade. It's built on event-driven Python architecture. The production, rehearsal, and backtesting systems are kept aligned to catch integration bugs before deployment."
-impact: "Two engines run the same strategy autonomously in paper accounts, with no real money. Risk controls include limits on position size and total exposure, circuit breakers, and a kill switch. Claude and Codex review each change."
+impact: "Two engines run the same strategy autonomously in paper accounts, with no real money. Risk controls include limits on position size and total exposure, circuit breakers, and a kill switch. AI tools review each change."
 learnings: "If the production, rehearsal, and backtesting systems drift apart, a strategy can work in a backtest and fail in production. Typed domain events keep communication between components clean. Trading rehearsals that intercept orders catch integration issues that unit tests miss."
 ---
 
@@ -29,7 +29,7 @@ An autonomous trading system that runs an intraday momentum strategy on a small 
 
 ## How it's built
 
-- Claude and Codex review each change before merge
+- AI tools review each change before merge
 - PostgreSQL persistence with audit logging
 - Docker containers for deployment on Railway
 
