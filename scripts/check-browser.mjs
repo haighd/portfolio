@@ -328,7 +328,7 @@ export async function checkBoxSizes(browser, baseUrl) {
         let lastBlock;
         while (walker.nextNode()) {
           let block = walker.currentNode.parentElement;
-          while (getComputedStyle(block).display.startsWith("inline"))
+          while (/^(inline|contents)/.test(getComputedStyle(block).display))
             block = block.parentElement;
           if (block !== lastBlock) blocks.push([]);
           blocks.at(-1).push(walker.currentNode);
@@ -370,8 +370,8 @@ export async function checkBoxSizes(browser, baseUrl) {
   return problems;
 }
 
-// Pictures show through the header while they scroll under it. The worst one is black
-// under a light header and white under a dark one, so this tries both.
+// Pictures show through the header while they scroll under it. The worst color is
+// the one that brings the header closest to its text, so this tries every gray.
 export async function checkHeaderContrast(browser, baseUrl) {
   const problems = [];
   for (const colorScheme of ["light", "dark"]) {
@@ -391,6 +391,10 @@ export async function checkHeaderContrast(browser, baseUrl) {
             }
             return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
           };
+          const grays = Array.from(
+            { length: 256 },
+            (_, i) => `rgb(${i} ${i} ${i})`
+          );
           return [...document.querySelectorAll(`${root}, ${root} *`)]
             .filter(
               (element) =>
@@ -408,7 +412,7 @@ export async function checkHeaderContrast(browser, baseUrl) {
               const { color } = getComputedStyle(element);
               return {
                 text: element.textContent.trim(),
-                pairs: ["black", "white"].map((picture) => [
+                pairs: grays.map((picture) => [
                   paint(picture, ...backgrounds),
                   paint(picture, ...backgrounds, color),
                 ]),
@@ -428,6 +432,7 @@ export async function checkHeaderContrast(browser, baseUrl) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await check("the header", "header");
       await page.setViewportSize({ width: 390, height: 844 });
+      await check("the phone header", "header");
       const button = page.locator('header [aria-controls="mobile-menu"]');
       if (!(await clickToOpen(button, page.locator("#mobile-menu"))))
         return [...problems, "/: the phone menu doesn't open"];
