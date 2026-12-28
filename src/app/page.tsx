@@ -5,23 +5,27 @@ import { Button } from "@/components/ui";
 import { Section } from "@/components/layout";
 import { getExperiences } from "@/lib/content";
 
+// `role` is the address of the role on the Experience page
 const results = [
   {
     result:
       "60+ machine learning and analytics projects across six therapy areas",
     context: "Led and coached 12 data scientists at Merck",
     years: "2023 to 2024",
+    role: "merck-co-associate-director-data-science",
   },
   {
     result:
       "About $300,000 saved each year on line\u2011haul shipping at a pilot distribution center",
     context: "Built a 3D bin-packing model at Becton, Dickinson",
     years: "2020 to 2023",
+    role: "becton-dickinson-co-associate-director-supply-chain-analytics",
   },
   {
     result: "32 improvement projects worth $50.2 million",
     context: "Led 10+ Black Belts and project managers at UnitedHealth Group",
     years: "2018 to 2019",
+    role: "unitedhealth-group-associate-director-business-transformation-and-process-optimization",
   },
 ];
 
@@ -117,7 +121,12 @@ export default async function HomePage() {
               className="grid gap-x-10 gap-y-2 py-6 md:grid-cols-[3fr_2fr]"
             >
               <p className="text-xl leading-snug font-semibold tracking-tight text-pretty sm:text-2xl">
-                {item.result}
+                <Link
+                  href={`/experience#${item.role}`}
+                  className="hover:text-accent decoration-muted-foreground underline decoration-1 underline-offset-4 transition-colors"
+                >
+                  {item.result}
+                </Link>
               </p>
               <p className="text-muted-foreground">
                 {item.context}
