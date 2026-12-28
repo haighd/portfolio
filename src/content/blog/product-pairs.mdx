@@ -1,0 +1,63 @@
+---
+title: "Which Products Should Sit Next to Each Other?"
+slug: product-pairs
+description: "How to use past orders to find products that are bought together, and how to decide which ones to move closer in a warehouse"
+publishedDate: "2026-12-28"
+tags: ["supply-chain", "analytics", "warehousing", "continuous-improvement"]
+featured: false
+---
+
+In a warehouse, a picker walks from shelf to shelf to collect each order. If two products keep appearing in the same order but sit at opposite ends of the building, someone keeps making that walk.
+
+Your past orders can show you which products those are. The method is called market basket analysis, and all it needs is a list of orders and what was in each one.
+
+I used it at BD, in my supply chain analytics role. It turned up at least 20 significant links between products, and that led to storing linked products together to cut wasted motion.
+
+## Three numbers for each pair
+
+For any two products, you calculate support, confidence, and lift.
+
+Support is the share of all orders that contain both products, so it tells you how often the pair comes up. Confidence is the share of orders with the first product that also have the second, and it depends on which product you start with.
+
+Lift is how much more often the two appear together than they would by chance. A lift of 1 means no link, and a lift of 5 means five times as often as chance.
+
+## A worked example
+
+This example uses 1,000 made-up orders for seven household products. One link is built in: most people who buy a flashlight also buy batteries. Everything else is random.
+
+Here are two of the pairs:
+
+| Pair | Orders with both | Support | Expected by chance | Lift |
+|-|-|-|-|-|
+| Trash bags and paper towels | 203 | 20.3% | 237 | 0.86 |
+| Flashlights and batteries | 110 | 11.0% | 22 | 5.11 |
+
+Trash bags and paper towels are the most common pair in the file. If you only counted, you'd move them first. They end up together because both are popular. Trash bags are in 540 orders, and paper towels are in 439. Their lift is below 1, so they appear together less often than chance would explain.
+
+Flashlights and batteries appear together about half as often, but five times more than chance explains. Of the 155 orders with a flashlight, 110 also have batteries, which is a confidence of 71%.
+
+You need support as well as lift, because a pair that appears in only three orders can have a very high lift by accident.
+
+## When a strong pair isn't worth moving
+
+A high lift tells you which pairs to look at. Before you move anything, check a few other things.
+
+Look at how often each product sells alone. In the example, 29 of the 139 battery orders have no flashlight. If moving the batteries puts them farther from the packing station, those 29 orders get a longer walk.
+
+See whether both are already in a good spot. Trash bags and paper towels belong near the front because they're popular. Once they're there, they're probably close to each other anyway.
+
+Weight and size limit where a product can go. Heavy items need a low shelf, and are often picked first so that they don't crush the rest.
+
+It also depends on how the picking works. If a picker collects many orders in one trip, they may pass both shelves anyway.
+
+A [2025 MIT capstone project](https://ctl.mit.edu/publications/minimizing-picker-travel-distance-through-inventory-slotting-optimization) looked at this for one warehouse. Its best model combined product weight, how often each product was ordered, and how often products were ordered together. The authors estimated 24% less travel distance. That's an estimate for one building, and pairs were only one of the model's inputs.
+
+## Test one move first
+
+1. Choose one pair with a high lift, plenty of orders, and no weight or space problem.
+2. Measure the walk now, in distance or in time per order, for orders that contain either product. Include the orders with only one of them.
+3. Move one product, and leave everything else where it is.
+4. Measure again, and compare it with products you didn't move, in case the whole floor got faster or slower.
+5. Keep the change or put the product back, then try the next pair.
+
+Buying patterns change, so run the numbers again from time to time.
