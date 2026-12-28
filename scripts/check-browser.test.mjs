@@ -463,6 +463,14 @@ test("reports a box size with a line break in it", async () => {
   ]);
 });
 
+test("reports a split box size that has an inline block in it", async () => {
+  const cell = '18 x 16 x <span style="display: inline-block">8</span>';
+  expect(await problemsIn(checkBoxSizes, sizes(cell))).toEqual([
+    `${post}: "18 x 16 x 8" is split at 320px`,
+    `${post}: "18 x 16 x 8" is split at 390px`,
+  ]);
+});
+
 test("measures box sizes in cells with bold text", async () => {
   const kept = "<b>Best:</b> <b>14</b>&nbsp;x&nbsp;12&nbsp;x&nbsp;<b>8</b>";
   expect(await problemsIn(checkBoxSizes, sizes(kept))).toEqual([]);

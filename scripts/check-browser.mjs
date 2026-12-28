@@ -321,7 +321,7 @@ export async function checkBoxSizes(browser, baseUrl) {
         let lastBlock;
         while (walker.nextNode()) {
           let block = walker.currentNode.parentElement;
-          while (getComputedStyle(block).display === "inline")
+          while (getComputedStyle(block).display.startsWith("inline"))
             block = block.parentElement;
           if (block !== lastBlock) blocks.push([]);
           blocks.at(-1).push(walker.currentNode);
