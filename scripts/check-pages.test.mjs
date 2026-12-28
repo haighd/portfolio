@@ -247,6 +247,9 @@ test.each([
   ["<strong>Type</strong>Script and <code>box</code>es", []],
   ['<a>GitHub<span class="sr-only">opens</span></a><a>Demo</a>', ["GitHub|Demo"]],
   ["<div data-pagefind-ignore><a>One</a><a>Two</a></div>", []],
+  ["<span>One</span><div data-pagefind-ignore>Hidden</div><span>Two</span>", ["One|Two"]],
+  ["One<strong data-pagefind-ignore>Hidden</strong>Two", ["One|Two"]],
+  ["<span>One </span><nav><p>Hidden</p></nav><span>Two</span>", []],
 ])("knows which words the search index joins: %s", (content, joined) => {
   expect(joinedWords(`<main>${content}</main>`)).toEqual(joined);
 });

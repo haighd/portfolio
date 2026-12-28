@@ -40,15 +40,18 @@ export function joinedWords(html) {
       element: (element) => {
         if (skipping) return;
         const name = element.tagName;
-        passTag(name);
-        if (!element.canHaveContent) return;
-        skipping =
+        const excluded =
           NOT_INDEXED.test(name) ||
           element.hasAttribute("data-pagefind-ignore") ||
           /(^|\s)sr-only(\s|$)/.test(element.getAttribute("class") ?? "");
+        // Pagefind joins the text around an excluded tag, even a <div>
+        if (excluded) atTag = true;
+        else passTag(name);
+        if (!element.canHaveContent) return;
+        skipping = excluded;
         element.onEndTag(() => {
           skipping = false;
-          passTag(name);
+          if (!excluded) passTag(name);
         });
       },
     })
