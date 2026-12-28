@@ -124,7 +124,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           alt={`Screenshot of ${project.title}`}
           width={1600}
           height={1000}
-          sizes="(min-width: 672px) 624px, calc(100vw - 48px)"
+          sizes="(min-width: 42rem) 39rem, calc(100vw - 3rem)"
           priority
           className="border-border mb-12 h-auto w-full rounded-lg border"
         />
