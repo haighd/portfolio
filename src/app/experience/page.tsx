@@ -39,7 +39,7 @@ export default async function ExperiencePage() {
         <div className="mb-12">
           <h1 className="text-4xl font-bold tracking-tight">Experience</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            My professional journey in analytics, data science, and leadership.
+            My work in analytics, data science, and leadership.
           </p>
         </div>
 
@@ -125,8 +125,7 @@ export default async function ExperiencePage() {
             See What I&apos;ve Built
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Check out my side projects that demonstrate hands-on technical
-            capability.
+            See the side projects I&apos;ve built.
           </p>
           <Button asChild className="mt-6">
             <Link href="/projects">
