@@ -1,0 +1,72 @@
+---
+title: "How Few Box Sizes Can You Get Away With?"
+slug: fewest-box-sizes
+description: "How a packing simulator helps you find the smallest set of shipping boxes that still fits real orders, with a worked example"
+publishedDate: "2026-12-28"
+tags: ["supply-chain", "simulation", "r", "shiny", "continuous-improvement"]
+featured: false
+---
+
+A warehouse has to buy and store every box size it stocks, and someone at the packing station has to choose between them. With too many sizes, you carry some you barely need. With too few, you ship air, or an order doesn't fit at all.
+
+I built the [Parcel Overpack Simulator](/projects/parcel) to help find the smallest set of boxes that still fits your real orders. An overpack box is the outer shipping box that one or more items go into.
+
+## Why volume isn't enough
+
+You could add up the volume of each order and pick boxes that hold that much, but volume doesn't tell you whether something fits. A long, flat item can have a small volume and still be too long for the box.
+
+You have to pack the order in three dimensions and see what happens. Then you repeat that for every order, and for every set of boxes you want to compare.
+
+## What the simulator does
+
+You give it two things: a file of past shipments, and the box sizes you're considering. Then it packs each order:
+
+1. It turns each line into single units, so a quantity of five becomes five items to place.
+2. It sorts your boxes from smallest to largest, and prefers the smaller ones.
+3. It packs each order into as few boxes as it can, turning items to fit and respecting each box's weight limit.
+4. It reports which box each item went into and where it sits. Anything that didn't fit is marked with a bin number of 0.
+
+You still choose the boxes yourself. You try a set, look at what didn't fit, change the set, and run it again.
+
+## Allow for the cardboard
+
+Box sizes here are outside measurements, but items go inside. The simulator subtracts the wall thickness from both sides of every dimension. For C flute, a common type of cardboard, that's 3/16 of an inch per wall, or 3/8 of an inch in total.
+
+That can be enough to matter. The app comes with a demo file of 10 made-up orders with 513 units across seven products. One product is 17.83 inches long. An 18 x 16 x 8 inch box looks big enough, but its inside length is only 17.625 inches.
+
+| 18 x 16 x 8 box only | Units that don't fit |
+|-|-|
+| Ignoring the walls | 240 of 513 |
+| Counting the walls | 314 of 513 |
+
+All 74 extra misses are that one product, which is about a fifth of an inch too long. Both runs use a 50 pound limit.
+
+## Comparing sets of boxes
+
+Here is the same demo file with a few sets of boxes. The box sizes are examples, each with C flute walls and a 50 pound limit. "Space filled" is the volume of the packed items divided by the inside volume of the boxes used.
+
+The app lists where each item went, but it doesn't add up the boxes or calculate the space filled. The last three columns were worked out from its results.
+
+| Boxes stocked (inches) | Units that don't fit | Boxes used | Space filled |
+|-|-|-|-|
+| 20 x 18 x 12 | 67 | 238 | 62.0% |
+| 24 x 20 x 16 | 0 | 189 | 62.5% |
+| 20 x 18 x 12 and 24 x 20 x 16 | 0 | 189 | 65.5% |
+| Those two, plus 14 x 12 x 8 and 18 x 16 x 8 | 0 | 189 | 66.1% |
+
+The largest box fits every item, so one size could ship all 10 orders. Adding a second size raises the space filled by 3 points, and the third and fourth sizes together add only 0.6 of a point. All 67 units that don't fit the 20 x 18 x 12 box are the same item.
+
+This is a small, made-up data set, and your own orders will give a different answer.
+
+## What to do with the misses
+
+You could keep adding boxes until nothing is left over. If the misses are only one or two products, you could also ship those items in their own case, with no overpack box. That can be better than stocking a size for a single product.
+
+## Where to start
+
+1. Start with the largest box you'd accept, one that's at least as big in every direction as the others. If something doesn't fit it, set that item aside.
+2. Add one smaller size at a time. Run it again, download the results, and compare the boxes used. If you also want the space filled, work it out from those results and your own item and box sizes, because the app doesn't calculate it.
+3. Stop when a new size barely changes the result.
+4. Check the short list on the floor. The simulator doesn't account for padding, fragile items, or how long an order takes to pack.
+
+You can [try the simulator](https://parcel.danalytics.info) with its demo data, or [read the code](https://github.com/haighd/parcel).
