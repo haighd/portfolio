@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import ExperiencePage from "./experience/page";
 import HomePage from "./page";
 
 // toEqual also fails if anything more about Dan is added
@@ -25,4 +26,19 @@ test("search results call the home page Home", async () => {
   const html = renderToStaticMarkup(await HomePage());
 
   expect(html).toContain('data-pagefind-meta="title:Home"');
+});
+
+test("each result opens its role on the Experience page", async () => {
+  const home = renderToStaticMarkup(await HomePage());
+  const experience = renderToStaticMarkup(await ExperiencePage());
+  const links = [...home.matchAll(/href="\/experience#([^"]+)"/g)];
+  const roles = links.map(
+    ([, id]) => experience.match(`id="${id}"[^>]*>([^<]+)<`)?.[1]
+  );
+
+  expect(roles).toEqual([
+    "Associate Director, Data Science",
+    "Associate Director, Supply Chain Analytics",
+    "Associate Director, Business Transformation and Process Optimization",
+  ]);
 });
