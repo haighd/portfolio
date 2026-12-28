@@ -4,7 +4,7 @@ import { Section } from "@/components/layout";
 import { Button, Badge } from "@/components/ui";
 import { BlogPostCard } from "@/components/blog-post-card";
 import { getAllBlogTags, getBlogPosts } from "@/lib/content";
-import { pageMetadata } from "@/lib/utils";
+import { capitalizeTag, pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Blog",
@@ -55,7 +55,7 @@ export default async function BlogPage() {
                 variant="outline"
                 className="hover:bg-muted pointer-coarse:min-h-9 pointer-coarse:px-3 cursor-pointer transition-colors"
               >
-                {tag}
+                {capitalizeTag(tag)}
               </Badge>
             </Link>
           ))}

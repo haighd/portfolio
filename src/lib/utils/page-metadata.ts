@@ -34,10 +34,8 @@ const tagNames = new Map([
 ]);
 
 export function capitalizeTag(tag: string): string {
-  return (
-    tagNames.get(tag.toLowerCase()) ??
-    tag.charAt(0).toUpperCase() + tag.slice(1)
-  );
+  const name = tag.toLowerCase();
+  return tagNames.get(name) ?? name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 export function tagPageTitle(tag: string): string {

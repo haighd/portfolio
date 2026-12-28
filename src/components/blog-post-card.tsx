@@ -10,7 +10,7 @@ import {
   Badge,
 } from "@/components/ui";
 import type { BlogPost } from "@/lib/content";
-import { formatDate } from "@/lib/utils";
+import { capitalizeTag, formatDate } from "@/lib/utils";
 
 interface BlogPostCardProps {
   post: BlogPost;
@@ -50,7 +50,7 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
                 variant="secondary"
                 className="hover:text-foreground cursor-pointer transition-colors"
               >
-                {tag}
+                {capitalizeTag(tag)}
               </Badge>
             </Link>
           ))}
