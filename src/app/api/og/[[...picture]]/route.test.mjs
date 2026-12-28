@@ -32,15 +32,26 @@ test("has no picture for a page that doesn't exist", async () => {
   expect((await draw(["made-up.png"])).status).toBe(404);
 });
 
+const isPlain = async (picture, area) => {
+  const cut = await sharp(picture).extract(area).png().toBuffer();
+  const { channels } = await sharp(cut).stats();
+  return channels.every(({ stdev }) => stdev === 0);
+};
+
+test("shows Dan's photo beside his name on the home page's picture", async () => {
+  const picture = await bytes(await draw(undefined));
+  const face = { left: 830, top: 90, width: 200, height: 280 };
+  const gap = { left: 640, top: 0, width: 60, height: 630 };
+
+  expect(await isPlain(picture, face)).toBe(false);
+  // The words stop before the photo
+  expect(await isPlain(picture, gap)).toBe(true);
+});
+
 test("shows a project's screenshot beside its name when it has one", async () => {
   // Above the name and right of it, where a picture without a screenshot is plain
   const corner = { left: 540, top: 110, width: 560, height: 100 };
   const rightEdge = { left: 1145, top: 0, width: 55, height: 630 };
-  const isPlain = async (picture, area) => {
-    const cut = await sharp(picture).extract(area).png().toBuffer();
-    const { channels } = await sharp(cut).stats();
-    return channels.every(({ stdev }) => stdev === 0);
-  };
   const projects = await getProjects();
   expect(projects.some(({ image }) => image)).toBe(true);
 

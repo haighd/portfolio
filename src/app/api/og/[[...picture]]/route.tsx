@@ -1,7 +1,12 @@
 import { join } from "node:path";
 import { ImageResponse } from "@vercel/og";
 import sharp from "sharp";
-import { getAllBlogTags, getBlogPosts, getProjects } from "@/lib/content";
+import {
+  getAllBlogTags,
+  getBlogPosts,
+  getExperiences,
+  getProjects,
+} from "@/lib/content";
 import { pictureName, tagPageTitle } from "@/lib/utils";
 
 // Draw every picture at build time. Any other name is a 404, so nobody can put
@@ -89,14 +94,95 @@ async function readScreenshot(image: string): Promise<string> {
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
+const SIZE = { width: 1200, height: 630 };
+const HEADERS = { "Cache-Control": "public, max-age=86400" };
+const PHOTO = { width: 500, height: SIZE.height };
+
+/** The home page's picture: Dan's name and current job beside his photo. */
+async function drawHomePicture() {
+  const experiences = await getExperiences();
+  const current = experiences.find((experience) => !experience.endDate);
+  const role = current?.role ?? "Director, Continuous Improvement Analytics";
+  const company = current?.company ?? "Merck & Co.";
+  const photo = await sharp(
+    join(process.cwd(), "public/static/images/headshot.webp")
+  )
+    .resize({ height: PHOTO.height })
+    // Puts his face in the middle of the photo's half
+    .extract({ ...PHOTO, left: 233, top: 0 })
+    .png()
+    .toBuffer();
+
+  return new ImageResponse(
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        height: "100%",
+        backgroundColor: "#0a0a0a",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: SIZE.width - PHOTO.width,
+          height: "100%",
+          boxSizing: "border-box",
+          padding: "60px 40px 60px 60px",
+        }}
+      >
+        {/* Empty, so the name sits in the middle */}
+        <div style={{ display: "flex" }} />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 96, color: "#ffffff", lineHeight: 1.1 }}>
+            Dan Haight
+          </div>
+          <div
+            style={{
+              fontSize: 44,
+              color: "#ffffff",
+              lineHeight: 1.25,
+              marginTop: 28,
+            }}
+          >
+            {role}
+          </div>
+          <div
+            style={{
+              fontSize: 44,
+              color: "#a1a1aa",
+              lineHeight: 1.25,
+              marginTop: 12,
+            }}
+          >
+            {company}
+          </div>
+        </div>
+        <div style={{ fontSize: 26, color: "#a1a1aa" }}>danalytics.info</div>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn into the picture, not on a page */}
+      <img
+        src={`data:image/png;base64,${photo.toString("base64")}`}
+        alt=""
+        {...PHOTO}
+      />
+    </div>,
+    { ...SIZE, headers: HEADERS }
+  );
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ picture?: string[] }> }
 ) {
   const name = (await params).picture?.join("/");
-  const picture: Picture | undefined = name
-    ? (await getPictures()).find(({ title }) => pictureName(title) === name)
-    : { title: "Dan Haight" };
+  if (!name) return drawHomePicture();
+
+  const picture = (await getPictures()).find(
+    ({ title }) => pictureName(title) === name
+  );
 
   if (!picture) {
     return new Response("Not found", { status: 404 });
@@ -249,9 +335,5 @@ export async function GET(
     </div>
   );
 
-  return new ImageResponse(imageElement, {
-    width: 1200,
-    height: 630,
-    headers: { "Cache-Control": "public, max-age=86400" },
-  });
+  return new ImageResponse(imageElement, { ...SIZE, headers: HEADERS });
 }
