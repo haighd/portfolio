@@ -26,6 +26,15 @@ test("related posts share the most tags first, whatever the capital letters", as
   ]);
 });
 
+test("a tag that a post lists twice counts once", async () => {
+  usePosts(...blog, post("repeats", "2025-01-01", ["career", "Career"]));
+  expect(await related("current")).toEqual([
+    "two-matches",
+    "one-match",
+    "repeats",
+  ]);
+});
+
 test("related posts stop at the limit", async () => {
   expect(await related("current", 1)).toEqual(["two-matches"]);
 });
