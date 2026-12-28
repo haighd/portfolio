@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/utils";
 
 export const metadata = pageMetadata(
   "Projects",
-  "Technical projects demonstrating hands-on capability in Python, ML/AI, and data engineering."
+  "Side projects I've built."
 );
 
 export default async function ProjectsPage() {
@@ -17,8 +17,7 @@ export default async function ProjectsPage() {
       <div className="mb-12">
         <h1 className="text-4xl font-bold tracking-tight">Projects</h1>
         <p className="text-muted-foreground mt-4 text-lg">
-          Technical projects demonstrating hands-on capability in Python, ML/AI,
-          and data engineering.
+          Side projects I&apos;ve built.
         </p>
       </div>
 

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | Dan Haight",
   },
   description:
-    "Analytics leader with technical depth in Python, SQL, and ML/AI. Building data-driven solutions that drive business impact.",
+    "I lead teams that use analytics to improve processes. I work in Python, SQL, and ML/AI.",
   keywords: [
     "analytics",
     "data science",
