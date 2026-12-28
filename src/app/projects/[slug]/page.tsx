@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -116,6 +117,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </p>
         )}
       </header>
+
+      {project.image && (
+        <Image
+          src={project.image}
+          alt={`Screenshot of ${project.title}`}
+          width={1600}
+          height={1000}
+          sizes="(min-width: 768px) 720px, 100vw"
+          priority
+          className="border-border mb-12 h-auto w-full rounded-lg border"
+        />
+      )}
 
       {(project.challenge ||
         project.approach ||
