@@ -7,11 +7,14 @@ import { getDocumentProxy } from "unpdf";
 
 // Debug mode opens windows. Playwright reads the setting once, while it loads.
 process.env.PWDEBUG = "0";
-// With this address, Playwright would start an installed Chrome through Selenium.
-delete process.env.SELENIUM_REMOTE_URL;
 const { chromium } = await import("playwright-core");
 
-export const launchBrowser = () => chromium.launch();
+export const launchBrowser = () => {
+  // With this address, Playwright would start an installed Chrome through Selenium.
+  // It reads the address at each launch.
+  delete process.env.SELENIUM_REMOTE_URL;
+  return chromium.launch();
+};
 
 async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);
@@ -167,7 +170,14 @@ export async function checkLongSearch(browser, baseUrl) {
     const typed = "zq".repeat(1000);
     await input.fill(typed);
     const message = page.getByRole("status").filter({ hasText: "zqzq" });
-    await message.waitFor();
+    const appears = await message.waitFor({ timeout: 5000 }).then(
+      () => true,
+      () => false
+    );
+    if (!appears)
+      return [
+        "/: the search message doesn't appear, or doesn't repeat what was typed",
+      ];
     // A keyboard must reach the message, then scroll to its last line
     const hasFocus = () =>
       message.evaluate((element) => element === document.activeElement);

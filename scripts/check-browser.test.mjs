@@ -1,4 +1,11 @@
-import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  setDefaultTimeout,
+  test,
+} from "bun:test";
 import { chromium, firefox, webkit } from "playwright-core";
 import {
   checkLinkHover,
@@ -36,35 +43,64 @@ test.each([firefox, webkit])("tests can't start other browsers", (engine) => {
 });
 
 // In an empty folder no browser can start, and the error names the one it looked for
-test.each([
-  // Debug mode opens a window
-  ["PWDEBUG", "1"],
-  ["npm_config_pwdebug", "1"],
-  // Selenium starts an installed Chrome
-  ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
-])(
-  "starts its own browser without a window, whatever %s says",
-  async (name, value) => {
-    const run = Bun.spawn(
-      [
-        process.execPath,
-        "-e",
-        `import { launchBrowser } from "./scripts/check-browser.mjs";
-        await launchBrowser().catch((error) => console.log(error.message));`,
-      ],
-      {
-        cwd: `${import.meta.dir}/..`,
-        env: {
-          ...process.env,
-          PWDEBUG: undefined,
-          [name]: value,
-          PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
-        },
-      }
+const launchError = async (script, env) => {
+  const run = Bun.spawn(
+    [
+      process.execPath,
+      "-e",
+      `${script}.catch((error) => console.log(error.message));`,
+    ],
+    {
+      cwd: `${import.meta.dir}/..`,
+      env: {
+        ...process.env,
+        PWDEBUG: undefined,
+        ...env,
+        PLAYWRIGHT_BROWSERS_PATH: "/not-a-folder",
+      },
+    }
+  );
+  return new Response(run.stdout).text();
+};
+
+// How the page check and the tests start a browser. Tests load Playwright last.
+const starts = {
+  "the page check": ["check-browser.mjs", "launchBrowser()"],
+  "a test": ["own-browser-only.mjs", "chromium.launch()"],
+};
+const startScript = (who, beforeLaunch = "") => {
+  const [file, launch] = starts[who];
+  return `const { launchBrowser } = await import("./scripts/${file}");
+    const { chromium } = await import("playwright-core");
+    ${beforeLaunch}
+    await ${launch}`;
+};
+
+describe.each(Object.keys(starts))("%s", (who) => {
+  test.each([
+    // Debug mode opens a window
+    ["PWDEBUG", "1"],
+    ["npm_config_pwdebug", "1"],
+    // Selenium starts an installed Chrome
+    ["SELENIUM_REMOTE_URL", "http://127.0.0.1:9"],
+  ])(
+    "starts its own browser without a window, whatever %s says",
+    async (name, value) => {
+      expect(await launchError(startScript(who), { [name]: value })).toContain(
+        "headless_shell"
+      );
+    }
+  );
+
+  // Playwright reads the address at each launch
+  test("ignores a Selenium address that is set later", async () => {
+    const script = startScript(
+      who,
+      `process.env.SELENIUM_REMOTE_URL = "http://127.0.0.1:9";`
     );
-    expect(await new Response(run.stdout).text()).toContain("headless_shell");
-  }
-);
+    expect(await launchError(script)).toContain("headless_shell");
+  });
+});
 
 // Serves one page at every address and returns what `check` reports for it.
 const problemsIn = async (check, body, status = 200) => {
@@ -289,3 +325,13 @@ test.each([
     );
   }
 );
+
+// Thrown instead, it would hide the problems that the other checks found
+test("reports a search message that never appears", async () => {
+  const page = `<button>Search</button>
+    <input role="combobox" maxlength="3" oninput="message.textContent = value">
+    <p id="message" role="status" tabindex="0"></p>`;
+  expect(await problemsIn(checkLongSearch, page)).toEqual([
+    "/: the search message doesn't appear, or doesn't repeat what was typed",
+  ]);
+});

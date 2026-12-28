@@ -2,9 +2,10 @@
 // interrupt the person using it, and so would a window. Tests can start only
 // Playwright's own browser, without a window.
 
-// First, because it turns off Playwright's debug mode
-import "./check-browser.mjs";
-import { chromium, firefox, webkit } from "playwright-core";
+// This turns off Playwright's debug mode, so it must finish before Playwright
+// loads. Two `import` lines wouldn't wait for each other.
+await import("./check-browser.mjs");
+const { chromium, firefox, webkit } = await import("playwright-core");
 
 for (const engine of [chromium, firefox, webkit]) {
   for (const method of ["launch", "launchServer", "launchPersistentContext"]) {
@@ -20,6 +21,8 @@ for (const engine of [chromium, firefox, webkit]) {
         throw new Error(
           "Tests can start only Playwright's own Chromium, without a window"
         );
+      // Playwright would start an installed Chrome through Selenium
+      delete process.env.SELENIUM_REMOTE_URL;
       return start(...args);
     };
   }
