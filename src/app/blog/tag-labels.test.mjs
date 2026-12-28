@@ -10,13 +10,15 @@ import TagPage from "./tags/[tag]/page";
 const post = (await getBlogPosts()).find(({ tags }) => tags.includes("nextjs"));
 const params = Promise.resolve({ slug: post.slug });
 
+const tagUrl = (tag) => `/blog/tags/${encodeURIComponent(tag.toLowerCase())}`;
+
 // Each tag's address and the name its page shows
 const pages = new Map();
 for (const tag of await getAllBlogTags()) {
   const html = renderToStaticMarkup(
     await TagPage({ params: Promise.resolve({ tag }) })
   );
-  pages.set(`/blog/tags/${tag}`, html.match(/<h1[^>]*>.*?“(.*?)”<\/h1>/s)[1]);
+  pages.set(tagUrl(tag), html.match(/<h1[^>]*>.*?“(.*?)”<\/h1>/s)[1]);
 }
 
 test.each([
@@ -35,7 +37,8 @@ test.each([
 
 test("a shared post's tags match the tag pages", async () => {
   const { openGraph } = await generateMetadata({ params });
-  expect(openGraph.tags).toEqual(
-    post.tags.map((tag) => pages.get(`/blog/tags/${tag}`))
+  // The names above come from HTML, so write these as HTML too
+  expect(openGraph.tags.map((tag) => renderToStaticMarkup(tag))).toEqual(
+    post.tags.map((tag) => pages.get(tagUrl(tag)))
   );
 });
