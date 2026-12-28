@@ -23,3 +23,11 @@ test("links in long text keep their color under the mouse", () => {
   expect(hover(link)).toEqual(["hover:decoration-2"]);
   expect(hover(prose)).toEqual(["[&_a:hover]:decoration-2"]);
 });
+
+test("a wide table scrolls by itself, and a keyboard can reach it", () => {
+  const code = `const { jsx } = arguments[0];
+    return { default: ({ components }) => jsx(components.table, { children: null }) };`;
+  const html = renderToStaticMarkup(createElement(MDXContent, { code }));
+
+  expect(html).toMatch(/^<div role="group" aria-label="Scrollable table" tabindex="0" class="[^"]*overflow-x-auto[^"]*"><table/);
+});
