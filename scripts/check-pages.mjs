@@ -31,15 +31,14 @@ export function joinedWords(html) {
   const joined = [];
   let text = "";
   let atTag = false;
-  let atFormattingEnd = false;
+  let afterCode = false;
   let skipping = false;
   const passTag = (name, isEnd) => {
     if (SEPARATORS.test(name)) text = "";
-    // Two formatted words side by side, such as "<code>bun</code><code>install",
-    // aren't one word
-    else if (!FORMATTING.test(name) || (atFormattingEnd && !isEnd))
+    // Two pieces of code side by side aren't one word
+    else if (!FORMATTING.test(name) || (afterCode && name === "code"))
       atTag = true;
-    atFormattingEnd = isEnd && FORMATTING.test(name);
+    afterCode = isEnd && name === "code";
   };
   new HTMLRewriter()
     .on("main *", {
@@ -71,7 +70,7 @@ export function joinedWords(html) {
         if (atTag && before && after) joined.push(`${before[0]}|${after[0]}`);
         text = next;
         atTag = false;
-        atFormattingEnd = false;
+        afterCode = false;
       },
     })
     .transform(html);
