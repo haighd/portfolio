@@ -1,6 +1,6 @@
 ---
 title: "NFL Fantasy Playoffs"
-description: "Real-time fantasy football leaderboard with live stats sync and team management"
+description: "Fantasy football leaderboard with live stats sync and team management"
 slug: "nfl-fantasy"
 featured: true
 order: 3
@@ -9,38 +9,40 @@ github: "https://github.com/haighd/nfl-fantasy-playoffs-2026"
 private: true
 liveUrl: "https://fantasy.danalytics.info"
 image: "/static/images/projects/nfl-fantasy.webp"
+challenge: "A playoff fantasy league needs scores while games are being played, and those scores have to be right in the end. Live stats arrive within minutes but can contain mistakes, and corrected stats come out only after a game ends."
+approach: "Built a web app that scores from two sources. A scheduled job pulls live stats every few minutes during games. After each game, it replaces them with corrected stats from nflverse, a public NFL dataset. An admin's correction overrides both. To get ready for the next season, rehearsed part of the previous playoffs against stand-in data services, with outages and wrong stats added on purpose."
+impact: "The saved data for the 2025 season's playoffs covers 16 members and all four rounds. Replaying that season with the corrections applied changed four players' totals, by 2 to 8 points each, and swapped two members' places. The rehearsals also found problems. In one, now fixed, missing data for later rounds stopped the current round's live scores from saving."
+learnings: "Live stats alone would have put two members in the wrong places in the replay, so the app needs a second source and a rule for which one wins. Failures need testing too. In one rehearsal, a complete outage was reported as a successful update, which is also fixed now."
 ---
 
 ## Overview
 
-A live leaderboard application for a custom fantasy football playoffs league with real-time scoring updates during NFL games.
+A live leaderboard for a custom fantasy football playoffs league. Scores update during NFL games.
 
-## Key Features
+## Key features
 
-- **Live Leaderboard**: Real-time ranked standings with expandable rosters
-- **Auto Stats Sync**: Tank01 NFL API integration with updates every few minutes during games
-- **Member Lineups**: Members sign in and set their own lineups
-- **Team Management**: Admin dashboard for members, rosters, eliminations
-- **Draft Import**: CSV bulk import for initial roster setup
+- Ranked standings that update live, with rosters you can expand
+- Live stats from the Tank01 NFL API
+- Members sign in and set their own lineups
+- An admin dashboard for members, rosters, and eliminations
+- CSV bulk import for the initial roster setup
 
-## Technical Highlights
+<span id="technical-highlights" />
 
-Built for real-time performance and reliability:
+## How it's built
 
 - Next.js 15 with App Router and React 19
-- Smart polling intervals based on game time detection
+- Polling intervals that depend on whether games are on
 - Drizzle ORM for type-safe database access
 - Deployed on Railway
 
-## Real-Time Architecture
+<span id="real-time-architecture" />
 
-The application intelligently adjusts its data fetching based on context:
+## Live updates
 
-- **During Games**: New stats arrive every few minutes, and the leaderboard checks for them every 5 minutes
-- **Outside Game Times**: The leaderboard checks every 30 minutes
-- **Game Detection**: Automatic detection of active games to trigger live mode
+The app detects active games automatically and switches to live mode. During games, new stats arrive every few minutes, and the leaderboard checks for them every 5 minutes. Outside game times, it checks every 30 minutes.
 
-## Admin Features
+## Admin features
 
 - Member management with roster assignments
 - Automatic elimination tracking with manual override
