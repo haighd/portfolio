@@ -1,10 +1,13 @@
 import { createElement } from "react";
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 import { compile } from "tailwindcss";
 import { launchBrowser } from "../../scripts/check-browser.mjs";
 import { CardTitle } from "../components/ui/card";
 import { badgeVariants } from "../components/ui/badge";
+import { Button } from "../components/ui/button";
+import ContactPage from "./contact/page";
 import ProjectsPage from "./projects/page";
 import SkillsPage from "./skills/page";
 
@@ -222,3 +225,68 @@ test.each([390, 1280])(
     }
   }
 );
+
+test.each(["", "dark"])(
+  'the gap inside a button\'s focus ring shows the page with class "%s"',
+  async (theme) => {
+    const html = renderToStaticMarkup(createElement(Button, null, "Go"));
+    const css = await buildStyles(html.match(/[^\s"]+/g));
+    const page = await browser.newPage();
+    try {
+      await page.setContent(
+        `<!doctype html><html class="${theme}"><style>${css}</style><main style="padding: 20px">${html}</main>`
+      );
+      await page.keyboard.press("Tab");
+      const button = page.locator("button:focus-visible");
+      // The ring's color fades in
+      await button.evaluate((element) =>
+        Promise.all(element.getAnimations().map(({ finished }) => finished))
+      );
+      const { x, y, height } = await button.boundingBox();
+      // The six pixels left of the button: page, ring, then gap, two of each
+      const row = await sharp(
+        await page.screenshot({
+          clip: {
+            x: x - 6,
+            y: Math.round(y + height / 2),
+            width: 6,
+            height: 1,
+          },
+        })
+      )
+        .removeAlpha()
+        .raw()
+        .toBuffer();
+      const pixel = (index) => [...row.subarray(index * 3, index * 3 + 3)];
+      expect(pixel(5)).toEqual(pixel(0));
+      expect(pixel(2)).not.toEqual(pixel(0));
+    } finally {
+      await page.close();
+    }
+  }
+);
+
+test("contact details stay inside their cards when a phone's text is large", async () => {
+  const html = renderToStaticMarkup(createElement(ContactPage));
+  const css = await buildStyles(html.match(/[^\s"]+/g));
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  try {
+    await page.setContent(
+      `<!doctype html><style>${css} html { font-size: 200% }</style>${html}`
+    );
+    const outside = await page.evaluate(() =>
+      [...document.querySelectorAll("a:has(h2) p")]
+        .filter((text) => {
+          const words = document.createRange();
+          words.selectNodeContents(text);
+          const card = text.closest("a").getBoundingClientRect();
+          return words.getBoundingClientRect().right > card.right;
+        })
+        .map((text) => text.textContent)
+    );
+    expect(await page.locator("a:has(h2)").count()).toBe(3);
+    expect(outside).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
