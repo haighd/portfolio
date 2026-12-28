@@ -166,7 +166,7 @@ export default async function SkillsPage() {
   const sortedCategories = groupAndSortSkills(skills);
 
   return (
-    <Section className="pt-12 md:pt-20">
+    <Section className="pt-24 md:pt-32">
       <h1 className="text-4xl font-bold tracking-tight">
         Skills & Certifications
       </h1>
