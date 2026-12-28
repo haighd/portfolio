@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui";
 import { MDXContent } from "@/components/mdx-content";
 import { getBlogPostBySlug, getBlogPosts, getRelatedPosts } from "@/lib/content";
 import { RelatedPosts } from "@/components/related-posts";
-import { formatDate, pictureUrl, sharedOpenGraph } from "@/lib/utils";
+import { capitalizeTag, formatDate, pictureUrl, sharedOpenGraph } from "@/lib/utils";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -43,7 +43,7 @@ export async function generateMetadata({
       type: "article",
       publishedTime: post.publishedDate,
       modifiedTime: post.updatedDate,
-      tags: post.tags,
+      tags: post.tags?.map(capitalizeTag),
       images: [
         {
           url: image,
@@ -115,7 +115,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   variant="secondary"
                   className="hover:text-foreground cursor-pointer transition-colors"
                 >
-                  {tag}
+                  {capitalizeTag(tag)}
                 </Badge>
               </Link>
             ))}
