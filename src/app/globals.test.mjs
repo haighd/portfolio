@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import { compile } from "tailwindcss";
 import { launchBrowser } from "../../scripts/check-browser.mjs";
 import { badgeVariants } from "../components/ui/badge";
+import ProjectsPage from "./projects/page";
+import SkillsPage from "./skills/page";
 
 const buildStyles = async (classes) => {
   const css = await Bun.file(`${import.meta.dir}/globals.css`).text();
@@ -178,3 +181,22 @@ for (const mode of ["light", "dark"]) {
     expect(site === theme).toBe(true);
   });
 }
+
+test.each([390, 1280])(
+  "the Skills heading is as high as the Projects one at %i pixels wide",
+  async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    try {
+      const tops = [];
+      for (const Page of [SkillsPage, ProjectsPage]) {
+        const html = renderToStaticMarkup(await Page());
+        const css = await buildStyles(html.match(/[^\s"]+/g));
+        await page.setContent(`<!doctype html><style>${css}</style>${html}`);
+        tops.push((await page.locator("h1").boundingBox()).y);
+      }
+      expect(tops[0]).toBe(tops[1]);
+    } finally {
+      await page.close();
+    }
+  }
+);
