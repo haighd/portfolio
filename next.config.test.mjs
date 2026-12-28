@@ -40,6 +40,18 @@ test.each([
   expect(new URL(response.headers.get("location")).pathname).toBe(target);
 });
 
+// Saved link previews still ask for the pictures under their old names
+test.each([
+  ["nextjs", "next-js"],
+  ["tailwindcss", "tailwind-css"],
+])("the old %s tag picture goes to the new one", async (before, after) => {
+  const picture = (name) =>
+    `https://danalytics.info/api/og/posts-tagged-${name}.png`;
+  const response = await visit(picture(before));
+  expect(response.status).toBe(308);
+  expect(response.headers.get("location")).toBe(picture(after));
+});
+
 test.each([
   "https://danalytics.info/",
   "https://danalytics.info/blog/any-post",

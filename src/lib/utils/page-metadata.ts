@@ -25,8 +25,19 @@ export function pictureUrl(title: string): string {
   return `https://danalytics.info/api/og/${pictureName(title)}`;
 }
 
+// Names that a capital first letter doesn't get right
+const tagNames = new Map([
+  ["mdx", "MDX"],
+  ["nextjs", "Next.js"],
+  ["tailwindcss", "Tailwind CSS"],
+  ["typescript", "TypeScript"],
+]);
+
 export function capitalizeTag(tag: string): string {
-  return tag.charAt(0).toUpperCase() + tag.slice(1);
+  return (
+    tagNames.get(tag.toLowerCase()) ??
+    tag.charAt(0).toUpperCase() + tag.slice(1)
+  );
 }
 
 export function tagPageTitle(tag: string): string {
