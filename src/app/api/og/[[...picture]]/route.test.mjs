@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import sharp from "sharp";
+import { getProjects } from "@/lib/content";
+import { pictureName } from "@/lib/utils";
 import { GET, generateStaticParams } from "./route";
 
 const draw = (picture, query = "") =>
@@ -27,4 +30,24 @@ test("ignores words in the address", async () => {
 
 test("has no picture for a page that doesn't exist", async () => {
   expect((await draw(["made-up.png"])).status).toBe(404);
+});
+
+test("shows a project's screenshot beside its name when it has one", async () => {
+  // Above the name and right of it, where a picture without a screenshot is plain
+  const corner = { left: 540, top: 110, width: 560, height: 100 };
+  const rightEdge = { left: 1145, top: 0, width: 55, height: 630 };
+  const isPlain = async (picture, area) => {
+    const cut = await sharp(picture).extract(area).png().toBuffer();
+    const { channels } = await sharp(cut).stats();
+    return channels.every(({ stdev }) => stdev === 0);
+  };
+  const projects = await getProjects();
+  expect(projects.some(({ image }) => image)).toBe(true);
+
+  for (const { title, image } of projects) {
+    const picture = await bytes(await draw([pictureName(title)]));
+    expect([title, await isPlain(picture, corner)]).toEqual([title, !image]);
+    // The screenshot stops before the edge
+    expect([title, await isPlain(picture, rightEdge)]).toEqual([title, true]);
+  }
 });

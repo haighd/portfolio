@@ -1,4 +1,6 @@
+import { join } from "node:path";
 import { ImageResponse } from "@vercel/og";
+import sharp from "sharp";
 import { getAllBlogTags, getBlogPosts, getProjects } from "@/lib/content";
 import { pictureName, tagPageTitle } from "@/lib/utils";
 
@@ -18,7 +20,7 @@ const PAGE_TITLES = [
   "Skills & Certifications",
 ];
 
-type Picture = { title: string; description?: string };
+type Picture = { title: string; description?: string; image?: string };
 
 async function getPictures(): Promise<Picture[]> {
   const [posts, projects, tags] = await Promise.all([
@@ -28,7 +30,7 @@ async function getPictures(): Promise<Picture[]> {
   ]);
   return [
     ...PAGE_TITLES.map((title) => ({ title })),
-    ...projects.map(({ title }) => ({ title })),
+    ...projects.map(({ title, image }) => ({ title, image })),
     ...tags.map((tag) => ({ title: tagPageTitle(tag) })),
     ...posts.map(({ title, description }) => ({ title, description })),
   ];
@@ -73,6 +75,20 @@ function getTitleFontSize(titleLength: number): number {
   return 40;
 }
 
+const SCREENSHOT = { width: 632, height: 400 };
+
+/**
+ * Reads a project's screenshot, cut to size from its top.
+ * The picture library can't draw WebP, so this makes a PNG.
+ */
+async function readScreenshot(image: string): Promise<string> {
+  const png = await sharp(join(process.cwd(), "public", image))
+    .resize({ ...SCREENSHOT, position: "top" })
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ picture?: string[] }> }
@@ -86,8 +102,10 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
-  // Only blog posts have a description
-  const { title, description } = picture;
+  // Only blog posts have a description, and only some projects have an image
+  const { title, description, image } = picture;
+  const screenshot = image && (await readScreenshot(image));
+  const titleSize = getTitleFontSize(title.length);
 
   // Build JSX element for OG image
   const imageElement = (
@@ -95,6 +113,8 @@ export async function GET(
       style={{
         height: "100%",
         width: "100%",
+        // The tests draw with a newer version than Next.js, and only that one needs this
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -125,36 +145,54 @@ export async function GET(
         )}
       </div>
 
-      {/* Middle: Title and description */}
+      {/* Middle: Title and description, beside the screenshot if there is one */}
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
-          gap: "20px",
+          alignItems: "center",
+          justifyContent: "space-between",
         }}
       >
-        <h1
+        <div
           style={{
-            fontSize: `${getTitleFontSize(title.length)}px`,
-            fontWeight: 700,
-            color: "#ffffff",
-            lineHeight: 1.2,
-            margin: 0,
+            display: "flex",
+            flexDirection: "column",
+            width: screenshot ? "400px" : "100%",
+            gap: "20px",
           }}
         >
-          {title}
-        </h1>
-        {description && (
-          <p
+          <h1
             style={{
-              fontSize: "28px",
-              color: "#a1a1aa",
+              fontSize: `${screenshot ? Math.min(titleSize, 60) : titleSize}px`,
+              fontWeight: 700,
+              color: "#ffffff",
+              lineHeight: 1.2,
               margin: 0,
-              lineHeight: 1.4,
             }}
           >
-            {truncateAtWordBoundary(description, 120)}
-          </p>
+            {title}
+          </h1>
+          {description && (
+            <p
+              style={{
+                fontSize: "28px",
+                color: "#a1a1aa",
+                margin: 0,
+                lineHeight: 1.4,
+              }}
+            >
+              {truncateAtWordBoundary(description, 120)}
+            </p>
+          )}
+        </div>
+        {screenshot && (
+          // eslint-disable-next-line @next/next/no-img-element -- drawn into the picture, not on a page
+          <img
+            src={screenshot}
+            alt=""
+            {...SCREENSHOT}
+            style={{ border: "1px solid #3f3f46", borderRadius: "12px" }}
+          />
         )}
       </div>
 
