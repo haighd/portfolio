@@ -84,9 +84,12 @@ test("keeps the small text on a post's picture readable", async () => {
   const picture = await bytes(await draw([pictureName(title)]));
   // Inside the label, away from its round corners
   const label = { left: 70, top: 66, width: 100, height: 28 };
+  // The "DH" inside its circle
+  const initials = { left: 70, top: 532, width: 28, height: 28 };
   const address = { left: 980, top: 525, width: 160, height: 45 };
 
   // WCAG 2.2 AA asks for 4.5 to 1
   expect(await contrastIn(picture, label)).toBeGreaterThanOrEqual(4.5);
+  expect(await contrastIn(picture, initials)).toBeGreaterThanOrEqual(4.5);
   expect(await contrastIn(picture, address)).toBeGreaterThanOrEqual(4.5);
 });

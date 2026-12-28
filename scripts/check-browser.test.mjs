@@ -517,10 +517,8 @@ test("reports header text that a picture can make hard to read", async () => {
   const problems = await problemsIn(checkHeaderContrast, header("80%"));
   expect(problems.map((problem) => problem.replace(/[\d.]+:1/, "N"))).toEqual([
     '/: "About" in the header can drop to N over a picture in light mode',
-    '/: "About" in the phone menu can drop to N over a picture in light mode',
     '/: "Blog" in the phone menu can drop to N over a picture in light mode',
     '/: "About" in the header can drop to N over a picture in dark mode',
-    '/: "About" in the phone menu can drop to N over a picture in dark mode',
     '/: "Blog" in the phone menu can drop to N over a picture in dark mode',
   ]);
 });
@@ -530,6 +528,14 @@ test("counts a menu link's own background", async () => {
   const problems = await problemsIn(checkHeaderContrast, header("90%", menu));
   expect(problems).toHaveLength(2);
   expect(problems[0]).toContain('"Blog" in the phone menu');
+});
+
+test("reports an open menu without text", async () => {
+  const menu = '<div style="height: 50px"></div>';
+  expect(await problemsIn(checkHeaderContrast, header("90%", menu))).toEqual([
+    "/: no text found in the phone menu",
+    "/: no text found in the phone menu",
+  ]);
 });
 
 test("reports a header without text and a menu that doesn't open", async () => {

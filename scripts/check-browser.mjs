@@ -378,8 +378,8 @@ export async function checkHeaderContrast(browser, baseUrl) {
     const page = await browser.newPage({ colorScheme });
     try {
       await open(page, "/", baseUrl);
-      const check = async (place) => {
-        const texts = await page.evaluate(() => {
+      const check = async (place, root) => {
+        const texts = await page.evaluate((root) => {
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 1;
           const context = canvas.getContext("2d", { willReadFrequently: true });
@@ -391,7 +391,7 @@ export async function checkHeaderContrast(browser, baseUrl) {
             }
             return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
           };
-          return [...document.querySelectorAll("header, header *")]
+          return [...document.querySelectorAll(`${root}, ${root} *`)]
             .filter(
               (element) =>
                 element.checkVisibility() &&
@@ -414,7 +414,7 @@ export async function checkHeaderContrast(browser, baseUrl) {
                 ]),
               };
             });
-        });
+        }, root);
         if (texts.length === 0) problems.push(`/: no text found in ${place}`);
         for (const { text, pairs } of texts) {
           const ratio = Math.min(...pairs.map((pair) => contrast(...pair)));
@@ -426,12 +426,12 @@ export async function checkHeaderContrast(browser, baseUrl) {
         }
       };
       await page.setViewportSize({ width: 1440, height: 900 });
-      await check("the header");
+      await check("the header", "header");
       await page.setViewportSize({ width: 390, height: 844 });
       const button = page.locator('header [aria-controls="mobile-menu"]');
       if (!(await clickToOpen(button, page.locator("#mobile-menu"))))
         return [...problems, "/: the phone menu doesn't open"];
-      await check("the phone menu");
+      await check("the phone menu", "#mobile-menu");
     } finally {
       await page.close();
     }
