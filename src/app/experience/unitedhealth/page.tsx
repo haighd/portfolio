@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { GetInTouch } from "@/components/get-in-touch";
 import { Section } from "@/components/layout";
 import { headingId, pageMetadata } from "@/lib/utils";
 
@@ -99,6 +100,8 @@ export default function UnitedHealthStoryPage() {
           </p>
         </Part>
       </article>
+
+      <GetInTouch />
     </Section>
   );
 }
