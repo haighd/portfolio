@@ -27,7 +27,7 @@ test("a project page shows its screenshot under the header when it has one", asy
 
     expect([slug, Boolean(shown)]).toEqual([slug, Boolean(image)]);
     if (image) {
-      expect(shown).toContain(`alt="Screenshot of ${title}"`);
+      expect(shown).toContain(`alt="Screenshot of ${Bun.escapeHTML(title)}"`);
       expect(shown).toContain(encodeURIComponent(image));
     }
   }
