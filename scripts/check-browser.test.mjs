@@ -8,9 +8,11 @@ import {
 } from "bun:test";
 import { chromium, firefox, webkit } from "playwright-core";
 import {
+  checkBoxSizes,
   checkLinkHover,
   checkLongSearch,
   checkPrintedCards,
+  checkResultLinks,
   launchBrowser,
 } from "./check-browser.mjs";
 
@@ -333,5 +335,61 @@ test("reports a search message that never appears", async () => {
     <p id="message" role="status" tabindex="0"></p>`;
   expect(await problemsIn(checkLongSearch, page)).toEqual([
     "/: the search message doesn't appear, or doesn't repeat what was typed",
+  ]);
+});
+
+const role = (script = "") => `<style>html { scroll-padding-top: 80px }</style>
+  <a href="/experience#role">Result</a>
+  <div style="height: 2000px"></div><h2 id="role">Role</h2>
+  <div style="height: 2000px"></div><script>${script}</script>`;
+
+test("accepts a result link that stops at its role", async () => {
+  expect(await problemsIn(checkResultLinks, role())).toEqual([]);
+});
+
+test("reports a result link that stops too far down", async () => {
+  const late = `if (location.hash) onload = () =>
+    setTimeout(() => scrollBy(0, 40), 100);`;
+  expect(await problemsIn(checkResultLinks, role(late))).toEqual([
+    "/: /experience#role stops -40px away from its role",
+  ]);
+});
+
+test("reports a result link that the Tab key can't reach", async () => {
+  const body = '<a href="/experience#role" tabindex="-1">Result</a>';
+  expect(await problemsIn(checkResultLinks, body)).toEqual([
+    "/: the Tab key doesn't reach /experience#role",
+  ]);
+});
+
+test("reports a home page without result links", async () => {
+  expect(await problemsIn(checkResultLinks, "")).toEqual([
+    "/: no result links found",
+  ]);
+});
+
+const sizes = (cell) =>
+  `<table style="width: 60px"><tr><td>${cell}</td></tr></table>`;
+const post = "/blog/fewest-box-sizes";
+
+test("accepts box sizes that stay on one line", async () => {
+  const cell =
+    "14&nbsp;x&nbsp;12&nbsp;x&nbsp;8 and 18&nbsp;x&nbsp;16&nbsp;x&nbsp;8";
+  expect(await problemsIn(checkBoxSizes, sizes(cell))).toEqual([]);
+});
+
+test("reports a box size that is split", async () => {
+  expect(await problemsIn(checkBoxSizes, sizes("14 x 12 x 8"))).toEqual([
+    `${post}: "14 x 12 x 8" is split at 320px`,
+    `${post}: "14 x 12 x 8" is split at 390px`,
+  ]);
+});
+
+test("reports a post that scrolls sideways or has no box sizes", async () => {
+  const wide = '<div style="width: 350px">x</div>';
+  expect(await problemsIn(checkBoxSizes, wide)).toEqual([
+    `${post}: no box sizes found`,
+    `${post}: scrolls sideways at 320px`,
+    `${post}: no box sizes found`,
   ]);
 });

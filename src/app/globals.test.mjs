@@ -62,12 +62,12 @@ test.each([":root", ".dark"])("gray text is readable in %s", async (theme) => {
   }
 });
 
-test("smooth scrolling is only for people who allow motion", async () => {
+test("smooth scrolling is only for people who allow motion, and not for keyboard focus", async () => {
   const output = await buildStyles([]);
 
   expect(output.match(/scroll-behavior/g)).toHaveLength(1);
   expect(output).toMatch(
-    /@media \(prefers-reduced-motion: no-preference\) \{\s*html \{\s*scroll-behavior: smooth/
+    /@media \(prefers-reduced-motion: no-preference\) \{\s*html:not\(:has\(:focus-visible\)\) \{\s*scroll-behavior: smooth/
   );
 });
 
