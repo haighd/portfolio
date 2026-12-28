@@ -118,9 +118,10 @@ html {
   }
 }
 
-/* Smooth scrolling */
+/* Smooth scrolling, except for keyboard focus. If Enter opens a page while Tab is
+   still scrolling, Chrome adds the rest of that scroll to the new page. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(:has(:focus-visible)) {
     scroll-behavior: smooth;
   }
 }

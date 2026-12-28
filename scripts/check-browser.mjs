@@ -1,6 +1,7 @@
 // Checks in a real browser what class names can't prove: whether a long search word
 // fits in the search box, how project cards print,
 // and whether links in long text keep their color under the mouse.
+// It also checks where the home page's result links land, and that box sizes in tables stay on one line.
 // Uses Playwright's own Chromium, without a window. `bun run setup:browser` downloads it.
 
 import { getDocumentProxy } from "unpdf";
@@ -20,6 +21,15 @@ async function open(page, path, baseUrl) {
   const response = await page.goto(new URL(path, baseUrl).href);
   // The 404 page has links too, so a moved page could pass by accident
   if (!response.ok()) throw new Error(`${path}: got ${response.status()}`);
+}
+
+// Presses Tab until the element has focus. Returns false if it takes more than `limit`.
+async function tabTo(page, target, limit) {
+  const hasFocus = () =>
+    target.evaluate((element) => element === document.activeElement);
+  for (let tabs = 0; tabs < limit && !(await hasFocus()); tabs++)
+    await page.keyboard.press("Tab");
+  return hasFocus();
 }
 
 // Prints the page and returns each sheet's text, without spaces, and its link addresses.
@@ -179,11 +189,7 @@ export async function checkLongSearch(browser, baseUrl) {
         "/: the search message doesn't appear, or doesn't repeat what was typed",
       ];
     // A keyboard must reach the message, then scroll to its last line
-    const hasFocus = () =>
-      message.evaluate((element) => element === document.activeElement);
-    for (let tabs = 0; tabs < 5 && !(await hasFocus()); tabs++)
-      await page.keyboard.press("Tab");
-    const reached = await hasFocus();
+    const reached = await tabTo(page, message, 5);
     await page.keyboard.press("End");
     const fits = await message.evaluate(async (element, typed) => {
       const range = document.createRange();
@@ -221,6 +227,127 @@ export async function checkLongSearch(browser, baseUrl) {
   }
 }
 
+// Tab scrolls the home page to a result. Pressing Enter before that scroll ends must
+// still stop the Experience page at the role, not under the header.
+export async function checkResultLinks(browser, baseUrl) {
+  const viewport = { width: 390, height: 900 };
+  const problems = [];
+  // Each link needs a fresh page, and the first page gives the real count
+  let count = 1;
+  let scrolled = false;
+  for (let index = 0; index < count; index++) {
+    const page = await browser.newPage({
+      viewport,
+      reducedMotion: "no-preference",
+    });
+    try {
+      await open(page, "/", baseUrl);
+      // Before React has started, a link loads a whole new page, which hides the problem
+      await page.waitForLoadState("networkidle");
+      const links = page.locator('main a[href^="/experience#"]');
+      count = await links.count();
+      if (count === 0) return ["/: no result links found"];
+      const link = links.nth(index);
+      const href = await link.getAttribute("href");
+      if (!(await tabTo(page, link, 40))) {
+        problems.push(`/: the Tab key doesn't reach ${href}`);
+        continue;
+      }
+      // The middle of a smooth scroll, where it moves fastest
+      await page.waitForTimeout(100);
+      const scrollY = await page.evaluate(() => {
+        window.isHomeDocument = true;
+        return window.scrollY;
+      });
+      if (scrollY > 0) scrolled = true;
+      await page.keyboard.press("Enter");
+      const opens = await page.waitForURL(`**${href}`, { timeout: 5000 }).then(
+        () => true,
+        () => false
+      );
+      if (!opens) {
+        problems.push(`/: Enter doesn't open ${href}`);
+        continue;
+      }
+      if (!(await page.evaluate(() => window.isHomeDocument))) {
+        problems.push(`/: ${href} loads a whole new page`);
+        continue;
+      }
+      const off = await page.evaluate(async () => {
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 500));
+        let before;
+        do {
+          before = scrollY;
+          await wait();
+        } while (scrollY !== before);
+        const role = document.getElementById(location.hash.slice(1));
+        if (!role) return null;
+        const { scrollPaddingTop } = getComputedStyle(document.documentElement);
+        return Math.round(
+          role.getBoundingClientRect().top - (parseFloat(scrollPaddingTop) || 0)
+        );
+      });
+      if (off === null) problems.push(`/: ${href} has no matching role`);
+      else if (Math.abs(off) > 1)
+        problems.push(`/: ${href} stops ${off}px away from its role`);
+    } finally {
+      await page.close();
+    }
+  }
+  // Without a scroll to interrupt, the check above proves nothing
+  if (!scrolled) problems.push("/: Tab never scrolls to a result link");
+  return problems;
+}
+
+// A size such as "14 x 12 x 8" in a table is hard to read when it's split over two lines.
+export async function checkBoxSizes(browser, baseUrl) {
+  const path = "/blog/fewest-box-sizes";
+  const problems = [];
+  const page = await browser.newPage();
+  try {
+    await open(page, path, baseUrl);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const { sizes, split, scrolls } = await page.evaluate(() => {
+        const sizes = [];
+        const split = [];
+        for (const cell of document.querySelectorAll("main :is(td, th)")) {
+          // A cell with bold text or a link has more than one text node
+          const find = (offset) => {
+            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            let text = texts.nextNode();
+            for (; offset >= text.length; text = texts.nextNode())
+              offset -= text.length;
+            return [text, offset];
+          };
+          for (const { 0: size, index } of cell.textContent.matchAll(
+            /\d+\sx\s\d+\sx\s\d+/g
+          )) {
+            const range = document.createRange();
+            const [last, offset] = find(index + size.length - 1);
+            range.setStart(...find(index));
+            range.setEnd(last, offset + 1);
+            sizes.push(size);
+            const [first, ...others] = range.getClientRects();
+            const middle = (first.top + first.bottom) / 2;
+            if (others.some(({ top }) => top > middle))
+              split.push(size.replace(/\s/g, " "));
+          }
+        }
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return { sizes, split, scrolls: scrollWidth > clientWidth };
+      });
+      if (sizes.length === 0) problems.push(`${path}: no box sizes found`);
+      for (const size of split)
+        problems.push(`${path}: "${size}" is split at ${width}px`);
+      if (scrolls) problems.push(`${path}: scrolls sideways at ${width}px`);
+    }
+  } finally {
+    await page.close();
+  }
+  return problems;
+}
+
 export async function checkInBrowser(baseUrl) {
   const browser = await launchBrowser();
   try {
@@ -228,6 +355,8 @@ export async function checkInBrowser(baseUrl) {
       ...(await checkPrintedCards(browser, baseUrl)),
       ...(await checkLinkHover(browser, baseUrl)),
       ...(await checkLongSearch(browser, baseUrl)),
+      ...(await checkResultLinks(browser, baseUrl)),
+      ...(await checkBoxSizes(browser, baseUrl)),
     ];
   } finally {
     await browser.close();
