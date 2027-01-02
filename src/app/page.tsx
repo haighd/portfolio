@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Section } from "@/components/layout";
-import { getExperiences } from "@/lib/content";
+import { getBlogPostBySlug, getExperiences } from "@/lib/content";
 
 // `role` is the address of the role on the Experience page
 const results = [
@@ -45,26 +45,27 @@ const sideProjects = [
   },
 ];
 
-const writing = [
-  {
-    href: "/blog/from-ic-to-director",
-    title: "From IC to Director: What Actually Changes",
-    summary:
-      "How my job changed when I went from doing the work myself to leading the people who do it.",
-  },
-  {
-    href: "/experience/unitedhealth",
-    title: "Leading a $50.2 million improvement portfolio",
-    summary:
-      "The process I set up at UnitedHealth Group to take projects from intake to completion, and what the team delivered.",
-  },
-];
-
 export default async function HomePage() {
   const experiences = await getExperiences();
   const current = experiences.find((experience) => !experience.endDate);
   const role = current?.role ?? "Director, Continuous Improvement Analytics";
   const company = current?.company ?? "Merck & Co.";
+
+  const post = await getBlogPostBySlug("from-ic-to-director");
+  const writing = [
+    {
+      href: "/blog/from-ic-to-director",
+      title: post?.title,
+      summary:
+        "How my job changed when I went from doing the work myself to leading the people who do it.",
+    },
+    {
+      href: "/experience/unitedhealth",
+      title: "Leading a $50.2 million improvement portfolio",
+      summary:
+        "The process I set up at UnitedHealth Group to take projects from intake to completion, and what the team delivered.",
+    },
+  ];
 
   // Hidden data that tells search engines whose site this is
   const person = {

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { decodeHTML } from "entities";
 import { renderToStaticMarkup } from "react-dom/server";
 import { getBlogPosts } from "@/lib/content";
 import ExperiencePage from "./experience/page";
@@ -50,7 +51,7 @@ test("the Writing section links each piece by its own title", async () => {
   const section = html.match(/<h2 id="writing".*?<\/section>/)?.[0] ?? "";
   const links = [
     ...section.matchAll(/<h3[^>]*><a [^>]*href="([^"]+)"[^>]*>([^<]+)</g),
-  ].map(([, href, title]) => [href, title]);
+  ].map(([, href, title]) => [href, decodeHTML(title)]);
   const post = (await getBlogPosts()).find(
     ({ slug }) => slug === "from-ic-to-director"
   );
@@ -58,7 +59,7 @@ test("the Writing section links each piece by its own title", async () => {
 
   expect(links).toEqual([
     ["/blog/from-ic-to-director", post?.title],
-    ["/experience/unitedhealth", story.match(/<h1[^>]*>([^<]+)</)?.[1]],
+    ["/experience/unitedhealth", decodeHTML(story.match(/<h1[^>]*>([^<]+)</)?.[1] ?? "")],
   ]);
   expect(section).toContain('href="/blog"');
 });
