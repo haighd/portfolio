@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getBlogPosts } from "@/lib/content";
 import ExperiencePage from "./experience/page";
+import UnitedHealthStoryPage from "./experience/unitedhealth/page";
 import HomePage from "./page";
 
 // toEqual also fails if anything more about Dan is added
@@ -41,4 +43,22 @@ test("each result opens its role on the Experience page", async () => {
     "Associate Director, Supply Chain Analytics",
     "Associate Director, Business Transformation and Process Optimization",
   ]);
+});
+
+test("the Writing section links each piece by its own title", async () => {
+  const html = renderToStaticMarkup(await HomePage());
+  const section = html.match(/<h2 id="writing".*?<\/section>/)?.[0] ?? "";
+  const links = [
+    ...section.matchAll(/<h3[^>]*><a [^>]*href="([^"]+)"[^>]*>([^<]+)</g),
+  ].map(([, href, title]) => [href, title]);
+  const post = (await getBlogPosts()).find(
+    ({ slug }) => slug === "from-ic-to-director"
+  );
+  const story = renderToStaticMarkup(UnitedHealthStoryPage());
+
+  expect(links).toEqual([
+    ["/blog/from-ic-to-director", post?.title],
+    ["/experience/unitedhealth", story.match(/<h1[^>]*>([^<]+)</)?.[1]],
+  ]);
+  expect(section).toContain('href="/blog"');
 });

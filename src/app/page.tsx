@@ -45,6 +45,21 @@ const sideProjects = [
   },
 ];
 
+const writing = [
+  {
+    href: "/blog/from-ic-to-director",
+    title: "From IC to Director: What Actually Changes",
+    summary:
+      "How my job changed when I went from doing the work myself to leading the people who do it.",
+  },
+  {
+    href: "/experience/unitedhealth",
+    title: "Leading a $50.2 million improvement portfolio",
+    summary:
+      "The process I set up at UnitedHealth Group to take projects from intake to completion, and what the team delivered.",
+  },
+];
+
 export default async function HomePage() {
   const experiences = await getExperiences();
   const current = experiences.find((experience) => !experience.endDate);
@@ -140,6 +155,35 @@ export default async function HomePage() {
           className="text-accent mt-3 inline-flex min-h-11 items-center underline-offset-4 hover:underline"
         >
           See my full experience
+        </Link>
+      </Section>
+
+      <Section className="pb-0 md:pb-0">
+        <h2 id="writing" className="text-3xl font-semibold tracking-tight">
+          Writing
+        </h2>
+        <div className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {writing.map((item) => (
+            <article key={item.href}>
+              <h3 className="text-xl leading-snug font-semibold tracking-tight text-pretty">
+                <Link
+                  href={item.href}
+                  className="hover:text-accent decoration-muted-foreground underline decoration-1 underline-offset-4 transition-colors"
+                >
+                  {item.title}
+                </Link>
+              </h3>
+              <p className="text-muted-foreground mt-2 leading-relaxed">
+                {item.summary}
+              </p>
+            </article>
+          ))}
+        </div>
+        <Link
+          href="/blog"
+          className="text-accent mt-3 inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+        >
+          See all blog posts
         </Link>
       </Section>
 
